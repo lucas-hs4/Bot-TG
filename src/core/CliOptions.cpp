@@ -26,7 +26,8 @@ void printCliHelp() {
               << " --device <id>              Sobrescreve device_id do device.json\n"
               << " --config <caminho>         Caminho do device.json (padrao: config/device.json)\n"
               << " --debug                    Ativa logs em nivel DEBUG\n"
-              << " -h, --help                 Exibe esta ajuda\n";
+              << " -h, --help                 Exibe esta ajuda\n"
+              << " --screenshot <arquivo.png> Salva 1 captura 1280x720 e encerra\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -68,6 +69,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
             opts.configPath = std::string(*val);
+        } else if (arg == "--screenshot") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.screenshotOut = std::string(*val);
         } else {
             Logger::instance().error("Argumento desconhecido: " + std::string(arg));
             return std::nullopt;

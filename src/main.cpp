@@ -1,6 +1,8 @@
 #include <csignal>
 #include <string>
 
+#include <opencv2/imgcodecs.hpp>
+
 #include "core/AdbController.hpp"
 #include "core/CliOptions.hpp"
 #include "core/ConfigLoader.hpp"
@@ -45,6 +47,31 @@ int main(int argc, char* argv[]) {
         cfgOpt->deviceId = cliOpt->deviceOverride;
     }
 
+    tgbot::AdbController adb(cfgOpt->adbPath, cfgOpt->deviceId);
+    if (!adb.checkConnection()) {
+        log.error("Emulador nao conectado: " + cfgOpt->deviceId);
+        return 1;
+    }
+
+    if (!cliOpt->screenshotOut.empty()) {
+        const cv::Mat frame = adb.captureScreen();
+        if (frame.empty()) {
+            log.error("Falha ao capturar tela para screenshot");
+            return 1;
+        }
+        const std::filesystem::path outPath(cliOpt->screenshotOut);
+        if (outPath.has_parent_path()) {
+            std::filesystem::create_directories(outPath.parent_path());
+        }
+        if (!cv::imwrite(outPath.string(), frame)) {
+            log.error("Falha ao salvar imagem em: " + outPath.string());
+            return 1;
+        }
+        log.info("Screenshot salva (" + std::to_string(frame.cols) + "x" +
+                 std::to_string(frame.rows) + "): " + outPath.string());
+        return 0;
+    }
+
     const auto routineOpt = tgbot::loadRoutineFromFile(cliOpt->routinePath);
     if (!routineOpt.has_value()) {
         return 1;
@@ -52,12 +79,6 @@ int main(int argc, char* argv[]) {
 
     tgbot::ScreenDetector detector;
     detector.loadTemplatesFromDir(cfgOpt->templatesDir);
-
-    tgbot::AdbController adb(cfgOpt->adbPath, cfgOpt->deviceId);
-    if (!adb.checkConnection()) {
-        log.error("Emulador nao conectado: " + cfgOpt->deviceId);
-        return 1;
-    }
 
     tgbot::Randomizer rng;
     tgbot::AutoCombatHandler autoCombat("battle/auto_off.png");

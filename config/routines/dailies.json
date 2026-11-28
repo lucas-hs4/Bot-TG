@@ -14,6 +14,14 @@
 	],
 	"states": [
 		{
+			"id": "LDPLAYER_HOME",
+			"detect_template": "common/ldplayer_tg_icon.png",
+			"roi": [560, 110, 160, 140],
+			"actions": [
+				{ "action": "tap", "wait_ms": [3000, 4000] }
+			]
+		},
+		{
 			"id": "LOBBY",
 			"detect_template": "lobby/home_icon.png",
 			"roi": [1100, 0, 180, 120],
