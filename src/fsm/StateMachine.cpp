@@ -7,11 +7,15 @@
 #include "core/Logger.hpp"
 #include "core/Randomizer.hpp"
 #include "vision/ScreenDetector.hpp"
+#include "fsm/ICombatHandler.hpp"
 
 namespace tgbot {
 
-StateMachine::StateMachine(AdbController& adb, ScreenDetector& detector, Randomizer& rng)
-    : adb_(adb), detector_(detector), rng_(rng) {}
+StateMachine::StateMachine(AdbController& adb,
+                           ScreenDetector& detector,
+                           Randomizer& rng,
+                           ICombatHandler* combatHandler)
+    : adb_(adb), detector_(detector), rng_(rng), combatHandler_(combatHandler) {}
 
 void StateMachine::requestStop() noexcept {
     stopRequested_.store(true);
@@ -135,6 +139,11 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
         if (activeState != nullptr) {
             const ExecStatus status = executeStateActions(
                 frame, *activeState, matchedBox, routine.defaultThreshold);
+
+            if (activeState != nullptr && combatHandler_ != nullptr &&
+                activeState->id.rfind("BATTLE", 0) == 0) {
+                combatHandler_->onBattleFrame(frame, adb_, detector_, rng_);
+            }
             
             if (status == ExecStatus::Finished) {
                 return true;

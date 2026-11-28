@@ -8,6 +8,7 @@
 #include "core/Randomizer.hpp"
 #include "fsm/RoutineDef.hpp"
 #include "fsm/StateMachine.hpp"
+#include "fsm/AutoCombatHandler.hpp"
 #include"vision/ScreenDetector.hpp"
 
 namespace {
@@ -59,6 +60,7 @@ int main(int argc, char* argv[]) {
     }
 
     tgbot::Randomizer rng;
+    tgbot::AutoCombatHandler autoCombat("battle/auto_off.png");
     tgbot::StateMachine fsm(adb, detector, rng);
 
     g_activeFsm = &fsm;

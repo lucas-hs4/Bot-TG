@@ -6,7 +6,7 @@
 #include <opencv2/core/mat.hpp>
 
 #include "fsm/RoutineDef.hpp"
-
+#include "fsm/ICombatHandler.hpp"
 namespace tgbot {
 
 class AdbController;
@@ -15,10 +15,14 @@ class ScreenDetector;
 
 class StateMachine {
 public:
-    StateMachine(AdbController& adb, ScreenDetector& detector, Randomizer& rng);
+    StateMachine(AdbController& adb,
+                 ScreenDetector& detector,
+                 Randomizer& rng,
+                 ICombatHandler* combatHandler = nullptr);
 
     bool run(const RoutineDef& routine, int maxIterations = 0);
     void requestStop() noexcept;
+    
 
 private:
     enum class ExecStatus {
@@ -40,6 +44,7 @@ private:
     AdbController& adb_;
     ScreenDetector& detector_;
     Randomizer& rng_;
+    ICombatHandler* combatHandler_ = nullptr;
     std::atomic<bool> stopRequested_{false};
 };
 

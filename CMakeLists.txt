@@ -19,6 +19,7 @@ add_executable(tgbot
     src/vision/ScreenDetector.cpp
     src/fsm/RoutineDef.cpp
     src/fsm/StateMachine.cpp
+    src/fsm/AutoCombatHandler.cpp
 )
 
 target_include_directories(tgbot PRIVATE
