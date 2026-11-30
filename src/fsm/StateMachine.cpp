@@ -1,8 +1,10 @@
 #include "fsm/StateMachine.hpp"
 
 #include <chrono>
+#include <filesystem>
 #include <thread>
 
+#include <opencv2/imgcodecs.hpp>
 #include "core/AdbController.hpp"
 #include "core/Logger.hpp"
 #include "core/Randomizer.hpp"
@@ -179,6 +181,12 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 recoveryAttempted = true;
                 lastProgressTime = std::chrono::steady_clock::now();
             } else {
+                std::error_code ec;
+                std::filesystem::create_directories("debug", ec);
+                const std::string dumpPath = "debug/watchdog_" + currentStateId + ".png";
+                if (cv::imwrite(dumpPath, frame)) {
+                    log.error("Watchdog: screenshot salva em " + dumpPath);
+                }
                 log.error("Watchdog: bot travado no estado " + currentStateId + " mesmo apos recuperacao.");
                 return false;
             }

@@ -41,9 +41,9 @@ void Logger::log(LogLevel level, std::string_view message) {
     const std::string line = "[" + currentTimestamp() + "] [" + levelToString(level) + "] " + std::string(message);
 
     if (level == LogLevel::Error) {
-        std::cerr << line << '\n';
+        std::cerr << line << '\n' << std::flush;
     } else {
-        std::cout << line << '\n';
+        std::cout << line << '\n' << std::flush;
     }
 
     if (fileStream_.is_open()) {

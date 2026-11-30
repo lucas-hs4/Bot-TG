@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <uxtheme.h>
 #include <dwmapi.h>
 #include <shellapi.h>
 
@@ -12,6 +13,7 @@ namespace {
 
 enum ControlId : int {
     ID_BTN_DAILIES = 1001,
+    ID_BTN_COMBAT,
     ID_BTN_EVENT,
     ID_BTN_STOP,
     ID_CHK_DEBUG,
@@ -61,6 +63,22 @@ std::wstring getTgBotExePath() {
     return (exeDir / L"tgbot.exe").wstring();
 }
 
+void ensureProjectWorkingDir() {
+    if (std::filesystem::exists(L"config/device.json")) {
+        return;
+    }
+    wchar_t path [MAX_PATH]{};
+    GetModuleFileNameW(nullptr, path, MAX_PATH);
+    std::filesystem::path dir = std::filesystem::path(path).parent_path();
+    for (int i = 0; i < 4 && !dir.empty(); ++i) {
+        if (std::filesystem::exists(dir / L"config/device.json")) {
+            SetCurrentDirectoryW(dir.c_str());
+            return;
+        }
+        dir = dir.parent_path();
+    }
+}
+
 std::wstring nextIncrementalScreenshotPath() {
     std::filesystem::create_directories(L"debug");
     std::filesystem::path candidate = L"debug/tela.png";
@@ -76,7 +94,7 @@ void setStatus(HWND hwnd, UiState& ui, bool running, const std::wstring& text) {
     if (ui.hLblStatus) {
         SetWindowTextW(ui.hLblStatus, text.c_str());
     }
-    RECT dotRect{516, 22, 536, 42};
+    RECT dotRect{622, 22, 642, 42};
     InvalidateRect(hwnd, &dotRect, FALSE);
 }
 
@@ -111,18 +129,19 @@ void createControls(HWND hwnd, UiState& ui) {
         return ctrl;
     };
 
-    makeCtrl(L"BUTTON", L"Rodar Dailies", BS_OWNERDRAW, 16, 16, 115, 32, ID_BTN_DAILIES);
-    makeCtrl(L"BUTTON", L"Rodar Evento", BS_OWNERDRAW, 139, 16, 115, 32, ID_BTN_EVENT);
-    makeCtrl(L"BUTTON", L"Parar Bot", BS_OWNERDRAW, 262, 16, 100, 32, ID_BTN_STOP);
-    ui.hChkDebug = makeCtrl(L"BUTTON", L"Debug (--debug)", BS_AUTOCHECKBOX, 376, 20, 130, 24, ID_CHK_DEBUG);
-    ui.hLblStatus = makeCtrl(L"STATIC", L"Status: Parado", SS_LEFT, 540, 22, 180, 22, ID_LBL_STATUS);
+    makeCtrl(L"BUTTON", L"Rodar Dailies", BS_OWNERDRAW, 16, 16, 110, 32, ID_BTN_DAILIES);
+    makeCtrl(L"BUTTON", L"Rodar Combate", BS_OWNERDRAW, 134, 16, 115, 32, ID_BTN_COMBAT);
+    makeCtrl(L"BUTTON", L"Rodar Evento", BS_OWNERDRAW, 257, 16, 110, 32, ID_BTN_EVENT);
+    makeCtrl(L"BUTTON", L"Parar Bot", BS_OWNERDRAW, 375, 16, 95, 32, ID_BTN_STOP);
+    ui.hChkDebug = makeCtrl(L"BUTTON", L"Debug (--debug)", BS_AUTOCHECKBOX, 484, 20, 130, 24, ID_CHK_DEBUG);
+    ui.hLblStatus = makeCtrl(L"STATIC", L"Status: Parado", SS_LEFT, 646, 22, 165, 22, ID_LBL_STATUS);
 
     makeCtrl(L"BUTTON", L"Tirar Screenshot", BS_OWNERDRAW, 16, 58, 115, 30, ID_BTN_SCREENSHOT);
 
     ui.hEditShotName = CreateWindowExW(
-        WS_EX_CLIENTEDGE, L"EDIT", L"",
+        0, L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
-        139, 59, 165, 28, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_SCREENSHOT_NAME)),
+        140, 61, 163, 24, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_SCREENSHOT_NAME)),
         GetModuleHandleW(nullptr), nullptr
     );
     if (ui.hEditShotName && ui.font) {
@@ -135,11 +154,12 @@ void createControls(HWND hwnd, UiState& ui) {
     makeCtrl(L"BUTTON", L"Abrir Log", BS_OWNERDRAW, 598, 58, 115, 30, ID_BTN_OPEN_LOG);
 
     ui.hEditLog = CreateWindowExW(
-        WS_EX_CLIENTEDGE, L"EDIT", L"",
+        0, L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY,
-        16, 102, 712, 368, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_LOG)),
+        16, 102, 792, 368, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_LOG)),
         GetModuleHandleW(nullptr), nullptr
     );
+    SetWindowTheme(ui.hEditLog, L"DarkMode_Explorer", nullptr);
     if (ui.hEditLog && ui.font) {
         SendMessageW(ui.hEditLog, WM_SETFONT, reinterpret_cast<WPARAM>(ui.font), TRUE);
     }
@@ -207,11 +227,19 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         HPEN dotPen = CreatePen(PS_SOLID, 1, dotColor);
         HGDIOBJ oldBrush = SelectObject(hdc, dotBrush);
         HGDIOBJ oldPen = SelectObject(hdc, dotPen);
-        Ellipse(hdc, 520, 26, 532, 38);
+        Ellipse(hdc, 626, 26, 638, 38);
         SelectObject(hdc, oldBrush);
         SelectObject(hdc, oldPen);
         DeleteObject(dotBrush);
         DeleteObject(dotPen);
+
+        HPEN boxPen = CreatePen(PS_SOLID, 1, RGB(142, 68, 235));
+        HGDIOBJ oldBoxBrush = SelectObject(hdc, GetStockObject(NULL_BRUSH));
+        HGDIOBJ oldBoxPen = SelectObject(hdc, boxPen);
+        RoundRect(hdc, 138, 58, 305, 88, 6, 6);
+        SelectObject(hdc, oldBoxBrush);
+        SelectObject(hdc, oldBoxPen);
+        DeleteObject(boxPen);
 
         EndPaint(hwnd, &ps);
         return 0;
@@ -278,6 +306,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         switch (id) {
         case ID_BTN_DAILIES:
             startBotCommand(hwnd, *ui, L"--routine dailies" + debugFlag, L"Dailies");
+            break;
+        case ID_BTN_COMBAT:
+            startBotCommand(hwnd, *ui, L"--routine dailies_combat" + debugFlag, L"Dailies + Combate");
             break;
         case ID_BTN_EVENT:
             startBotCommand(hwnd, *ui, L"--event template_event" + debugFlag, L"Evento");
@@ -356,6 +387,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 }
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
+    ensureProjectWorkingDir();
     UiState ui;
 
     const wchar_t* kClassName = L"TgBotGuiWindowClass";
@@ -370,9 +402,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     RegisterClassExW(&wc);
 
     HWND hwnd = CreateWindowExW(
-        0, kClassName, L"tg-btc-bot - Painel",
+        0, kClassName, L"Bot Tokyo Ghoul: Break the Chains",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, 760, 520,
+        CW_USEDEFAULT, CW_USEDEFAULT, 840, 520,
         nullptr, nullptr, hInstance, &ui
     );
 

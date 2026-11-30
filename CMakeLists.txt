@@ -43,6 +43,7 @@ endif()
 add_executable(tgbot_gui WIN32
     src/gui/main_gui.cpp
     src/gui/ProcessRunner.cpp
+    src/gui/app.rc
 )
 
 target_include_directories(tgbot_gui PRIVATE
@@ -54,6 +55,7 @@ target_link_libraries(tgbot_gui PRIVATE
     gdi32
     dwmapi
     shell32
+    uxtheme
 )
 
 if(MSVC)
