@@ -18,4 +18,3 @@ if exist "%OUT%" (
 echo Salvando screenshot em "%OUT%"...
 .\build\Release\tgbot.exe --screenshot "%OUT%"
 echo.
-pause

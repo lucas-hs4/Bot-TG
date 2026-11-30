@@ -1,0 +1,396 @@
+#include <windows.h>
+#include <dwmapi.h>
+#include <shellapi.h>
+
+#include <filesystem>
+#include <memory>
+#include <string>
+
+#include "gui/ProcessRunner.hpp"
+
+namespace {
+
+enum ControlId : int {
+    ID_BTN_DAILIES = 1001,
+    ID_BTN_EVENT,
+    ID_BTN_STOP,
+    ID_CHK_DEBUG,
+    ID_LBL_STATUS,
+    ID_BTN_SCREENSHOT,
+    ID_EDIT_SCREENSHOT_NAME,
+    ID_BTN_SCREENSHOT_NAMED,
+    ID_BTN_OPEN_DEBUG,
+    ID_BTN_OPEN_LOG,
+    ID_EDIT_LOG
+};
+
+struct UiState {
+    HFONT font = nullptr;
+    HBRUSH topBrush = nullptr;
+    HBRUSH editBrush = nullptr;
+    HICON iconBig = nullptr;
+    HICON iconSmall = nullptr;
+    bool isRunning = false;
+
+    HWND hEditShotName = nullptr;
+    HWND hEditLog = nullptr;
+    HWND hChkDebug = nullptr;
+    HWND hLblStatus = nullptr;
+
+    tgbot::gui::ProcessRunner runner;
+};
+
+constexpr COLORREF kTopBgColor = RGB(43, 12, 74);
+constexpr COLORREF kEditBgColor = RGB(20, 11, 34);
+constexpr COLORREF kTextColor = RGB(238, 232, 250);
+
+void appendLog(HWND hEditLog, const std::wstring& line) {
+    if (!hEditLog) {
+        return;
+    }
+    const int len = GetWindowTextLengthW(hEditLog);
+    SendMessageW(hEditLog, EM_SETSEL, static_cast<WPARAM>(len), static_cast<LPARAM>(len));
+    const std::wstring text = line + L"\r\n";
+    SendMessageW(hEditLog, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>(text.c_str()));
+}
+
+std::wstring getTgBotExePath() {
+    wchar_t path[MAX_PATH]{};
+    GetModuleFileNameW(nullptr, path, MAX_PATH);
+    std::filesystem::path exeDir = std::filesystem::path(path).parent_path();
+    return (exeDir / L"tgbot.exe").wstring();
+}
+
+std::wstring nextIncrementalScreenshotPath() {
+    std::filesystem::create_directories(L"debug");
+    std::filesystem::path candidate = L"debug/tela.png";
+    int idx = 1;
+    while (std::filesystem::exists(candidate)) {
+        candidate = L"debug/tela(" + std::to_wstring(idx++) + L").png";
+    }
+    return candidate.wstring();
+}
+
+void setStatus(HWND hwnd, UiState& ui, bool running, const std::wstring& text) {
+    ui.isRunning = running;
+    if (ui.hLblStatus) {
+        SetWindowTextW(ui.hLblStatus, text.c_str());
+    }
+    RECT dotRect{516, 22, 536, 42};
+    InvalidateRect(hwnd, &dotRect, FALSE);
+}
+
+void startBotCommand(HWND hwnd, UiState& ui, const std::wstring& args, const std::wstring& label) {
+    if (ui.runner.isRunning()) {
+        appendLog(ui.hEditLog, L"[GUI] Ja existe um processo em execucao. Clique em Parar Bot antes.");
+        return;
+    }
+    appendLog(ui.hEditLog, L"[GUI] Iniciando: " + label);
+    if (ui.runner.start(hwnd, getTgBotExePath(), args)) {
+        setStatus(hwnd, ui, true, L"Status: Executando...");
+    }
+}
+
+void createControls(HWND hwnd, UiState& ui) {
+    ui.font = CreateFontW(
+        17, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Segoe UI"
+    );
+
+    auto makeCtrl = [&](const wchar_t* cls, const wchar_t* text, DWORD style,
+                        int x, int y, int w, int h, int id) -> HWND {
+        HWND ctrl = CreateWindowExW(
+            0, cls, text, WS_CHILD | WS_VISIBLE | style,
+            x, y, w, h, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
+            GetModuleHandleW(nullptr), nullptr
+        );
+        if (ctrl && ui.font) {
+            SendMessageW(ctrl, WM_SETFONT, reinterpret_cast<WPARAM>(ui.font), TRUE);
+        }
+        return ctrl;
+    };
+
+    makeCtrl(L"BUTTON", L"Rodar Dailies", BS_OWNERDRAW, 16, 16, 115, 32, ID_BTN_DAILIES);
+    makeCtrl(L"BUTTON", L"Rodar Evento", BS_OWNERDRAW, 139, 16, 115, 32, ID_BTN_EVENT);
+    makeCtrl(L"BUTTON", L"Parar Bot", BS_OWNERDRAW, 262, 16, 100, 32, ID_BTN_STOP);
+    ui.hChkDebug = makeCtrl(L"BUTTON", L"Debug (--debug)", BS_AUTOCHECKBOX, 376, 20, 130, 24, ID_CHK_DEBUG);
+    ui.hLblStatus = makeCtrl(L"STATIC", L"Status: Parado", SS_LEFT, 540, 22, 180, 22, ID_LBL_STATUS);
+
+    makeCtrl(L"BUTTON", L"Tirar Screenshot", BS_OWNERDRAW, 16, 58, 115, 30, ID_BTN_SCREENSHOT);
+
+    ui.hEditShotName = CreateWindowExW(
+        WS_EX_CLIENTEDGE, L"EDIT", L"",
+        WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
+        139, 59, 165, 28, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_SCREENSHOT_NAME)),
+        GetModuleHandleW(nullptr), nullptr
+    );
+    if (ui.hEditShotName && ui.font) {
+        SendMessageW(ui.hEditShotName, WM_SETFONT, reinterpret_cast<WPARAM>(ui.font), TRUE);
+        SendMessageW(ui.hEditShotName, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"nome_da_tela"));
+    }
+
+    makeCtrl(L"BUTTON", L"Screenshot c/ Nome", BS_OWNERDRAW, 312, 58, 145, 30, ID_BTN_SCREENSHOT_NAMED);
+    makeCtrl(L"BUTTON", L"Pasta Debug", BS_OWNERDRAW, 475, 58, 115, 30, ID_BTN_OPEN_DEBUG);
+    makeCtrl(L"BUTTON", L"Abrir Log", BS_OWNERDRAW, 598, 58, 115, 30, ID_BTN_OPEN_LOG);
+
+    ui.hEditLog = CreateWindowExW(
+        WS_EX_CLIENTEDGE, L"EDIT", L"",
+        WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY,
+        16, 102, 712, 368, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_LOG)),
+        GetModuleHandleW(nullptr), nullptr
+    );
+    if (ui.hEditLog && ui.font) {
+        SendMessageW(ui.hEditLog, WM_SETFONT, reinterpret_cast<WPARAM>(ui.font), TRUE);
+    }
+}
+
+LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* ui = reinterpret_cast<UiState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+
+    switch (msg) {
+    case WM_CREATE: {
+        auto* cs = reinterpret_cast<CREATESTRUCT*>(lParam);
+        ui = static_cast<UiState*>(cs->lpCreateParams);
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(ui));
+
+        ui->topBrush = CreateSolidBrush(kTopBgColor);
+        ui->editBrush = CreateSolidBrush(kEditBgColor);
+
+        ui->iconBig = static_cast<HICON>(LoadImageW(
+            nullptr, L"assets/bot_icon.ico", IMAGE_ICON, 32, 32, LR_LOADFROMFILE));
+        ui->iconSmall = static_cast<HICON>(LoadImageW(
+            nullptr, L"assets/bot_icon.ico", IMAGE_ICON, 16, 16, LR_LOADFROMFILE));
+        if (ui->iconBig) SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(ui->iconBig));
+        if (ui->iconSmall) SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(ui->iconSmall));
+
+        constexpr DWORD DWMWA_DARK_MODE = 20;
+        const BOOL useDark = TRUE;
+        DwmSetWindowAttribute(hwnd, DWMWA_DARK_MODE, &useDark, sizeof(useDark));
+
+        createControls(hwnd, *ui);
+        appendLog(ui->hEditLog, L"[GUI] Interface iniciada. Pronta para conectar os comandos.");
+        return 0;
+    }
+
+    case WM_CTLCOLORSTATIC:
+    case WM_CTLCOLORBTN: {
+        if (!ui) break;
+        HDC hdc = reinterpret_cast<HDC>(wParam);
+        SetTextColor(hdc, kTextColor);
+        SetBkColor(hdc, kTopBgColor);
+        return reinterpret_cast<LRESULT>(ui->topBrush);
+    }
+
+    case WM_ERASEBKGND:
+        return 1;
+    
+    case WM_PAINT: {
+        PAINTSTRUCT ps{};
+        HDC hdc = BeginPaint(hwnd, &ps);
+        RECT rc{};
+        GetClientRect(hwnd, &rc);
+        const int h = (rc.bottom > 0) ? rc.bottom : 1;
+
+        for (int y = 0; y < rc.bottom; y+= 2) {
+            const int r = 45 + (14 - 45) * y / h;
+            const int g = 12 + (7 - 12) * y / h;
+            const int b = 78 + (26 - 78) * y / h;
+            HBRUSH rowBrush = CreateSolidBrush(RGB(r, g, b));
+            RECT row{0, y, rc.right, y + 2};
+            FillRect(hdc, &row, rowBrush);
+            DeleteObject(rowBrush);
+        }
+
+        const COLORREF dotColor = (ui && ui->isRunning) ? RGB(45, 204, 113) : RGB(231, 76, 60);
+        HBRUSH dotBrush = CreateSolidBrush(dotColor);
+        HPEN dotPen = CreatePen(PS_SOLID, 1, dotColor);
+        HGDIOBJ oldBrush = SelectObject(hdc, dotBrush);
+        HGDIOBJ oldPen = SelectObject(hdc, dotPen);
+        Ellipse(hdc, 520, 26, 532, 38);
+        SelectObject(hdc, oldBrush);
+        SelectObject(hdc, oldPen);
+        DeleteObject(dotBrush);
+        DeleteObject(dotPen);
+
+        EndPaint(hwnd, &ps);
+        return 0;
+    }
+
+    case WM_DRAWITEM: {
+        auto* dis = reinterpret_cast<DRAWITEMSTRUCT*>(lParam);
+        if (!dis || dis->CtlType != ODT_BUTTON) break;
+
+        const bool pressed = (dis->itemState & ODS_SELECTED) != 0;
+        const COLORREF fillCol = pressed ? RGB(82, 36, 138) : RGB(48, 22, 82);
+        const COLORREF borderCol = RGB(142, 68, 235);
+
+        HBRUSH fillBrush = CreateSolidBrush(fillCol);
+        HPEN borderPen = CreatePen(PS_SOLID, 1, borderCol);
+        HGDIOBJ oldBrush = SelectObject(dis->hDC, fillBrush);
+        HGDIOBJ oldPen = SelectObject(dis->hDC, borderPen);
+
+        RoundRect(dis->hDC, dis->rcItem.left, dis->rcItem.top, dis->rcItem.right, dis->rcItem.bottom, 6, 6);
+
+        wchar_t text[128]{};
+        GetWindowTextW(dis->hwndItem, text, 128);
+        SetBkMode(dis->hDC, TRANSPARENT);
+        SetTextColor(dis->hDC, kTextColor);
+        DrawTextW(dis->hDC, text, -1, &dis->rcItem, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+        SelectObject(dis->hDC, oldBrush);
+        SelectObject(dis->hDC, oldPen);
+        DeleteObject(fillBrush);
+        DeleteObject(borderPen);
+        return TRUE;
+    }
+
+    case WM_CTLCOLOREDIT: {
+        if (!ui) break;
+        HDC hdc = reinterpret_cast<HDC>(wParam);
+        SetTextColor(hdc, kTextColor);
+        SetBkColor(hdc, kEditBgColor);
+        return reinterpret_cast<LRESULT>(ui->editBrush);
+    }
+
+    case tgbot::gui::WM_APP_LOG_LINE: {
+        if (!ui) break;
+        std::unique_ptr<std::wstring> msgPtr(reinterpret_cast<std::wstring*>(lParam));
+        if (msgPtr) {
+            appendLog(ui->hEditLog, *msgPtr);
+        }
+        return 0;
+    }
+
+    case tgbot::gui::WM_APP_PROCESS_DONE: {
+        if (!ui) break;
+        setStatus(hwnd, *ui, false, L"Status: Parado");
+        appendLog(ui->hEditLog, L"[GUI] Finalizado (codigo: " + std::to_wstring(wParam) + L").");
+        return 0;
+    }
+
+    case WM_COMMAND: {
+        if (!ui) break;
+        const bool debugOn = (SendMessageW(ui->hChkDebug, BM_GETCHECK, 0, 0) == BST_CHECKED);
+        const std::wstring debugFlag = debugOn ? L" --debug" : L"";
+
+        const int id = LOWORD(wParam);
+        switch (id) {
+        case ID_BTN_DAILIES:
+            startBotCommand(hwnd, *ui, L"--routine dailies" + debugFlag, L"Dailies");
+            break;
+        case ID_BTN_EVENT:
+            startBotCommand(hwnd, *ui, L"--event template_event" + debugFlag, L"Evento");
+            break;
+        case ID_BTN_STOP:
+            if (ui->runner.isRunning()) {
+                ui->runner.stop();
+                appendLog(ui->hEditLog, L"[GUI] Solicitando parada do processo...");
+            } else {
+                appendLog(ui->hEditLog, L"[GUI] Nenhum processo em execucao.");
+            }
+            break;
+        case ID_BTN_SCREENSHOT: {
+            const std::wstring outPath = nextIncrementalScreenshotPath();
+            startBotCommand(hwnd, *ui, L"--screenshot \"" + outPath + L"\"", L"Screenshot (" + outPath + L")");
+            break;
+        }
+        case ID_BTN_SCREENSHOT_NAMED: {
+            wchar_t buffer[256]{};
+            GetWindowTextW(ui->hEditShotName, buffer, 256);
+            std::wstring name(buffer);
+            if (name.empty()) {
+                appendLog(ui->hEditLog, L"[GUI] Digite um nome na caixa ao lado antes de tirar a screenshot.");
+                break;
+            }
+            if (name.size() < 4 || name.substr(name.size() - 4) != L".png") {
+                name += L".png";
+            }
+            std::filesystem::create_directories(L"debug");
+            const std::wstring outPath = L"debug/" + name;
+            startBotCommand(hwnd, *ui, L"--screenshot \"" + outPath + L"\"", L"Screenshot (" + outPath + L")");
+            break;
+        }
+        case ID_BTN_OPEN_DEBUG:
+            std::filesystem::create_directories(L"debug");
+            ShellExecuteW(hwnd, L"open", L"debug", nullptr, nullptr, SW_SHOWNORMAL);
+            break;
+        case ID_BTN_OPEN_LOG:
+            ShellExecuteW(hwnd, L"open", L"logs\\latest.log", nullptr, nullptr, SW_SHOWNORMAL);
+            break;
+        default:
+            break;
+        }
+        return 0;
+    }
+
+    case WM_SIZE: {
+        if (!ui || !ui->hEditLog) break;
+        const int width = LOWORD(lParam);
+        const int height = HIWORD(lParam);
+        const int logW = (width > 32) ? (width - 32) : 100;
+        const int logH = (height > 118) ? (height - 118) : 100;
+        MoveWindow(ui->hEditLog, 16, 102, logW, logH, TRUE);
+        return 0; 
+    }
+
+    case WM_DESTROY: {
+        if (ui) {
+            if (ui->font) DeleteObject(ui->font);
+            if (ui->topBrush) DeleteObject(ui->topBrush);
+            if (ui->editBrush) DeleteObject(ui->editBrush);
+            if (ui->iconBig) DestroyIcon(ui->iconBig);
+            if (ui->iconSmall) DestroyIcon(ui->iconSmall);
+        }
+        PostQuitMessage(0);
+        return 0;
+    }
+    
+    default:
+        break;
+    }
+
+    return DefWindowProcW(hwnd, msg, wParam, lParam);
+}
+
+}
+
+int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
+    UiState ui;
+
+    const wchar_t* kClassName = L"TgBotGuiWindowClass";
+    WNDCLASSEXW wc{};
+    wc.cbSize = sizeof(wc);
+    wc.lpfnWndProc = WindowProc;
+    wc.hInstance = hInstance;
+    wc.lpszClassName = kClassName;
+    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.hbrBackground = CreateSolidBrush(kTopBgColor);
+
+    RegisterClassExW(&wc);
+
+    HWND hwnd = CreateWindowExW(
+        0, kClassName, L"tg-btc-bot - Painel",
+        WS_OVERLAPPEDWINDOW,
+        CW_USEDEFAULT, CW_USEDEFAULT, 760, 520,
+        nullptr, nullptr, hInstance, &ui
+    );
+
+    if (!hwnd) {
+        return 1;
+    }
+
+    ShowWindow(hwnd, nCmdShow);
+    UpdateWindow(hwnd);
+
+    MSG msg{};
+    while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        TranslateMessage(&msg);
+        DispatchMessageW(&msg);
+    }
+
+    if (wc.hbrBackground) {
+        DeleteObject(wc.hbrBackground);
+    }
+    return static_cast<int>(msg.wParam);
+}

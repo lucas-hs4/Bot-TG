@@ -38,3 +38,25 @@ if(MSVC)
     target_compile_options(tgbot PRIVATE /W4 /permissive- /utf-8)
     target_compile_definitions(tgbot PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 endif()
+
+
+add_executable(tgbot_gui WIN32
+    src/gui/main_gui.cpp
+    src/gui/ProcessRunner.cpp
+)
+
+target_include_directories(tgbot_gui PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(tgbot_gui PRIVATE
+    user32
+    gdi32
+    dwmapi
+    shell32
+)
+
+if(MSVC)
+    target_compile_options(tgbot_gui PRIVATE /W4 /permissive- /utf-8)
+    target_compile_definitions(tgbot_gui PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+endif()
