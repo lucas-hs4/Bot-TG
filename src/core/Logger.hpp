@@ -19,7 +19,7 @@ public:
     static Logger& instance();
 
     void setLevel(LogLevel level);
-    void enableFileOutput(const std::string& filePath);
+    void enableFileOutput(const std::string& filePath, bool truncate = false);
 
     void log(LogLevel level, std::string_view message);
 

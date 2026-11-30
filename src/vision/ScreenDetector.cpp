@@ -74,6 +74,10 @@ MatchResult ScreenDetector::findTemplate(const cv::Mat& frame,
     match.confidence = maxVal;
     match.found = (maxVal >= threshold);
     match.box = cv::Rect(safeRoi.x + maxLoc.x, safeRoi.y + maxLoc.y, templ.cols, templ.rows);
+
+    Logger::instance().debug("Match '" + templateName + "' -> conf=" +
+                             std::to_string(match.confidence) +
+                             " (th=" + std::to_string(threshold) + ")");
     return match;
 }
 

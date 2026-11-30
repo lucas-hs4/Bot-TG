@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <string>
+#include <unordered_map>
 
 #include <opencv2/core/mat.hpp>
 
@@ -39,7 +40,8 @@ private:
     ExecStatus executeStateActions(const cv::Mat& frame,
                                    const StateDef& state,
                                    const cv::Rect& stateBox,
-                                   double defaultThreshold);
+                                   double defaultThreshold,
+                                   std::unordered_map<std::string, int>& actionRunCounts);
     
     AdbController& adb_;
     ScreenDetector& detector_;

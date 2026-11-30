@@ -53,6 +53,11 @@ ActionDef parseAction(const nlohmann::json& j) {
         act.waitMinMs = j["wait_ms"][0].get<int>();
         act.waitMaxMs = j["wait_ms"][1].get<int>();
     }
+
+    act.maxRuns = j.value("max_runs", 0);
+    if (j.value("once", false)) {
+        act.maxRuns = 1;
+    }
     return act;
 }
 

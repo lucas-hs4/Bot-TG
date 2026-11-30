@@ -72,6 +72,8 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
+    log.enableFileOutput("logs/latest.log", true);
+
     const auto routineOpt = tgbot::loadRoutineFromFile(cliOpt->routinePath);
     if (!routineOpt.has_value()) {
         return 1;
@@ -82,12 +84,12 @@ int main(int argc, char* argv[]) {
 
     tgbot::Randomizer rng;
     tgbot::AutoCombatHandler autoCombat("battle/auto_off.png");
-    tgbot::StateMachine fsm(adb, detector, rng);
+    tgbot::StateMachine fsm(adb, detector, rng, &autoCombat);
 
     g_activeFsm = &fsm;
     std::signal(SIGINT, handleSignal);
 
-    const bool ok = fsm.run(*routineOpt, 3);
+    const bool ok = fsm.run(*routineOpt, 0);
     g_activeFsm = nullptr;
 
     return ok ? 0 : 1;

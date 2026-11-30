@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <ctime>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -18,9 +19,17 @@ void Logger::setLevel(LogLevel level) {
     minLevel_ = level;
 }
 
-void Logger::enableFileOutput(const std::string& filePath) {
+void Logger::enableFileOutput(const std::string& filePath, bool truncate) {
     std::lock_guard<std::mutex> lock(mutex_);
-    fileStream_.open(filePath, std::ios::app);
+    if (fileStream_.is_open()) {
+        fileStream_.close();
+    }
+    const std::filesystem::path p(filePath);
+    if (p.has_parent_path()) {
+        std::filesystem::create_directories(p.parent_path());
+    }
+    const auto mode = truncate ? std::ios::trunc : std::ios::app;
+    fileStream_.open(filePath, mode);
 }
 
 void Logger::log(LogLevel level, std::string_view message) {

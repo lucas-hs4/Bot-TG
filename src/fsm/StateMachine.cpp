@@ -42,8 +42,15 @@ const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
 StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            const StateDef& state,
                                                            const cv::Rect& stateBox,
-                                                           double defaultThreshold) {
-    for (const auto& act : state.actions) {
+                                                           double defaultThreshold,
+                                                           std::unordered_map<std::string, int>& actionRunCounts) {
+    for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
+        const auto& act = state.actions[idx];
+        const std::string actionKey = state.id + "#" + std::to_string(idx);
+        if (act.maxRuns > 0 && actionRunCounts[actionKey] >= act.maxRuns) {
+            continue;
+        }
+
         cv::Rect actionBox = stateBox;
 
         if (!act.ifTemplate.empty()) {
@@ -55,24 +62,29 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             actionBox = cond.box;
         }
 
+        if (act.type == ActionType::TapDetected && !act.targetTemplate.empty()) {
+            const double th = (act.threshold >= 0.0) ? act.threshold : defaultThreshold;
+            const MatchResult target = detector_.findTemplate(frame, act.targetTemplate, th, act.roi);
+            if (!target.found) {
+                continue;
+            }
+            actionBox = target.box;
+        }
+
+        ++actionRunCounts[actionKey];
+
         switch (act.type) {
-            case ActionType::TapDetected: {
-                if (!act.targetTemplate.empty()) {
-                    const double th = (act.threshold >= 0.0) ? act.threshold : defaultThreshold;
-                    const MatchResult target = detector_.findTemplate(frame, act.targetTemplate, th, act.roi);
-                    if (!target.found) {
-                        continue;
-                    }
-                    actionBox = target.box;
-                }
+            case ActionType::TapDetected:
                 adb_.tapInBox(actionBox, rng_);
                 break;
-            }
             case ActionType::TapPoint: {
                 const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
                 adb_.tapInBox(safeBox, rng_);
                 break;
             }
+            case ActionType::Swipe:
+                adb_.swipe(act.swipeFrom, act.swipeTo, act.swipeDurationMs);
+                break;
             case ActionType::Wait:
                 break;
             case ActionType::KeyBack:
@@ -101,6 +113,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
     std::string lastStateId = "NONE";
     auto lastProgressTime = std::chrono::steady_clock::now();
+    std::unordered_map<std::string, int> actionRunCounts;
 
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
@@ -138,7 +151,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         if (activeState != nullptr) {
             const ExecStatus status = executeStateActions(
-                frame, *activeState, matchedBox, routine.defaultThreshold);
+                frame, *activeState, matchedBox, routine.defaultThreshold, actionRunCounts);
 
             if (activeState != nullptr && combatHandler_ != nullptr &&
                 activeState->id.rfind("BATTLE", 0) == 0) {
