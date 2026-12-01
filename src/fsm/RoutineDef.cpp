@@ -58,6 +58,7 @@ ActionDef parseAction(const nlohmann::json& j) {
     if (j.value("once", false)) {
         act.maxRuns = 1;
     }
+    act.perVisit = j.value("per_visit", false);
     return act;
 }
 

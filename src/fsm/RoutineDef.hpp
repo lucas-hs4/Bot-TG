@@ -33,6 +33,7 @@ struct ActionDef {
     int waitMinMs = 800;
     int waitMaxMs = 1400;
     int maxRuns = 0;
+    bool perVisit = false;
 };
 
 struct StateDef {

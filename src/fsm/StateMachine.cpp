@@ -48,7 +48,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            std::unordered_map<std::string, int>& actionRunCounts) {
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
         const auto& act = state.actions[idx];
-        const std::string actionKey = state.id + "#" + std::to_string(idx);
+        const std::string actionKey = (act.perVisit ? "visit#" : "") + state.id + "#" + std::to_string(idx);
         if (act.maxRuns > 0 && actionRunCounts[actionKey] >= act.maxRuns) {
             continue;
         }
@@ -145,6 +145,14 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         const std::string currentStateId = activeState ? activeState->id : "UNKNOWN";
         if (currentStateId != lastStateId) {
+            const std::string visitPrefix = "visit#" + lastStateId + "#";
+            for (auto it = actionRunCounts.begin(); it != actionRunCounts.end();) {
+                if (it->first.rfind(visitPrefix, 0) == 0) {
+                    it = actionRunCounts.erase(it);
+                } else {
+                    ++it;
+                }
+            }
             log.info("Estado: " + lastStateId + " -> " + currentStateId);
             lastStateId = currentStateId;
             lastProgressTime = std::chrono::steady_clock::now();
