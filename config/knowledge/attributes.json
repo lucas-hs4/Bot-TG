@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "advantage_damage_multiplier": 1.20,
+  "disadvantage_damage_multiplier": 0.80,
+  "attributes": {
+    "strength": {
+      "name_pt": "Força",
+      "short_pt": "FRÇ",
+      "name_en": "Strength",
+      "beats": ["skill"],
+      "weak_to": ["speed"]
+    },
+    "skill": {
+      "name_pt": "Habilidade",
+      "short_pt": "HAB",
+      "name_en": "Skill",
+      "beats": ["speed"],
+      "weak_to": ["strength"]
+    },
+    "speed": {
+      "name_pt": "Velocidade",
+      "short_pt": "VEL",
+      "name_en": "Speed",
+      "beats": ["strength"],
+      "weak_to": ["skill"]
+    },
+    "psyche": {
+      "name_pt": "Psíquico",
+      "short_pt": "PSI",
+      "name_en": "Psyche",
+      "beats": ["wit"],
+      "weak_to": ["wit"]
+    },
+    "wit": {
+      "name_pt": "Inteligência",
+      "short_pt": "INT",
+      "name_en": "Wit",
+      "beats": ["psyche"],
+      "weak_to": ["psyche"]
+    },
+    "dst": {
+      "name_pt": "DES",
+      "short_pt": "DES",
+      "name_en": "DST",
+      "beats": ["strength", "skill", "speed", "psyche", "wit", "dst"],
+      "weak_to": ["dst"]
+    }
+  }
+}

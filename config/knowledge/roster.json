@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-01",
+  "source_screenshots": "debug/a1.png..a18.png",
+  "account_summary": {
+    "total_cp": 14307237,
+    "owned_count_approx": 93,
+    "unowned_count_visible": 50,
+    "notes": "4 entradas de characters.json não aparecem na tela de personagens do jogo (1183 lança em 2026-12-06, 1167 é placeholder 2099-03-17, e placeholders internos como 1073/1076/1079)."
+  },
+  "teams": [
+    {
+      "slot": 1,
+      "name": "Principal",
+      "total_cp": 1245976,
+      "awakened_power": "Força do Despertado (600% ATQ)",
+      "main_lineup": [
+        { "id": "1127", "name": "Hideyoshi Nagachika [Best Friend]", "level": 350, "tier": "MR", "grade": "S MAX", "assistant_id": "1168" },
+        { "id": "1175", "name": "Yakumo Omori [Natsu Matsuri]", "level": 350, "tier": "MR", "stars": 2, "assistant_id": "1150" },
+        { "id": "1147", "name": "Ayato Kirishima [Wings of Ardor]", "level": 350, "tier": "SP", "grade": "D MAX", "assistant_id": "1162" },
+        { "id": "1161", "name": "Ayato Kirishima [1.5th Anniversary]", "level": 350, "tier": "MR", "grade": "SSS MAX", "assistant_id": "1007" }
+      ],
+      "reinforcement": {
+        "id": "1166",
+        "name": "Akira Mado [June Bride]",
+        "level": 350,
+        "tier": "MR",
+        "grade": "S MAX",
+        "assistant_id": "1164"
+      }
+    },
+    {
+      "slot": 2,
+      "name": "Aogiri",
+      "total_cp": 1133901,
+      "awakened_power": "Força do Despertado (600% ATQ)",
+      "main_lineup": [
+        { "id": "1164", "name": "Eto [3M Downloads]", "level": 350, "tier": "MR", "grade": "D MAX", "assistant_id": null },
+        { "id": "1175", "name": "Yakumo Omori [Natsu Matsuri]", "level": 350, "tier": "MR", "stars": 2, "assistant_id": null },
+        { "id": "1147", "name": "Ayato Kirishima [Wings of Ardor]", "level": 350, "tier": "SP", "grade": "D MAX", "assistant_id": null },
+        { "id": "1161", "name": "Ayato Kirishima [1.5th Anniversary]", "level": 350, "tier": "MR", "grade": "SSS MAX", "assistant_id": null }
+      ],
+      "reinforcement": {
+        "id": "1165",
+        "name": "Naki [1.5th Anniversary]",
+        "level": 350,
+        "tier": "MR",
+        "grade": "D MAX",
+        "assistant_id": null
+      }
+    },
+    {
+      "slot": 3,
+      "name": "Anteiku",
+      "total_cp": 1000081,
+      "awakened_power": "Ataque Kagune (600% ATQ)",
+      "main_lineup": [
+        { "id": "1168", "name": "Ken Kaneki [√A]", "level": 350, "tier": "MR", "grade": "D MAX", "assistant_id": null },
+        { "id": "1173", "name": "Yoshimura [Owl of Readiness]", "level": 350, "tier": "SP", "grade": "D MAX", "assistant_id": null },
+        { "id": "1160", "name": "Toka Kirishima [Flame Strike]", "level": 350, "tier": "SP", "grade": "base", "assistant_id": null },
+        { "id": "1162", "name": "Toka Kirishima [June Bride]", "level": 350, "tier": "MR", "grade": "D MAX", "assistant_id": null }
+      ],
+      "reinforcement": {
+        "id": "1040",
+        "name": "Ryoko Fueguchi [Daughter Protector]",
+        "level": 300,
+        "tier": "LR",
+        "grade": "D+ MAX",
+        "assistant_id": null
+      }
+    },
+    {
+      "slot": 4,
+      "name": "CCG",
+      "total_cp": 1053755,
+      "awakened_power": "Força do Despertado (600% ATQ)",
+      "main_lineup": [
+        { "id": "1102", "name": "Haise Sasaki [Mentor]", "level": 350, "tier": "MR", "grade": "D MAX", "assistant_id": null },
+        { "id": "1169", "name": "Ginshi Shirazu [Delinquent Youth]", "level": 350, "tier": "MR", "stars": 4, "assistant_id": null },
+        { "id": "1170", "name": "Toru Mitsuki [Cowardly Investigator]", "level": 300, "tier": "LR", "stars": 5, "assistant_id": null },
+        { "id": "1150", "name": "Haise Sasaki [Sealed Memory]", "level": 350, "tier": "MR", "grade": "D MAX", "assistant_id": null }
+      ],
+      "reinforcement": {
+        "id": "1166",
+        "name": "Akira Mado [June Bride]",
+        "level": 350,
+        "tier": "MR",
+        "grade": "S MAX",
+        "assistant_id": null
+      }
+    },
+    {
+      "slot": 5,
+      "name": "No Org",
+      "total_cp": 892796,
+      "awakened_power": "Força do Despertado (600% ATQ)",
+      "main_lineup": [
+        { "id": "1127", "name": "Hideyoshi Nagachika [Best Friend]", "level": 350, "tier": "MR", "grade": "S MAX", "assistant_id": null },
+        { "id": "1025", "name": "Uta [Mask-Maker]", "level": 300, "tier": "LR", "stars": 1, "assistant_id": null },
+        { "id": "1171", "name": "Rize Kamishiro [Seaside Carnival Party]", "level": 350, "tier": "MR", "stars": 1, "assistant_id": null },
+        { "id": "1001", "name": "Rize Kamishiro [Binge Eater]", "level": 300, "tier": "LR", "grade": "SSS MAX", "assistant_id": null }
+      ],
+      "reinforcement": {
+        "id": "1090",
+        "name": "Uta [Rescue]",
+        "level": 300,
+        "tier": "LR",
+        "stars": 1,
+        "assistant_id": null
+      }
+    }
+  ],
+  "owned_lv350_units": [
+    { "id": "1147", "name": "Ayato Kirishima [Wings of Ardor]", "tier": "SP", "grade": "D MAX" },
+    { "id": "1173", "name": "Yoshimura [Owl of Readiness]", "tier": "SP", "grade": "D MAX" },
+    { "id": "1160", "name": "Toka Kirishima [Flame Strike]", "tier": "SP", "grade": "base" },
+    { "id": "1161", "name": "Ayato Kirishima [1.5th Anniversary]", "tier": "MR", "grade": "SSS MAX" },
+    { "id": "1127", "name": "Hideyoshi Nagachika [Best Friend]", "tier": "MR", "grade": "S MAX" },
+    { "id": "1166", "name": "Akira Mado [June Bride]", "tier": "MR", "grade": "S MAX" },
+    { "id": "1164", "name": "Eto [3M Downloads]", "tier": "MR", "grade": "D MAX" },
+    { "id": "1162", "name": "Toka Kirishima [June Bride]", "tier": "MR", "grade": "D MAX" },
+    { "id": "1168", "name": "Ken Kaneki [√A]", "tier": "MR", "grade": "D MAX" },
+    { "id": "1150", "name": "Haise Sasaki [Sealed Memory]", "tier": "MR", "grade": "D MAX" },
+    { "id": "1165", "name": "Naki [1.5th Anniversary]", "tier": "MR", "grade": "D MAX" },
+    { "id": "1102", "name": "Haise Sasaki [Mentor]", "tier": "MR", "grade": "D MAX" },
+    { "id": "1175", "name": "Yakumo Omori [Natsu Matsuri]", "tier": "MR", "stars": 2 },
+    { "id": "1169", "name": "Ginshi Shirazu [Delinquent Youth]", "tier": "MR", "stars": 4 },
+    { "id": "1171", "name": "Rize Kamishiro [Seaside Carnival Party]", "tier": "MR", "stars": 1 },
+    { "id": "1092", "name": "Tatara [Revenge]", "tier": "MR", "stars": 2 },
+    { "id": "1023", "name": "Kosuke Hoji [Red Tongue Hitman]", "tier": "MR", "stars": 1 }
+  ],
+  "owned_notable_lv300_units": [
+    { "id": "1170", "name": "Toru Mitsuki [Cowardly Investigator]", "tier": "LR", "stars": 5 },
+    { "id": "1007", "name": "Ken Kaneki [Awaken]", "tier": "LR", "grade": "C MAX" },
+    { "id": "1116", "name": "Urie Kuki [Squad Leader]", "tier": "LR", "stars": 2 },
+    { "id": "1172", "name": "Saiko Yonebayashi [Neet Investigator]", "tier": "LR", "stars": 2 },
+    { "id": "1005", "name": "Toka Kirishima [Flamewing]", "tier": "LR", "grade": "SSS MAX" },
+    { "id": "1030", "name": "Noro [Quick Revival]", "tier": "LR", "grade": "SSS MAX" },
+    { "id": "1040", "name": "Ryoko Fueguchi [Daughter Protector]", "tier": "LR", "grade": "D+ MAX" },
+    { "id": "1090", "name": "Uta [Rescue]", "tier": "LR", "stars": 1 }
+  ],
+  "unowned_ids": [
+    "1149", "1177", "1174", "1146", "1182", "1181", "1180", "1179", "1178",
+    "1158", "1155", "1148", "1145", "1144", "1141", "1140", "1139", "1138", "1135", "1134", "1133",
+    "1132", "1129", "1128", "1125", "1124", "1115", "1120", "1105", "1104", "1103", "1101", "1100",
+    "1099", "1098", "1088", "1087", "1089", "1080", "1079", "1078", "1072", "1071", "1065", "1058",
+    "1056", "1055", "1050", "1021", "1017"
+  ],
+  "catalog_only_not_in_game_screen": [
+    { "id": "1183", "name": "Juzo Suzuya [Associate Special Class Investigator]", "reason": "Lançamento futuro (2026-12-06)" },
+    { "id": "1167", "name": "Kaya Irimi [Relax Time]", "reason": "Placeholder futuro (2099-03-17)" },
+    { "id": "1073", "name": "Hero_1073 [Fueguchi Ni]", "reason": "Entrada interna sem nome" },
+    { "id": "1076", "name": "Hero_1076 [Blazewing]", "reason": "Entrada interna sem nome" }
+  ]
+}

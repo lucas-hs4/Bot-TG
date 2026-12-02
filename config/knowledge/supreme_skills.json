@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  // Supreme Skills (Habilidade Suprema / Secret Art) system and current account passive rolls.
+  // C++ note: load with nlohmann::json::parse(stream, nullptr, true, true) to ignore // comments.
+  "system_rules": {
+    "max_equipped_per_team": 1,
+    "nodes_per_skill": 10,
+    "max_upgrades_per_skill": 30,
+    "unlock_source": "Main Story progression",
+    // Desbloqueio ao avançar na história principal.
+    "upgrade_currency": "Secret Art Souls",
+    // Almas da Arte Secreta (melhora os nós passivos até o limite máximo).
+    "reroll_currency": "Secret Art Fragments",
+    // Fragmentos da Arte Secreta (desbloqueado após atingir o nível máximo nos 10 nós; atualiza multiplicadores/passivas da mesma fase simultaneamente).
+    "notes": "Each node rolls a grade (D, C, B, A, A+, S+, SSS) and specific passive bonuses (universal, organization, attribute, PvP, or Conquest Battle)."
+  },
+  "snapshot_date": "2026-12-01",
+  "source_screenshots": "debug/screenshot/*.png",
+  "supreme_skills": [
+    {
+      "id": "kagune_strike",
+      "name": "Kagune Strike",
+      // Ataque Kagune
+      "unlocked": true,
+      "rating": 14,
+      "upgrades_done": 30,
+      "maxed": true,
+      "node_grades": ["D", "D", "B", "C", "D", "D", "C", "D", "D", "D"],
+      "active_effect": {
+        "target": "single_enemy",
+        "atk_multiplier_pct": 600,
+        "description": "Deals 600% of your highest-ATK ally's ATK to one enemy target."
+        // Inflige 600% do poder de ataque do nosso personagem de maior ataque em um alvo inimigo.
+      },
+      "rolled_passives": [
+        {
+          "scope": "pvp_pve",
+          "description": "Increases damage dealt to enemy CCG Junior Investigators by 5.0%."
+          // Aumenta o dano causado aos investigadores juniores inimigos da CCG em 5,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' Block Chance by 4.0%."
+          // Aumenta a Chance de Bloqueio de todos os aliados em 4,0%.
+        },
+        {
+          "scope": "anteiku",
+          "description": "Increases Anteiku allies' Max HP by 3.4%."
+          // Aumenta o PV máximo dos aliados de Anteiku em 3,4%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases allies' PEN Rate by 6.3% when attacking attribute-advantaged enemies."
+          // Aumenta a Taxa de PER dos aliados em 6,3% ao atacarem os inimigos com atributos vantajosos.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' CRIT DMG by 10.0%."
+          // Aumenta o dano CRÍT de todos os aliados em 10,0%.
+        },
+        {
+          "scope": "pvp",
+          "description": "In PVP, at the start of battle, increases all allies' DEF-related stats by 25.0%."
+          // Em PVP, no início da batalha, todos os dados relacionados à defesa dos aliados são aumentados em 25,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases damage dealt against No Organization enemies by 5.3%."
+          // Dano contra inimigos Sem Organização aumentado em 5,3%.
+        },
+        {
+          "scope": "pvp",
+          "description": "During PVP, reduces all damage taken and DEF-ignoring damage taken by allies, and increases their DEF by 3.0%."
+          // Durante PVP, reduz todo o dano recebido e o dano que ignora defesa recebido pelos aliados, além de aumentar a DEF deles em 3,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "When an ally's current HP is below 30%, damage taken is reduced by 6.0%."
+          // Quando o PV atual do aliado está abaixo de 30%, o dano recebido é reduzido em 6,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "When allies' HP is at maximum, damage dealt increases by 8.0%."
+          // Quando o PV dos aliados estiver no máximo, o dano causado aumenta em 8,0%.
+        }
+      ]
+    },
+    {
+      "id": "cooperation",
+      "name": "Cooperation",
+      // Cooperação
+      "unlocked": true,
+      "rating": 14,
+      "upgrades_done": 30,
+      "maxed": true,
+      "node_grades": ["B", "D", "C", "D", "D", "C", "D", "D", "D", "D"],
+      "active_effect": {
+        "target": "all_enemies",
+        "atk_multiplier_pct": 400,
+        "description": "Deals 400% of your highest-ATK ally's ATK to the entire enemy team."
+        // Inflige 400% do ATQ do nosso personagem de maior ataque em toda a equipe inimiga.
+      },
+      "rolled_passives": [
+        {
+          "scope": "attribute_skill",
+          "description": "Skill (HAB) attribute allies take 4.4% less damage."
+          // Os aliados de atributo HAB recebem 4,4% menos dano.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' CRIT DEF by 15.0%."
+          // Aumenta a DEF CRÍT de todos os aliados em 15,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "When an ally's HP is below 50%, increases Restoration Rate (RES) by 12.3%."
+          // Quando o PV de um aliado está abaixo de 50%, aumenta a Taxa de RES em 12,3%.
+        },
+        {
+          "scope": "pvp",
+          "description": "In PVP, reduces team/AoE damage taken by allies by 30.0%."
+          // Em PVP, reduz o dano em equipe recebido pelos aliados em 30,0%.
+        },
+        {
+          "scope": "ccg",
+          "description": "Increases allied CCG Senior Investigators' Max HP by 4.0%."
+          // O PV máximo dos investigadores sêniores aliados da CCG aumenta em 4,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "When allies' HP is above 50%, ATK-related stats increase by 6.2%."
+          // Quando o PV dos aliados estiver acima de 50%, os dados relacionados ao ataque aumentam em 6,2%.
+        },
+        {
+          "scope": "ccg",
+          "description": "Increases damage dealt by allied CCG Junior Investigators by 4.0%."
+          // Aumenta o dano causado pelos investigadores juniores aliados da CCG em 4,0%.
+        },
+        {
+          "scope": "conquest_owl",
+          "description": "In Conquest Battle - One-Eyed Owl, at the end of the ally turn, restores 24.0% of all allies' lost HP."
+          // Ao participar da Batalha de Conquista - Coruja de Um Olho, quando o turno aliado termina, restaura 24,0% do PV perdido de todos os aliados.
+        },
+        {
+          "scope": "universal",
+          "description": "After using an Energy Card, grants all allies +12.0% PEN Rate for 2 turns."
+          // Após usar uma Carta de Energia, concede a todos os aliados um efeito que aumenta a Taxa de PER em 12,0% por 2 turnos.
+        },
+        {
+          "scope": "pve",
+          "description": "At the start of a PVE battle, gains an additional 15.0% Supreme Skill energy."
+          // No início de uma batalha PVE, ganha adicionalmente 15,0% de energia de Habilidade Suprema.
+        }
+      ]
+    },
+    {
+      "id": "awakened_power",
+      "name": "Awakened Power",
+      // Força do Despertado
+      "unlocked": true,
+      "rating": 82,
+      "upgrades_done": 30,
+      "maxed": true,
+      "node_grades": ["A+", "SSS", "SSS", "SSS", "SSS", "B", "SSS", "A", "SSS", "S+"],
+      "active_effect": {
+        "target": "single_enemy",
+        "atk_multiplier_pct": 600,
+        "description": "Deals 600% of your highest-ATK ally's ATK to one enemy target."
+        // Inflige 600% do poder de ataque do nosso personagem de maior ataque em um alvo inimigo.
+      },
+      "rolled_passives": [
+        {
+          "scope": "universal",
+          "description": "Increases damage dealt to Aogiri Tree enemies by 6.5%."
+          // Aumenta o dano causado aos inimigos da Árvore de Aogiri em 6,5%.
+        },
+        {
+          "scope": "universal",
+          "description": "When taking full-AoE skill damage, increases allied characters' CRIT RES by 12.0%."
+          // Quando recebe dano de habilidade em área total, a Resistência CRÍT dos personagens aliados aumenta em 12,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' ATK-related stats by 5.0%."
+          // Aumenta os dados relacionados ao ataque de todos os aliados em 5,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases allied characters' CRIT DEF by 18.0%."
+          // Aumenta a DEF CRÍT dos personagens aliados em 18,0%.
+        },
+        {
+          "scope": "pvp",
+          "description": "During PVP, the first active skill damage taken by an ally is reduced by 55.0%."
+          // Durante PVP, o primeiro dano de habilidade ativa recebido por um aliado é reduzido em 55,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' PEN Rate by 5.6%."
+          // Aumenta a Taxa de PER de todos os aliados em 5,6%.
+        },
+        {
+          "scope": "universal",
+          "description": "When attacking attribute-disadvantaged enemies, damage dealt increases by 6.0%."
+          // Ao atacar inimigos de atributo desvantajoso, o dano causado aumenta em 6,0%.
+        },
+        {
+          "scope": "conquest",
+          "description": "In Conquest Battle, damage dealt by all allies increases by 12.0%."
+          // Na Batalha de Conquista, o dano causado por todos os aliados aumenta em 12,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "When an allied character's current HP is below 40.0%, they become immune to 1 debuff for 1 turn."
+          // Quando o PV atual de um personagem aliado estiver abaixo de 40,0%, ele fica imune a 1 debuff por 1 turno.
+        },
+        {
+          "scope": "universal",
+          "description": "When an ally's current HP is above 90%, increases basic stats by 7.4%."
+          // Quando o PV atual do aliado estiver acima de 90%, aumenta os dados básicos em 7,4%.
+        }
+      ]
+    },
+    {
+      "id": "twins_strike",
+      "name": "Twins' Strike",
+      // Golpe dos Gêmeos
+      "unlocked": true,
+      "rating": 14,
+      "upgrades_done": 30,
+      "maxed": true,
+      "node_grades": ["C", "C", "D", "D", "D", "C", "D", "D", "D", "C"],
+      "active_effect": {
+        "target": "single_enemy",
+        "atk_multiplier_pct": 600,
+        "description": "Deals 600% of your highest-ATK ally's ATK to one enemy target."
+        // Inflige 600% do poder de ataque do nosso personagem de maior ataque em um alvo inimigo.
+      },
+      "rolled_passives": [
+        {
+          "scope": "universal",
+          "description": "Reduces damage taken from CCG Junior Investigators by 5.3%."
+          // Reduz o dano recebido de investigadores juniores da CCG em 5,3%.
+        },
+        {
+          "scope": "attribute_speed",
+          "description": "Increases Speed (VEL) allies' Max HP by 5.2%."
+          // Aumenta o PV máximo dos aliados de atributo VEL em 5,2%.
+        },
+        {
+          "scope": "no_organization",
+          "description": "Increases damage dealt by No Organization allies by 4.0%."
+          // Aumenta o dano causado pelos aliados Sem Organização em 4,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "When allies' current HP is below 30%, own CRIT DMG increases by 20.0%."
+          // Quando o PV atual dos aliados estiver abaixo de 30%, seu próprio dano CRÍT aumenta em 20,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "At the start of battle, applies an effect that reduces ATK-related stats by 15.0% for 1 turn to the enemy with the highest ATK."
+          // No início da batalha, aplica um efeito que reduz os dados relacionados ao ataque em 15,0% por 1 turno no inimigo com maior ATQ.
+        },
+        {
+          "scope": "universal",
+          "description": "Reduces Level 1 skill damage taken by all allies by 5.3%."
+          // Reduz o dano de habilidades de nível 1 recebido por todos os aliados em 5,3%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' Block Chance by 6.0%."
+          // Aumenta a Chance de Bloqueio de todos os aliados em 6,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "For each debuff on an ally, self gains 0.4% damage reduction."
+          // Para cada debuff em um aliado, o próprio recebe redução de dano em 0,4%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' basic stats by 4.0%."
+          // Todos os aliados recebem aumento nos dados básicos em 4,0%.
+        },
+        {
+          "scope": "universal",
+          "description": "Increases all allies' ATK-related stats by 3.2%."
+          // Aumenta os dados relacionados ao ataque de todos os aliados em 3,2%.
+        }
+      ]
+    },
+    {
+      "id": "veteran_partner",
+      "name": "Veteran Partner",
+      // Parceiro Veterano
+      "unlocked": false,
+      "rating": 0,
+      "upgrades_done": 0,
+      "maxed": false,
+      "active_effect": null,
+      "rolled_passives": []
+    }
+  ]
+}

@@ -13,6 +13,7 @@ CMakeUserPresets.json
 logs/
 debug/
 *.log
+cópias/
 
 Thumbs.db
 desktop.ini

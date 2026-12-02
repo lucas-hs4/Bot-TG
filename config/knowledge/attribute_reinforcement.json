@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  // Attribute Reinforcement (Reforço de Atributos) global account progression system.
+  // C++ note: load with nlohmann::json::parse(stream, nullptr, true, true) to ignore // comments.
+  "system_name": "Attribute Reinforcement",
+  // Reforço de Atributos (menu Preparação)
+  "snapshot_date": "2026-12-01",
+  "source_screenshots": "debug/tela(128).png..tela(143).png",
+  "cp_enhancement": {
+    "rule": "Increasing Total CP raises the CP Enhancement level, determined by the highest historical Total CP achieved. Grants flat ATK, DEF, and HP to all characters.",
+    // Aumentar o PC Total eleva o Nível de Melhoria de PC (baseado no maior PC Histórico alcançado), concedendo ATQ, DEF e PV fixos para todos os personagens.
+    "level": 97,
+    "historical_cp": 14308830,
+    "next_level": 98,
+    "next_level_required_cp": 14500000,
+    "bonuses_all_characters": {
+      "atk": 2400,
+      "def": 2350,
+      "hp": 35250
+    }
+  },
+  "star_level_upgrade": {
+    "rule": "Upgrading character stars grants Star Upgrade points used across 3 global branches (ATK, DEF, HP) that buff all characters.",
+    // Pontos obtidos ao subir estrelas de personagens evoluem 3 ramos globais (ATQ, DEF, PV) para todos os personagens.
+    "remaining_points": 2,
+    "branches": {
+      "atk": {
+        "level": 35,
+        "next_cost": 8,
+        "bonuses": {
+          "atk_flat": 280,
+          "crit_rate_pct": 3.0,
+          "crit_dmg_pct": 6.0,
+          "pen_rate_pct": 2.5
+        }
+      },
+      "def": {
+        "level": 32,
+        "next_cost": 7,
+        "bonuses": {
+          "def_flat": 240,
+          "crit_res_pct": 3.0,
+          "crit_def_pct": 5.0,
+          "block_chance_pct": 2.5
+        }
+      },
+      "hp": {
+        "level": 35,
+        "next_cost": 8,
+        "bonuses": {
+          "hp_flat": 2800,
+          "restoration_rate_pct": 3.0,
+          "regeneration_rate_pct": 3.0,
+          "lifesteal_pct": 2.5
+        }
+      }
+    }
+  },
+  "attribute_enhancement": {
+    "rule": "STR (FRÇ), SKL (HAB), and SPD (VEL) are upgraded with attribute-specific chips. PSY (PSI), WIT (INT), and DST (DES) automatically sync to the lowest level among STR, SKL, and SPD. Reaching milestones on all 3 unlocks General Enhancement for all characters.",
+    // FRÇ, HAB e VEL sobem com chips próprios; PSI, INT e DES sincronizam automaticamente no menor nível entre FRÇ, VEL e HAB. Atingir patamares nos 3 libera a Melhoria Geral para todos.
+    "general_enhancement": {
+      "level": 7,
+      "all_characters_basic_stats_pct": 7.0,
+      "next_level": 8,
+      "next_level_bonus_pct": 8.0,
+      "next_level_requirement": "Reach Lv.80 in STR (FRÇ), SKL (HAB), and SPD (VEL)."
+    },
+    "attributes": {
+      "strength": { "level": 79, "basic_stats_pct": 9.0, "chips_owned": 52330, "next_cost": 210000 },
+      "skill":    { "level": 79, "basic_stats_pct": 9.0, "chips_owned": 21330, "next_cost": 210000 },
+      "speed":    { "level": 79, "basic_stats_pct": 9.0, "chips_owned": 9930,  "next_cost": 210000 },
+      "psyche":   { "level": 79, "basic_stats_pct": 9.0, "synced_to_min_of": ["strength", "skill", "speed"] },
+      "wit":      { "level": 79, "basic_stats_pct": 9.0, "synced_to_min_of": ["strength", "skill", "speed"] },
+      "dst":      { "level": 79, "basic_stats_pct": 9.0, "synced_to_min_of": ["strength", "skill", "speed"] }
+    }
+  }
+}
