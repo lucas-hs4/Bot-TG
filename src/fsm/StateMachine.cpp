@@ -71,6 +71,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         if (!act.unlessFlag.empty() && flags.contains(act.unlessFlag)) {
             continue;
         }
+        if (!act.dimRoi.empty() && detector_.isRegionDimmed(frame, act.dimRoi, act.dimMaxLuma)) {
+            continue;
+        }
 
         cv::Rect actionBox = stateBox;
 
@@ -138,6 +141,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
              act.type == ActionType::TapPoint    ? "tap_point" :
              act.type == ActionType::Swipe       ? "swipe" :
              act.type == ActionType::Wait        ? "wait" :
+             act.type == ActionType::WaitUntil   ? "wait_until" :
              act.type == ActionType::KeyBack     ? "key_back" : "finish"));
 
         switch (act.type) {
@@ -163,6 +167,16 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 break;
             case ActionType::Wait:
                 break;
+            case ActionType::WaitUntil: {
+                if (!act.untilTemplate.empty()) {
+                    const double th = (act.untilThreshold >= 0.0)
+                        ? act.untilThreshold
+                        : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
+                    const cv::Rect& roi = !act.untilRoi.empty() ? act.untilRoi : act.roi;
+                    waitUntilPattern(act.untilTemplate, th, roi, act.timeoutMs, act.pollMs);
+                }
+                break;
+            }
             case ActionType::KeyBack:
                 adb_.keyEvent(4);
                 break;
@@ -173,7 +187,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 
         std::this_thread::sleep_for(rng_.sleepDuration(act.waitMinMs, act.waitMaxMs));
         if (act.waitStable) {
-            waitForStableFrame();
+            waitForStableFrame(act.waitStableRoi);
         }
         return ExecStatus::ActionExecuted;
     }
@@ -285,7 +299,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
     return true;
 }
 
-bool StateMachine::waitForStableFrame(int maxWaitMs, int pollIntervalMs, double maxMeanDiff) const {
+bool StateMachine::waitForStableFrame(const cv::Rect& roi, int maxWaitMs, int pollIntervalMs, double maxMeanDiff) const {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(maxWaitMs);
     cv::Mat prevFrame = adb_.captureScreen();
     if (prevFrame.empty()) {
@@ -308,7 +322,15 @@ bool StateMachine::waitForStableFrame(int maxWaitMs, int pollIntervalMs, double 
             continue;
         }
 
-        cv::absdiff(prevFrame, currFrame, diff);
+        const cv::Rect frameBounds(0, 0, currFrame.cols, currFrame.rows);
+        const cv::Rect safeRoi = (roi.width > 0 && roi.height > 0)
+                                     ? (roi & frameBounds)
+                                     : frameBounds;
+        if (safeRoi.empty()) {
+            return false;
+        }
+
+        cv::absdiff(prevFrame(safeRoi), currFrame(safeRoi), diff);
         const cv::Scalar channelMeans = cv::mean(diff);
         const double meanDiff = (channelMeans[0] + channelMeans[1] + channelMeans[2]) / 3.0;
 
@@ -326,6 +348,31 @@ bool StateMachine::waitForStableFrame(int maxWaitMs, int pollIntervalMs, double 
     }
 
     Logger::instance().debug("waitForStableFrame atingiu timeout (" + std::to_string(maxWaitMs) + " ms).");
+    return false;
+}
+
+bool StateMachine::waitUntilPattern(const std::string& pattern,
+                                    double threshold,
+                                    const cv::Rect& roi,
+                                    int timeoutMs,
+                                    int pollMs) const {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+    const int interval = std::max(50, pollMs);
+
+    while (!stopRequested_.load() && std::chrono::steady_clock::now() < deadline) {
+        const cv::Mat polledFrame = adb_.captureScreen();
+        if (!polledFrame.empty()) {
+            const MatchResult res = detectPattern(polledFrame, pattern, threshold, roi);
+            if (res.found) {
+                Logger::instance().debug("wait_until satisfeito para '" + pattern + "'.");
+                return true;
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(interval));
+    }
+
+    Logger::instance().debug("wait_until atingiu timeout (" + std::to_string(timeoutMs) +
+                             " ms) para '" + pattern + "'.");
     return false;
 }
 

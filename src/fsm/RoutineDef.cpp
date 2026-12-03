@@ -29,8 +29,9 @@ ActionType parseActionType(const std::string& typeStr) {
     if (typeStr == "tap")       return ActionType::TapDetected;
     if (typeStr == "tap_point") return ActionType::TapPoint;
     if (typeStr == "swipe")     return ActionType::Swipe;
-    if (typeStr == "wait")      return ActionType::Wait;
-    if (typeStr == "key_back")  return ActionType::KeyBack;
+    if (typeStr == "wait")       return ActionType::Wait;
+    if (typeStr == "wait_until") return ActionType::WaitUntil;
+    if (typeStr == "key_back")   return ActionType::KeyBack;
     if (typeStr == "finish")    return ActionType::Finish;
 
     Logger::instance().warn("Tipo de acao desconhecido '" + typeStr + "', usando 'tap'.");
@@ -72,6 +73,14 @@ ActionDef parseAction(const nlohmann::json& j) {
     }
     act.perVisit = j.value("per_visit", false);
     act.waitStable = j.value("wait_stable", false);
+    act.waitStableRoi = parseRoi(j, "wait_stable_roi");
+    act.untilTemplate = j.value("until_template", "");
+    act.untilThreshold = j.value("until_threshold", -1.0);
+    act.untilRoi = parseRoi(j, "until_roi");
+    act.timeoutMs = j.value("timeout_ms", 3000);
+    act.pollMs = j.value("poll_ms", 200);
+    act.dimRoi = parseRoi(j, "dim_roi");
+    act.dimMaxLuma = j.value("dim_max_luma", 45.0);
     return act;
 }
 

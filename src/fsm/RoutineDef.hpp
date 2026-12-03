@@ -14,6 +14,7 @@ enum class ActionType {
     TapPoint,
     Swipe,
     Wait,
+    WaitUntil,
     KeyBack,
     Finish,
 };
@@ -50,6 +51,16 @@ struct ActionDef {
     int maxRuns = 0;
     bool perVisit = false;
     bool waitStable = false;
+    cv::Rect waitStableRoi;
+
+    std::string untilTemplate;
+    double untilThreshold = -1.0;
+    cv::Rect untilRoi;
+    int timeoutMs = 3000;
+    int pollMs = 200;
+
+    cv::Rect dimRoi;
+    double dimMaxLuma = 45.0;
 };
 
 struct StateDef {

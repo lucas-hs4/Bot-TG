@@ -27,6 +27,10 @@ public:
 
     MatchResult findRedAlert(const cv::Mat& frame,
                              const cv::Rect& roi = cv::Rect()) const;
+
+    bool isRegionDimmed(const cv::Mat& frame,
+                        const cv::Rect& roi,
+                        double maxMeanLuma = 45.0) const;
 private:
     struct TemplateEntry {
         cv::Mat bgr;

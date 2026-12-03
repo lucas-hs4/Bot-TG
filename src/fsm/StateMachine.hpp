@@ -50,9 +50,16 @@ private:
                                    std::unordered_map<std::string, int>& actionRunCounts,
                                    std::unordered_set<std::string>& flags);
 
-    bool waitForStableFrame(int maxWaitMs = 2500,
+    bool waitForStableFrame(const cv::Rect& roi = cv::Rect(),
+                            int maxWaitMs = 2500,
                             int pollIntervalMs = 180,
                             double maxMeanDiff = 2.5) const;
+
+    bool waitUntilPattern(const std::string& pattern,
+                          double threshold,
+                          const cv::Rect& roi,
+                          int timeoutMs,
+                          int pollMs) const;
     
     AdbController& adb_;
     ScreenDetector& detector_;

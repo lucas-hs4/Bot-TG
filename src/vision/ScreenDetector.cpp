@@ -204,4 +204,26 @@ MatchResult ScreenDetector::findRedAlert(const cv::Mat& frame, const cv::Rect& r
     return match;
 }
 
+bool ScreenDetector::isRegionDimmed(const cv::Mat& frame,
+                                    const cv::Rect& roi,
+                                    double maxMeanLuma) const {
+    if (frame.empty()) {
+        return false;
+    }
+
+    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+    const cv::Rect safeRoi = (roi.width > 0 && roi.height > 0)
+                                 ? (roi & frameBounds)
+                                 : frameBounds;
+    if (safeRoi.empty()) {
+        return false;
+    }
+
+    const cv::Scalar m = cv::mean(frame(safeRoi));
+    const double luma = 0.114 * m[0] + 0.587 * m[1] + 0.299 * m[2];
+    Logger::instance().debug("RegionDimmed luma=" + std::to_string(luma) +
+                             " (max=" + std::to_string(maxMeanLuma) + ")");
+    return luma <= maxMeanLuma;
+}
+
 }
