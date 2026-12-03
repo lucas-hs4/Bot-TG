@@ -125,10 +125,28 @@ bool ProcessRunner::start(HWND targetHwnd, const std::wstring& exePath, const st
     worker_ = std::jthread([this, targetHwnd, readPipe, hProc = pi.hProcess]() {
         char buffer[2048];
         DWORD bytesRead = 0;
+        std::string pending;
 
         while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr) && bytesRead > 0) {
-            std::string chunk(buffer, bytesRead);
-            postLog(targetHwnd, utf8ToWide(chunk));
+            pending.append(buffer, bytesRead);
+            size_t pos = 0;
+            while ((pos = pending.find('\n')) != std::string::npos) {
+                std::string line = pending.substr(0, pos);
+                if (!line.empty() && line.back() == '\r') {
+                    line.pop_back();
+                }
+                pending.erase(0, pos + 1);
+                if (!line.empty()) {
+                    postLog(targetHwnd, utf8ToWide(line));
+                }
+            }
+        }
+
+        if (!pending.empty()) {
+            if (pending.back() == '\r') {
+                pending.pop_back();
+            }
+            postLog(targetHwnd, utf8ToWide(pending));
         }
 
         CloseHandle(readPipe);

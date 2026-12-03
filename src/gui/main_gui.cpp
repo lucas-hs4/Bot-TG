@@ -23,11 +23,14 @@ enum ControlId : int {
     ID_BTN_SCREENSHOT_NAMED,
     ID_BTN_OPEN_DEBUG,
     ID_BTN_OPEN_LOG,
+    ID_BTN_CLEAR_LOG,
+    ID_CHK_AUTOSCROLL,
     ID_EDIT_LOG
 };
 
 struct UiState {
     HFONT font = nullptr;
+    HFONT logFont = nullptr;
     HBRUSH topBrush = nullptr;
     HBRUSH editBrush = nullptr;
     HICON iconBig = nullptr;
@@ -37,6 +40,7 @@ struct UiState {
     HWND hEditShotName = nullptr;
     HWND hEditLog = nullptr;
     HWND hChkDebug = nullptr;
+    HWND hChkAutoScroll = nullptr;
     HWND hLblStatus = nullptr;
 
     tgbot::gui::ProcessRunner runner;
@@ -46,14 +50,25 @@ constexpr COLORREF kTopBgColor = RGB(43, 12, 74);
 constexpr COLORREF kEditBgColor = RGB(20, 11, 34);
 constexpr COLORREF kTextColor = RGB(238, 232, 250);
 
-void appendLog(HWND hEditLog, const std::wstring& line) {
+void appendLog(HWND hEditLog, const std::wstring& line, bool autoScroll = true) {
     if (!hEditLog) {
         return;
     }
+    const int savedPos = GetScrollPos(hEditLog, SB_VERT);
+    if (!autoScroll) {
+        SendMessageW(hEditLog, WM_SETREDRAW, FALSE, 0);
+    }
+
     const int len = GetWindowTextLengthW(hEditLog);
     SendMessageW(hEditLog, EM_SETSEL, static_cast<WPARAM>(len), static_cast<LPARAM>(len));
     const std::wstring text = line + L"\r\n";
     SendMessageW(hEditLog, EM_REPLACESEL, FALSE, reinterpret_cast<LPARAM>(text.c_str()));
+
+    if (!autoScroll) {
+        SendMessageW(hEditLog, WM_VSCROLL, MAKEWPARAM(SB_THUMBPOSITION, savedPos), 0);
+        SendMessageW(hEditLog, WM_SETREDRAW, TRUE, 0);
+        InvalidateRect(hEditLog, nullptr, FALSE);
+    }
 }
 
 std::wstring getTgBotExePath() {
@@ -141,7 +156,7 @@ void createControls(HWND hwnd, UiState& ui) {
     ui.hEditShotName = CreateWindowExW(
         0, L"EDIT", L"",
         WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
-        140, 61, 163, 24, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_SCREENSHOT_NAME)),
+        140, 61, 143, 24, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ID_EDIT_SCREENSHOT_NAME)),
         GetModuleHandleW(nullptr), nullptr
     );
     if (ui.hEditShotName && ui.font) {
@@ -149,9 +164,20 @@ void createControls(HWND hwnd, UiState& ui) {
         SendMessageW(ui.hEditShotName, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"nome_da_tela"));
     }
 
-    makeCtrl(L"BUTTON", L"Screenshot c/ Nome", BS_OWNERDRAW, 312, 58, 145, 30, ID_BTN_SCREENSHOT_NAMED);
-    makeCtrl(L"BUTTON", L"Pasta Debug", BS_OWNERDRAW, 475, 58, 115, 30, ID_BTN_OPEN_DEBUG);
-    makeCtrl(L"BUTTON", L"Abrir Log", BS_OWNERDRAW, 598, 58, 115, 30, ID_BTN_OPEN_LOG);
+    makeCtrl(L"BUTTON", L"Screenshot c/ Nome", BS_OWNERDRAW, 292, 58, 135, 30, ID_BTN_SCREENSHOT_NAMED);
+    makeCtrl(L"BUTTON", L"Pasta Debug", BS_OWNERDRAW, 435, 58, 95, 30, ID_BTN_OPEN_DEBUG);
+    makeCtrl(L"BUTTON", L"Abrir Log", BS_OWNERDRAW, 538, 58, 85, 30, ID_BTN_OPEN_LOG);
+    makeCtrl(L"BUTTON", L"Limpar Log", BS_OWNERDRAW, 631, 58, 90, 30, ID_BTN_CLEAR_LOG);
+    ui.hChkAutoScroll = makeCtrl(L"BUTTON", L"Auto-scroll", BS_AUTOCHECKBOX, 730, 62, 95, 24, ID_CHK_AUTOSCROLL);
+    if (ui.hChkAutoScroll) {
+        SendMessageW(ui.hChkAutoScroll, BM_SETCHECK, BST_CHECKED, 0);
+    }
+
+    ui.logFont = CreateFontW(
+        15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, L"Consolas"
+    );
 
     ui.hEditLog = CreateWindowExW(
         0, L"EDIT", L"",
@@ -160,8 +186,9 @@ void createControls(HWND hwnd, UiState& ui) {
         GetModuleHandleW(nullptr), nullptr
     );
     SetWindowTheme(ui.hEditLog, L"DarkMode_Explorer", nullptr);
-    if (ui.hEditLog && ui.font) {
-        SendMessageW(ui.hEditLog, WM_SETFONT, reinterpret_cast<WPARAM>(ui.font), TRUE);
+    SendMessageW(ui.hEditLog, EM_SETLIMITTEXT, 0, 0);
+    if (ui.hEditLog && ui.logFont) {
+        SendMessageW(ui.hEditLog, WM_SETFONT, reinterpret_cast<WPARAM>(ui.logFont), TRUE);
     }
 }
 
@@ -236,7 +263,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         HPEN boxPen = CreatePen(PS_SOLID, 1, RGB(142, 68, 235));
         HGDIOBJ oldBoxBrush = SelectObject(hdc, GetStockObject(NULL_BRUSH));
         HGDIOBJ oldBoxPen = SelectObject(hdc, boxPen);
-        RoundRect(hdc, 138, 58, 305, 88, 6, 6);
+        RoundRect(hdc, 138, 58, 285, 88, 6, 6);
         SelectObject(hdc, oldBoxBrush);
         SelectObject(hdc, oldBoxPen);
         DeleteObject(boxPen);
@@ -285,7 +312,8 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         if (!ui) break;
         std::unique_ptr<std::wstring> msgPtr(reinterpret_cast<std::wstring*>(lParam));
         if (msgPtr) {
-            appendLog(ui->hEditLog, *msgPtr);
+            const bool autoScroll = (SendMessageW(ui->hChkAutoScroll, BM_GETCHECK, 0, 0) == BST_CHECKED);
+            appendLog(ui->hEditLog, *msgPtr, autoScroll);
         }
         return 0;
     }
@@ -349,6 +377,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         case ID_BTN_OPEN_LOG:
             ShellExecuteW(hwnd, L"open", L"logs\\latest.log", nullptr, nullptr, SW_SHOWNORMAL);
             break;
+        case ID_BTN_CLEAR_LOG:
+            SetWindowTextW(ui->hEditLog, L"");
+            break;
         default:
             break;
         }
@@ -368,6 +399,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     case WM_DESTROY: {
         if (ui) {
             if (ui->font) DeleteObject(ui->font);
+            if (ui->logFont) DeleteObject(ui->logFont);
             if (ui->topBrush) DeleteObject(ui->topBrush);
             if (ui->editBrush) DeleteObject(ui->editBrush);
             if (ui->iconBig) DestroyIcon(ui->iconBig);
