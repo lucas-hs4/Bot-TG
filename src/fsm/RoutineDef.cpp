@@ -81,6 +81,11 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.pollMs = j.value("poll_ms", 200);
     act.dimRoi = parseRoi(j, "dim_roi");
     act.dimMaxLuma = j.value("dim_max_luma", 45.0);
+    act.ocrRoi = parseRoi(j, "ocr_roi");
+    act.ocrContains = j.value("ocr_contains", "");
+    act.ocrWhitelist = j.value("ocr_whitelist", "");
+    act.ocrMinNumber = j.value("ocr_min_number", -1);
+    act.ocrMaxNumber = j.value("ocr_max_number", -1);
     return act;
 }
 

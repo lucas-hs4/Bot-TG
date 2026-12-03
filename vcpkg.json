@@ -10,7 +10,8 @@
         "highgui"
       ]
     },
-    "nlohmann-json"
+    "nlohmann-json",
+    "tesseract"
   ],
   "builtin-baseline": "9fa95bf687fa6ae7f2da0673a8067e5fc1515c27"
 }

@@ -9,6 +9,7 @@
 
 #include "fsm/RoutineDef.hpp"
 #include "fsm/ICombatHandler.hpp"
+#include "vision/IOcrEngine.hpp"
 #include "vision/ScreenDetector.hpp"
 namespace tgbot {
 
@@ -20,7 +21,8 @@ public:
     StateMachine(AdbController& adb,
                  ScreenDetector& detector,
                  Randomizer& rng,
-                 ICombatHandler* combatHandler = nullptr);
+                 ICombatHandler* combatHandler = nullptr,
+                 IOcrEngine* ocrEngine = nullptr);
 
     bool run(const RoutineDef& routine, int maxIterations = 0);
     void requestStop() noexcept;
@@ -65,6 +67,7 @@ private:
     ScreenDetector& detector_;
     Randomizer& rng_;
     ICombatHandler* combatHandler_ = nullptr;
+    IOcrEngine* ocrEngine_ = nullptr;
     std::atomic<bool> stopRequested_{false};
 };
 

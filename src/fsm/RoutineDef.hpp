@@ -61,6 +61,12 @@ struct ActionDef {
 
     cv::Rect dimRoi;
     double dimMaxLuma = 45.0;
+
+    cv::Rect ocrRoi;
+    std::string ocrContains;
+    std::string ocrWhitelist;
+    int ocrMinNumber = -1;
+    int ocrMaxNumber = -1;
 };
 
 struct StateDef {

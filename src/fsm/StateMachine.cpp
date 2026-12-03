@@ -1,6 +1,7 @@
 #include "fsm/StateMachine.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <filesystem>
 #include <thread>
@@ -18,8 +19,13 @@ namespace tgbot {
 StateMachine::StateMachine(AdbController& adb,
                            ScreenDetector& detector,
                            Randomizer& rng,
-                           ICombatHandler* combatHandler)
-    : adb_(adb), detector_(detector), rng_(rng), combatHandler_(combatHandler) {}
+                           ICombatHandler* combatHandler,
+                           IOcrEngine* ocrEngine)
+    : adb_(adb),
+      detector_(detector),
+      rng_(rng),
+      combatHandler_(combatHandler),
+      ocrEngine_(ocrEngine) {}
 
 void StateMachine::requestStop() noexcept {
     stopRequested_.store(true);
@@ -73,6 +79,42 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         }
         if (!act.dimRoi.empty() && detector_.isRegionDimmed(frame, act.dimRoi, act.dimMaxLuma)) {
             continue;
+        }
+        if (!act.ocrRoi.empty() &&
+            (!act.ocrContains.empty() || act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0)) {
+            if (ocrEngine_ == nullptr) {
+                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] ignorada: ocrEngine_ nao configurado.");
+                continue;
+            }
+            const OcrResult ocr = ocrEngine_->readText(frame, act.ocrRoi, act.ocrWhitelist);
+            if (!ocr.ok) {
+                continue;
+            }
+            if (!act.ocrContains.empty() && ocr.text.find(act.ocrContains) == std::string::npos) {
+                continue;
+            }
+            if (act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0) {
+                int parsed = -1;
+                bool inDigits = false;
+                for (unsigned char ch : ocr.text) {
+                    if (std::isdigit(ch)) {
+                        parsed = (inDigits ? parsed * 10 : 0) + (ch - '0');
+                        inDigits = true;
+                    } else if (inDigits) {
+                        break;
+                    }
+                }
+                if (!inDigits) {
+                    continue;
+                }
+                if (act.ocrMinNumber >= 0 && parsed < act.ocrMinNumber) {
+                    continue;
+                }
+                if (act.ocrMaxNumber >= 0 && parsed > act.ocrMaxNumber) {
+                    continue;
+                }
+            }
         }
 
         cv::Rect actionBox = stateBox;

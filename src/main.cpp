@@ -11,7 +11,8 @@
 #include "fsm/RoutineDef.hpp"
 #include "fsm/StateMachine.hpp"
 #include "fsm/AutoCombatHandler.hpp"
-#include"vision/ScreenDetector.hpp"
+#include "vision/ScreenDetector.hpp"
+#include "vision/TesseractOcrEngine.hpp"
 
 namespace {
 tgbot::StateMachine* g_activeFsm = nullptr;
@@ -84,7 +85,9 @@ int main(int argc, char* argv[]) {
 
     tgbot::Randomizer rng;
     tgbot::AutoCombatHandler autoCombat("battle/auto_off.png");
-    tgbot::StateMachine fsm(adb, detector, rng, &autoCombat);
+    tgbot::TesseractOcrEngine ocrEngine;
+    const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+    tgbot::StateMachine fsm(adb, detector, rng, &autoCombat, ocrReady ? &ocrEngine : nullptr);
 
     g_activeFsm = &fsm;
     std::signal(SIGINT, handleSignal);

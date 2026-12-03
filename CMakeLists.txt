@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(OpenCV CONFIG REQUIRED COMPONENTS core imgproc imgcodecs highgui)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(Tesseract CONFIG REQUIRED)
 
 add_executable(tgbot
     src/main.cpp
@@ -17,6 +18,7 @@ add_executable(tgbot
     src/core/ConfigLoader.cpp
     src/core/CliOptions.cpp
     src/vision/ScreenDetector.cpp
+    src/vision/TesseractOcrEngine.cpp
     src/fsm/RoutineDef.cpp
     src/fsm/StateMachine.cpp
     src/fsm/AutoCombatHandler.cpp
@@ -32,6 +34,7 @@ target_link_libraries(tgbot PRIVATE
     opencv_imgcodecs
     opencv_highgui
     nlohmann_json::nlohmann_json
+    Tesseract::libtesseract
 )
 
 if(MSVC)
