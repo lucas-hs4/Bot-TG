@@ -46,7 +46,7 @@ std::string resolvePreviousRunStamp(const std::filesystem::path& logPath) {
     return formatLocalTime(std::chrono::system_clock::to_time_t(now), "%Y-%m-%d_%H-%M-%S");
 }
 
-} // namespace
+}
 
 Logger& Logger::instance() {
     static Logger logger;

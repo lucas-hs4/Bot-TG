@@ -9,11 +9,11 @@ namespace tgbot{
 
 namespace {
 
-cv::Rect parseRoi(const nlohmann::json& j) {
-    if (!j.contains("roi") || !j["roi"].is_array() || j["roi"].size() != 4) {
+cv::Rect parseRoi(const nlohmann::json& j, const char* key = "roi") {
+    if (!j.contains(key) || !j[key].is_array() || j[key].size() != 4) {
         return {};
     }
-    const auto& r = j["roi"];
+    const auto& r = j[key];
     return cv::Rect(r[0].get<int>(), r[1].get<int>(), r[2].get<int>(), r[3].get<int>());
 }
 
@@ -45,6 +45,7 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.type = parseActionType(j.value("action", "tap"));
     act.targetTemplate = j.value("target_template", "");
     act.tapPoint = parsePoint(j, "point");
+    act.tapOffset = parsePoint(j, "tap_offset");
     act.swipeFrom = parsePoint(j, "from");
     act.swipeTo = parsePoint(j, "to");
     act.swipeDurationMs = j.value("duration_ms", 350);

@@ -26,6 +26,7 @@ struct ActionDef {
     ActionType type = ActionType::TapDetected;
     std::string targetTemplate;
     cv::Point tapPoint;
+    cv::Point tapOffset;
     cv::Point swipeFrom;
     cv::Point swipeTo;
     int swipeDurationMs = 350;

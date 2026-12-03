@@ -1,5 +1,6 @@
 #include "fsm/StateMachine.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <thread>
@@ -75,10 +76,27 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 
         ++actionRunCounts[actionKey];
 
+        Logger::instance().debug(
+            "[" + state.id + "] action[" + std::to_string(idx) + "] -> " +
+            (act.type == ActionType::TapDetected ? "tap" :
+             act.type == ActionType::TapPoint    ? "tap_point" :
+             act.type == ActionType::Swipe       ? "swipe" :
+             act.type == ActionType::Wait        ? "wait" :
+             act.type == ActionType::KeyBack     ? "key_back" : "finish"));
+
         switch (act.type) {
-            case ActionType::TapDetected:
-                adb_.tapInBox(actionBox, rng_);
+            case ActionType::TapDetected: {
+                const cv::Rect shiftedBox = actionBox + act.tapOffset;
+                const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+                cv::Rect clampedBox = shiftedBox & frameBounds;
+                if (clampedBox.empty()) {
+                    const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frame.cols - 1);
+                    const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frame.rows - 1);
+                    clampedBox = cv::Rect(cx, cy, 1, 1);
+                }
+                adb_.tapInBox(clampedBox, rng_);
                 break;
+            }
             case ActionType::TapPoint: {
                 const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
                 adb_.tapInBox(safeBox, rng_);
