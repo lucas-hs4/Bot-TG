@@ -23,8 +23,22 @@ struct ActionDef {
     double threshold = -1.0;
     cv::Rect roi;
 
+    std::string unlessTemplate;
+    double unlessThreshold = -1.0;
+    cv::Rect unlessRoi;
+
+    std::string badgeTemplate;
+    double badgeThreshold = -1.0;
+    cv::Rect badgeOffsetRoi;
+
+    std::string ifFlag;
+    std::string unlessFlag;
+    std::string setFlag;
+
     ActionType type = ActionType::TapDetected;
     std::string targetTemplate;
+    double targetThreshold = -1.0;
+    cv::Rect targetRoi;
     cv::Point tapPoint;
     cv::Point tapOffset;
     cv::Point swipeFrom;

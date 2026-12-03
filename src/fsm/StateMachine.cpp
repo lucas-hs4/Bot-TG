@@ -46,11 +46,18 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            const StateDef& state,
                                                            const cv::Rect& stateBox,
                                                            double defaultThreshold,
-                                                           std::unordered_map<std::string, int>& actionRunCounts) {
+                                                           std::unordered_map<std::string, int>& actionRunCounts,
+                                                           std::unordered_set<std::string>& flags) {
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
         const auto& act = state.actions[idx];
         const std::string actionKey = (act.perVisit ? "visit#" : "") + state.id + "#" + std::to_string(idx);
         if (act.maxRuns > 0 && actionRunCounts[actionKey] >= act.maxRuns) {
+            continue;
+        }
+        if (!act.ifFlag.empty() && !flags.contains(act.ifFlag)) {
+            continue;
+        }
+        if (!act.unlessFlag.empty() && flags.contains(act.unlessFlag)) {
             continue;
         }
 
@@ -65,9 +72,44 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             actionBox = cond.box;
         }
 
+        if (!act.badgeTemplate.empty()) {
+            const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+            const cv::Rect badgeRoi = cv::Rect(
+                actionBox.x + act.badgeOffsetRoi.x,
+                actionBox.y + act.badgeOffsetRoi.y,
+                act.badgeOffsetRoi.width,
+                act.badgeOffsetRoi.height
+            ) & frameBounds;
+
+            if (badgeRoi.empty()) {
+                continue;
+            }
+
+            const double th = (act.badgeThreshold >= 0.0)
+                ? act.badgeThreshold
+                : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
+            const MatchResult badge = detector_.findTemplate(frame, act.badgeTemplate, th, badgeRoi);
+            if (!badge.found) {
+                continue;
+            }
+        }
+
+        if (!act.unlessTemplate.empty()) {
+            const double th = (act.unlessThreshold >= 0.0)
+                ? act.unlessThreshold
+                : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
+            const MatchResult neg = detector_.findTemplate(frame, act.unlessTemplate, th, act.unlessRoi);
+            if (neg.found) {
+                continue;
+            }
+        }
+
         if (act.type == ActionType::TapDetected && !act.targetTemplate.empty()) {
-            const double th = (act.threshold >= 0.0) ? act.threshold : defaultThreshold;
-            const MatchResult target = detector_.findTemplate(frame, act.targetTemplate, th, act.roi);
+            const double th = (act.targetThreshold >= 0.0)
+                ? act.targetThreshold
+                : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
+            const cv::Rect& roi = !act.targetRoi.empty() ? act.targetRoi : act.roi;
+            const MatchResult target = detector_.findTemplate(frame, act.targetTemplate, th, roi);
             if (!target.found) {
                 continue;
             }
@@ -75,6 +117,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         }
 
         ++actionRunCounts[actionKey];
+        if (!act.setFlag.empty()) {
+            flags.insert(act.setFlag);
+        }
 
         Logger::instance().debug(
             "[" + state.id + "] action[" + std::to_string(idx) + "] -> " +
@@ -134,6 +179,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
     std::string lastStateId = "NONE";
     auto lastProgressTime = std::chrono::steady_clock::now();
     std::unordered_map<std::string, int> actionRunCounts;
+    std::unordered_set<std::string> flags;
 
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
@@ -179,7 +225,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         if (activeState != nullptr) {
             const ExecStatus status = executeStateActions(
-                frame, *activeState, matchedBox, routine.defaultThreshold, actionRunCounts);
+                frame, *activeState, matchedBox, routine.defaultThreshold, actionRunCounts, flags);
 
             if (activeState != nullptr && combatHandler_ != nullptr &&
                 activeState->id.rfind("BATTLE", 0) == 0) {

@@ -3,6 +3,7 @@
 #include <atomic>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 #include <opencv2/core/mat.hpp>
 
@@ -41,7 +42,8 @@ private:
                                    const StateDef& state,
                                    const cv::Rect& stateBox,
                                    double defaultThreshold,
-                                   std::unordered_map<std::string, int>& actionRunCounts);
+                                   std::unordered_map<std::string, int>& actionRunCounts,
+                                   std::unordered_set<std::string>& flags);
     
     AdbController& adb_;
     ScreenDetector& detector_;
