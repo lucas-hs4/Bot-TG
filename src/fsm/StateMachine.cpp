@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <thread>
 
+#include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include "core/AdbController.hpp"
 #include "core/Logger.hpp"
@@ -24,6 +25,16 @@ void StateMachine::requestStop() noexcept {
     stopRequested_.store(true);
 }
 
+MatchResult StateMachine::detectPattern(const cv::Mat& frame,
+                                        const std::string& pattern,
+                                        double threshold,
+                                        const cv::Rect& roi) const {
+    if (pattern == "@red_alert") {
+        return detector_.findRedAlert(frame, roi);
+    }
+    return detector_.findTemplate(frame, pattern, threshold, roi);
+}
+
 const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
                                             const std::vector<StateDef>& candidates,
                                             double defaultThreshold,
@@ -33,7 +44,7 @@ const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
             continue;
         }
         const double threshold = (state.threshold >= 0.0) ? state.threshold : defaultThreshold;
-        const MatchResult res = detector_.findTemplate(frame, state.detectTemplate, threshold, state.roi);
+        const MatchResult res = detectPattern(frame, state.detectTemplate, threshold, state.roi);
         if (res.found) {
             outMatchedBox = res.box;
             return &state;
@@ -65,7 +76,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 
         if (!act.ifTemplate.empty()) {
             const double th = (act.threshold >= 0.0) ? act.threshold : defaultThreshold;
-            const MatchResult cond = detector_.findTemplate(frame, act.ifTemplate, th, act.roi);
+            const MatchResult cond = detectPattern(frame, act.ifTemplate, th, act.roi);
             if (!cond.found) {
                 continue;
             }
@@ -88,7 +99,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             const double th = (act.badgeThreshold >= 0.0)
                 ? act.badgeThreshold
                 : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
-            const MatchResult badge = detector_.findTemplate(frame, act.badgeTemplate, th, badgeRoi);
+            const MatchResult badge = detectPattern(frame, act.badgeTemplate, th, badgeRoi);
             if (!badge.found) {
                 continue;
             }
@@ -98,7 +109,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             const double th = (act.unlessThreshold >= 0.0)
                 ? act.unlessThreshold
                 : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
-            const MatchResult neg = detector_.findTemplate(frame, act.unlessTemplate, th, act.unlessRoi);
+            const MatchResult neg = detectPattern(frame, act.unlessTemplate, th, act.unlessRoi);
             if (neg.found) {
                 continue;
             }
@@ -109,7 +120,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 ? act.targetThreshold
                 : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
             const cv::Rect& roi = !act.targetRoi.empty() ? act.targetRoi : act.roi;
-            const MatchResult target = detector_.findTemplate(frame, act.targetTemplate, th, roi);
+            const MatchResult target = detectPattern(frame, act.targetTemplate, th, roi);
             if (!target.found) {
                 continue;
             }
@@ -161,6 +172,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         }
 
         std::this_thread::sleep_for(rng_.sleepDuration(act.waitMinMs, act.waitMaxMs));
+        if (act.waitStable) {
+            waitForStableFrame();
+        }
         return ExecStatus::ActionExecuted;
     }
 
@@ -267,8 +281,52 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
         std::this_thread::sleep_for(std::chrono::milliseconds(routine.loopIntervalMs));
     }
 
-    log.info("FSM interrompida por solicitacao do usuario.");
+    Logger::instance().info("FSM interrompida por solicitacao do usuario.");
     return true;
+}
+
+bool StateMachine::waitForStableFrame(int maxWaitMs, int pollIntervalMs, double maxMeanDiff) const {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(maxWaitMs);
+    cv::Mat prevFrame = adb_.captureScreen();
+    if (prevFrame.empty()) {
+        return false;
+    }
+
+    cv::Mat diff;
+    int stableStreak = 0;
+
+    while (!stopRequested_.load() && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(pollIntervalMs));
+        if (stopRequested_.load()) {
+            return false;
+        }
+
+        const cv::Mat currFrame = adb_.captureScreen();
+        if (currFrame.empty() || currFrame.size() != prevFrame.size() || currFrame.type() != prevFrame.type()) {
+            prevFrame = currFrame;
+            stableStreak = 0;
+            continue;
+        }
+
+        cv::absdiff(prevFrame, currFrame, diff);
+        const cv::Scalar channelMeans = cv::mean(diff);
+        const double meanDiff = (channelMeans[0] + channelMeans[1] + channelMeans[2]) / 3.0;
+
+        if (meanDiff <= maxMeanDiff) {
+            ++stableStreak;
+            if (stableStreak >= 2) {
+                Logger::instance().debug("Tela estabilizada (meanDiff=" + std::to_string(meanDiff) + ").");
+                return true;
+            }
+        } else {
+            stableStreak = 0;
+        }
+
+        prevFrame = currFrame;
+    }
+
+    Logger::instance().debug("waitForStableFrame atingiu timeout (" + std::to_string(maxWaitMs) + " ms).");
+    return false;
 }
 
 }

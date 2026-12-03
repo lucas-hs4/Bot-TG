@@ -9,11 +9,11 @@
 
 #include "fsm/RoutineDef.hpp"
 #include "fsm/ICombatHandler.hpp"
+#include "vision/ScreenDetector.hpp"
 namespace tgbot {
 
 class AdbController;
 class Randomizer;
-class ScreenDetector;
 
 class StateMachine {
 public:
@@ -37,6 +37,11 @@ private:
                                   const std::vector<StateDef>& candidates,
                                   double defaultThreshold,
                                   cv::Rect& outMatchedBox) const;
+
+    MatchResult detectPattern(const cv::Mat& frame,
+                              const std::string& pattern,
+                              double threshold,
+                              const cv::Rect& roi) const;
     
     ExecStatus executeStateActions(const cv::Mat& frame,
                                    const StateDef& state,
@@ -44,6 +49,10 @@ private:
                                    double defaultThreshold,
                                    std::unordered_map<std::string, int>& actionRunCounts,
                                    std::unordered_set<std::string>& flags);
+
+    bool waitForStableFrame(int maxWaitMs = 2500,
+                            int pollIntervalMs = 180,
+                            double maxMeanDiff = 2.5) const;
     
     AdbController& adb_;
     ScreenDetector& detector_;

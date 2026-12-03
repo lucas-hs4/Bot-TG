@@ -71,6 +71,7 @@ ActionDef parseAction(const nlohmann::json& j) {
         act.maxRuns = 1;
     }
     act.perVisit = j.value("per_visit", false);
+    act.waitStable = j.value("wait_stable", false);
     return act;
 }
 

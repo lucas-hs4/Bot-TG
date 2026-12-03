@@ -24,8 +24,16 @@ public:
                              const std::string& templateName,
                              double threshold = 0.85,
                              const cv::Rect& roi = cv::Rect()) const;
+
+    MatchResult findRedAlert(const cv::Mat& frame,
+                             const cv::Rect& roi = cv::Rect()) const;
 private:
-    std::unordered_map<std::string, cv::Mat> templates_;
+    struct TemplateEntry {
+        cv::Mat bgr;
+        cv::Mat mask;
+    };
+
+    std::unordered_map<std::string, TemplateEntry> templates_;
 };
 
 }
