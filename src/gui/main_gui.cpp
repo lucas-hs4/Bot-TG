@@ -320,8 +320,14 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     case tgbot::gui::WM_APP_PROCESS_DONE: {
         if (!ui) break;
-        setStatus(hwnd, *ui, false, L"Status: Parado");
-        appendLog(ui->hEditLog, L"[GUI] Finalizado (codigo: " + std::to_wstring(wParam) + L").");
+        if (wParam == 2) {
+            MessageBeep(MB_ICONWARNING);
+            setStatus(hwnd, *ui, false, L"Status: Parado (Tela Rara)");
+            appendLog(ui->hEditLog, L"[GUI] *** ANOMALY_HALT (codigo 2): Bot parou em tela rara/popup desconhecido! Print salvo em debug/anomalies/ e caixa-preta em debug/crash_dump/. ***");
+        } else {
+            setStatus(hwnd, *ui, false, L"Status: Parado");
+            appendLog(ui->hEditLog, L"[GUI] Finalizado (codigo: " + std::to_wstring(wParam) + L").");
+        }
         return 0;
     }
 

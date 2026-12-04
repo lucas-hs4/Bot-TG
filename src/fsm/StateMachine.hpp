@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <deque>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -16,6 +17,12 @@ namespace tgbot {
 class AdbController;
 class Randomizer;
 
+enum class RunResult {
+    Success = 0,
+    Error = 1,
+    AnomalyHalt = 2
+};
+
 class StateMachine {
 public:
     StateMachine(AdbController& adb,
@@ -24,7 +31,7 @@ public:
                  ICombatHandler* combatHandler = nullptr,
                  IOcrEngine* ocrEngine = nullptr);
 
-    bool run(const RoutineDef& routine, int maxIterations = 0);
+    RunResult run(const RoutineDef& routine, int maxIterations = 0);
     void requestStop() noexcept;
     
 
@@ -45,12 +52,33 @@ private:
                               double threshold,
                               const cv::Rect& roi) const;
     
+    struct FrameSnapshot {
+        cv::Mat frame;
+        std::string timestamp;
+        std::string stateId;
+        std::string lastAction;
+    };
+
     ExecStatus executeStateActions(const cv::Mat& frame,
                                    const StateDef& state,
                                    const cv::Rect& stateBox,
                                    double defaultThreshold,
+                                   double defaultOcrMinConf,
                                    std::unordered_map<std::string, int>& actionRunCounts,
-                                   std::unordered_set<std::string>& flags);
+                                   std::unordered_set<std::string>& flags,
+                                   std::string& outExecutedAction);
+
+    void dumpRingBuffer(const std::deque<FrameSnapshot>& ringBuffer,
+                        const std::string& stateTag) const;
+
+    void triggerAnomalyHalt(const cv::Mat& frame,
+                            const RoutineDef& routine,
+                            const std::deque<FrameSnapshot>& ringBuffer,
+                            const std::string& reason,
+                            const std::string& lastKnownState,
+                            const std::string& lastAction,
+                            bool navDimmed,
+                            double navLuma) const;
 
     bool waitForStableFrame(const cv::Rect& roi = cv::Rect(),
                             int maxWaitMs = 2500,

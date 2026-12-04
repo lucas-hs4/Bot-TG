@@ -86,6 +86,7 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.ocrWhitelist = j.value("ocr_whitelist", "");
     act.ocrMinNumber = j.value("ocr_min_number", -1);
     act.ocrMaxNumber = j.value("ocr_max_number", -1);
+    act.ocrMinConf = j.value("ocr_min_conf", -1.0);
     return act;
 }
 
@@ -117,8 +118,12 @@ std::optional<RoutineDef> loadRoutineFromFile(const std::filesystem::path& path)
         RoutineDef routine;
         routine.name = j.at("routine_name").get<std::string>();
         routine.defaultThreshold = j.value("default_threshold", 0.85);
+        routine.ocrMinConf = j.value("ocr_min_conf", 0.75);
         routine.loopIntervalMs = j.value("loop_interval_ms", 600);
         routine.stuckTimeoutSec = j.value("stuck_timeout_sec", 45);
+        routine.anomalyNavDimRoi = parseRoi(j, "anomaly_nav_dim_roi");
+        routine.anomalyNavDimMaxLuma = j.value("anomaly_nav_dim_max_luma", 45.0);
+        routine.anomalyUnknownTimeoutSec = j.value("anomaly_unknown_timeout_sec", 0);
 
         if (j.contains("global_handlers") && j["global_handlers"].is_array()) {
             for (const auto& hJson : j["global_handlers"]) {

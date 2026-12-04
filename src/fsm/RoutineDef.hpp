@@ -67,6 +67,7 @@ struct ActionDef {
     std::string ocrWhitelist;
     int ocrMinNumber = -1;
     int ocrMaxNumber = -1;
+    double ocrMinConf = -1.0;
 };
 
 struct StateDef {
@@ -80,8 +81,12 @@ struct StateDef {
 struct RoutineDef {
     std::string name;
     double defaultThreshold = 0.85;
+    double ocrMinConf = 0.75;
     int loopIntervalMs = 600;
     int stuckTimeoutSec = 45;
+    cv::Rect anomalyNavDimRoi;
+    double anomalyNavDimMaxLuma = 45.0;
+    int anomalyUnknownTimeoutSec = 0;
     std::vector<StateDef> globalHandlers;
     std::vector<StateDef> states;
 };

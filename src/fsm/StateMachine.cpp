@@ -3,7 +3,11 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <ctime>
 #include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
 #include <thread>
 
 #include <opencv2/core.hpp>
@@ -15,6 +19,20 @@
 #include "fsm/ICombatHandler.hpp"
 
 namespace tgbot {
+
+namespace {
+
+std::string formatLocalTimestamp() {
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t t = std::chrono::system_clock::to_time_t(now);
+    std::tm tmBuf{};
+    localtime_s(&tmBuf, &t);
+    std::ostringstream oss;
+    oss << std::put_time(&tmBuf, "%Y-%m-%d_%H-%M-%S");
+    return oss.str();
+}
+
+}
 
 StateMachine::StateMachine(AdbController& adb,
                            ScreenDetector& detector,
@@ -63,8 +81,10 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            const StateDef& state,
                                                            const cv::Rect& stateBox,
                                                            double defaultThreshold,
+                                                           double defaultOcrMinConf,
                                                            std::unordered_map<std::string, int>& actionRunCounts,
-                                                           std::unordered_set<std::string>& flags) {
+                                                           std::unordered_set<std::string>& flags,
+                                                           std::string& outExecutedAction) {
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
         const auto& act = state.actions[idx];
         const std::string actionKey = (act.perVisit ? "visit#" : "") + state.id + "#" + std::to_string(idx);
@@ -89,6 +109,14 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             }
             const OcrResult ocr = ocrEngine_->readText(frame, act.ocrRoi, act.ocrWhitelist);
             if (!ocr.ok) {
+                continue;
+            }
+            const double minConf = (act.ocrMinConf >= 0.0) ? act.ocrMinConf : defaultOcrMinConf;
+            if (ocr.confidence < minConf) {
+                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] ignorada: OCR conf baixa (" +
+                                         std::to_string(ocr.confidence) + " < " +
+                                         std::to_string(minConf) + ", text='" + ocr.text + "').");
                 continue;
             }
             if (!act.ocrContains.empty() && ocr.text.find(act.ocrContains) == std::string::npos) {
@@ -177,14 +205,16 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             flags.insert(act.setFlag);
         }
 
-        Logger::instance().debug(
-            "[" + state.id + "] action[" + std::to_string(idx) + "] -> " +
+        const std::string actionTypeStr =
             (act.type == ActionType::TapDetected ? "tap" :
              act.type == ActionType::TapPoint    ? "tap_point" :
              act.type == ActionType::Swipe       ? "swipe" :
              act.type == ActionType::Wait        ? "wait" :
              act.type == ActionType::WaitUntil   ? "wait_until" :
-             act.type == ActionType::KeyBack     ? "key_back" : "finish"));
+             act.type == ActionType::KeyBack     ? "key_back" : "finish");
+
+        outExecutedAction = "[" + state.id + "] action[" + std::to_string(idx) + "] -> " + actionTypeStr;
+        Logger::instance().debug(outExecutedAction);
 
         switch (act.type) {
             case ActionType::TapDetected: {
@@ -237,7 +267,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
     return ExecStatus::NoAction;
 }
 
-bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
+RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     auto& log = Logger::instance();
     log.info("Iniciando FSM para rotina: " + routine.name);
 
@@ -247,14 +277,21 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
     bool recoveryAttempted = false;
 
     std::string lastStateId = "NONE";
+    std::string lastKnownStateId = "NONE";
+    std::string lastActionDesc = "NONE";
     auto lastProgressTime = std::chrono::steady_clock::now();
+    auto unknownSinceTime = std::chrono::steady_clock::now();
+    bool inUnknown = false;
+
     std::unordered_map<std::string, int> actionRunCounts;
     std::unordered_set<std::string> flags;
+    std::deque<FrameSnapshot> ringBuffer;
+    constexpr std::size_t kRingBufferCapacity = 10;
 
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
             log.info("Limite de iteracoes de teste atigindo (" + std::to_string(maxIterations) + ").");
-            return true;
+            return RunResult::Success;
         }
         ++iteration;
 
@@ -264,7 +301,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
             log.warn("Captura vazia (" + std::to_string(consecutiveCaptureFailures) + "/5).");
             if (consecutiveCaptureFailures >= 5) {
                 log.error("Muitas falhas consecutivas de captura ADB. Abortando FSM.");
-                return false;
+                return RunResult::Error;
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(1000));
             continue;
@@ -273,11 +310,77 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         cv::Rect matchedBox;
         const StateDef* activeState = matchAnyState(frame, routine.globalHandlers, routine.defaultThreshold, matchedBox);
+
+        // Gatilho A — Overlay desconhecido escurecendo a barra de navegacao
+        if (activeState == nullptr && !routine.anomalyNavDimRoi.empty()) {
+            const double navLuma = detector_.measureRegionLuma(frame, routine.anomalyNavDimRoi);
+            if (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma) {
+                log.debug("Possivel overlay desconhecido detectado (luma=" + std::to_string(navLuma) +
+                          " <= " + std::to_string(routine.anomalyNavDimMaxLuma) +
+                          "). Aguardando janela anti-banner...");
+
+                bool persisted = true;
+                double finalLuma = navLuma;
+                cv::Mat finalFrame = frame;
+
+                for (int check = 0; check < 3; ++check) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(900));
+                    if (stopRequested_.load()) {
+                        log.info("FSM interrompida por solicitacao do usuario.");
+                        return RunResult::Success;
+                    }
+                    const cv::Mat recheckFrame = adb_.captureScreen();
+                    if (recheckFrame.empty()) {
+                        continue;
+                    }
+                    finalFrame = recheckFrame;
+                    cv::Rect recheckBox;
+                    if (matchAnyState(recheckFrame, routine.globalHandlers, routine.defaultThreshold, recheckBox) != nullptr) {
+                        persisted = false;
+                        break;
+                    }
+                    finalLuma = detector_.measureRegionLuma(recheckFrame, routine.anomalyNavDimRoi);
+                    if (finalLuma < 0.0 || finalLuma > routine.anomalyNavDimMaxLuma) {
+                        persisted = false;
+                        break;
+                    }
+                }
+
+                if (!persisted) {
+                    continue;
+                }
+
+                if (ringBuffer.size() >= kRingBufferCapacity) {
+                    ringBuffer.pop_front();
+                }
+                ringBuffer.push_back(FrameSnapshot{finalFrame.clone(), formatLocalTimestamp(), "ANOMALY_DIM", lastActionDesc});
+
+                triggerAnomalyHalt(finalFrame, routine, ringBuffer,
+                                   "Overlay desconhecido escurecendo barra de navegacao",
+                                   lastKnownStateId, lastActionDesc, true, finalLuma);
+                return RunResult::AnomalyHalt;
+            }
+        }
+
         if (activeState == nullptr) {
             activeState = matchAnyState(frame, routine.states, routine.defaultThreshold, matchedBox);
         }
 
         const std::string currentStateId = activeState ? activeState->id : "UNKNOWN";
+
+        if (ringBuffer.size() >= kRingBufferCapacity) {
+            ringBuffer.pop_front();
+        }
+        ringBuffer.push_back(FrameSnapshot{frame.clone(), formatLocalTimestamp(), currentStateId, lastActionDesc});
+
+        if (currentStateId != "UNKNOWN") {
+            lastKnownStateId = currentStateId;
+            inUnknown = false;
+        } else if (!inUnknown) {
+            inUnknown = true;
+            unknownSinceTime = std::chrono::steady_clock::now();
+        }
+
         if (currentStateId != lastStateId) {
             const std::string visitPrefix = "visit#" + lastStateId + "#";
             for (auto it = actionRunCounts.begin(); it != actionRunCounts.end();) {
@@ -293,9 +396,31 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
             recoveryAttempted = false;
         }
 
+        // Gatilho B — UNKNOWN persistente
+        if (inUnknown && routine.anomalyUnknownTimeoutSec > 0) {
+            const auto unknownSec = std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now() - unknownSinceTime).count();
+            if (unknownSec >= routine.anomalyUnknownTimeoutSec) {
+                const double navLuma = !routine.anomalyNavDimRoi.empty()
+                    ? detector_.measureRegionLuma(frame, routine.anomalyNavDimRoi)
+                    : -1.0;
+                const bool navDimmed = (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma);
+                triggerAnomalyHalt(frame, routine, ringBuffer,
+                                   "Estado UNKNOWN persistente por " + std::to_string(unknownSec) + "s",
+                                   lastKnownStateId, lastActionDesc, navDimmed, navLuma);
+                return RunResult::AnomalyHalt;
+            }
+        }
+
         if (activeState != nullptr) {
+            std::string executedAction;
             const ExecStatus status = executeStateActions(
-                frame, *activeState, matchedBox, routine.defaultThreshold, actionRunCounts, flags);
+                frame, *activeState, matchedBox, routine.defaultThreshold, routine.ocrMinConf,
+                actionRunCounts, flags, executedAction);
+
+            if (!executedAction.empty()) {
+                lastActionDesc = executedAction;
+            }
 
             if (activeState != nullptr && combatHandler_ != nullptr &&
                 activeState->id.rfind("BATTLE", 0) == 0) {
@@ -303,7 +428,7 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
             
             if (status == ExecStatus::Finished) {
-                return true;
+                return RunResult::Success;
             }
             if (status == ExecStatus::ActionExecuted) {
                 lastProgressTime = std::chrono::steady_clock::now();
@@ -329,8 +454,9 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 if (cv::imwrite(dumpPath, frame)) {
                     log.error("Watchdog: screenshot salva em " + dumpPath);
                 }
+                dumpRingBuffer(ringBuffer, currentStateId);
                 log.error("Watchdog: bot travado no estado " + currentStateId + " mesmo apos recuperacao.");
-                return false;
+                return RunResult::Error;
             }
         }
 
@@ -338,7 +464,92 @@ bool StateMachine::run(const RoutineDef& routine, int maxIterations) {
     }
 
     Logger::instance().info("FSM interrompida por solicitacao do usuario.");
-    return true;
+    return RunResult::Success;
+}
+
+void StateMachine::dumpRingBuffer(const std::deque<FrameSnapshot>& ringBuffer,
+                                  const std::string& stateTag) const {
+    if (ringBuffer.empty()) {
+        return;
+    }
+
+    std::error_code ec;
+    const std::filesystem::path dir =
+        std::filesystem::path("debug") / "crash_dump" / (formatLocalTimestamp() + "_" + stateTag);
+    std::filesystem::create_directories(dir, ec);
+
+    std::ofstream meta(dir / "meta.txt");
+    for (std::size_t i = 0; i < ringBuffer.size(); ++i) {
+        const auto& snap = ringBuffer[i];
+        std::ostringstream fname;
+        fname << std::setw(2) << std::setfill('0') << i << "_" << snap.stateId << ".png";
+        cv::imwrite((dir / fname.str()).string(), snap.frame);
+        if (meta.is_open()) {
+            meta << fname.str() << " | ts=" << snap.timestamp
+                 << " | state=" << snap.stateId
+                 << " | last_action=" << snap.lastAction << "\n";
+        }
+    }
+
+    Logger::instance().warn("Caixa-preta (" + std::to_string(ringBuffer.size()) +
+                            " frames) salva em: " + dir.generic_string());
+}
+
+void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
+                                      const RoutineDef& routine,
+                                      const std::deque<FrameSnapshot>& ringBuffer,
+                                      const std::string& reason,
+                                      const std::string& lastKnownState,
+                                      const std::string& lastAction,
+                                      bool navDimmed,
+                                      double navLuma) const {
+    auto& log = Logger::instance();
+
+    std::error_code ec;
+    const std::filesystem::path anomalyDir = std::filesystem::path("debug") / "anomalies";
+    std::filesystem::create_directories(anomalyDir, ec);
+    const std::filesystem::path anomalyPath =
+        anomalyDir / (formatLocalTimestamp() + "_" + lastKnownState + ".png");
+    if (cv::imwrite(anomalyPath.string(), frame)) {
+        log.warn("ANOMALY_HALT: frame intacto salvo em " + anomalyPath.generic_string());
+    }
+
+    dumpRingBuffer(ringBuffer, lastKnownState);
+
+    struct CandidateScore {
+        std::string label;
+        double conf = 0.0;
+    };
+    std::vector<CandidateScore> scores;
+    auto evalList = [&](const std::vector<StateDef>& list) {
+        for (const auto& st : list) {
+            if (st.detectTemplate.empty() || st.detectTemplate == "@red_alert") {
+                continue;
+            }
+            const MatchResult r = detector_.findTemplate(frame, st.detectTemplate, 2.0, st.roi);
+            scores.push_back(CandidateScore{st.id + " (" + st.detectTemplate + ")", r.confidence});
+        }
+    };
+    evalList(routine.globalHandlers);
+    evalList(routine.states);
+
+    std::sort(scores.begin(), scores.end(), [](const CandidateScore& a, const CandidateScore& b) {
+        return a.conf > b.conf;
+    });
+
+    std::ostringstream top3;
+    const std::size_t limit = std::min<std::size_t>(3, scores.size());
+    for (std::size_t i = 0; i < limit; ++i) {
+        if (i > 0) top3 << ", ";
+        top3 << scores[i].label << "=" << std::fixed << std::setprecision(3) << scores[i].conf;
+    }
+
+    log.error("=== ANOMALY_HALT: parada segura por tela/popup desconhecido ===");
+    log.error("Motivo: " + reason);
+    log.error("Nav escurecida (btn_home/<): " + std::string(navDimmed ? "SIM" : "NAO") +
+              " (luma=" + std::to_string(navLuma) + ")");
+    log.error("Ultimo estado conhecido: " + lastKnownState + " | Ultima acao: " + lastAction);
+    log.error("Top-3 templates mais proximos: " + (limit > 0 ? top3.str() : std::string("nenhum")));
 }
 
 bool StateMachine::waitForStableFrame(const cv::Rect& roi, int maxWaitMs, int pollIntervalMs, double maxMeanDiff) const {

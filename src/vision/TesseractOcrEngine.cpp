@@ -53,12 +53,21 @@ OcrResult TesseractOcrEngine::readText(const cv::Mat& frame,
 
     cv::Mat gray;
     cv::cvtColor(frame(safeRoi), gray, cv::COLOR_BGR2GRAY);
-    if (gray.rows < 40) {
-        cv::resize(gray, gray, cv::Size(), 2.0, 2.0, cv::INTER_CUBIC);
+    if (gray.rows < 120) {
+        const double scale = (gray.rows < 45) ? 3.0 : 2.0;
+        cv::resize(gray, gray, cv::Size(), scale, scale, cv::INTER_CUBIC);
     }
 
+    cv::Mat bin;
+    cv::threshold(gray, bin, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
+    if (cv::mean(bin)[0] < 127.0) {
+        cv::bitwise_not(bin, bin);
+    }
+    cv::copyMakeBorder(bin, bin, 12, 12, 12, 12, cv::BORDER_CONSTANT, cv::Scalar(255));
+
     api_->SetVariable("tessedit_char_whitelist", whitelist.c_str());
-    api_->SetImage(gray.data, gray.cols, gray.rows, 1, static_cast<int>(gray.step));
+    api_->SetImage(bin.data, bin.cols, bin.rows, 1, static_cast<int>(bin.step));
+    api_->SetSourceResolution(300);
 
     std::unique_ptr<char[]> rawText(api_->GetUTF8Text());
     if (!rawText) {

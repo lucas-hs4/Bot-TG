@@ -92,9 +92,9 @@ int main(int argc, char* argv[]) {
     g_activeFsm = &fsm;
     std::signal(SIGINT, handleSignal);
 
-    const bool ok = fsm.run(*routineOpt, 0);
+    const tgbot::RunResult result = fsm.run(*routineOpt, 0);
     g_activeFsm = nullptr;
 
-    return ok ? 0 : 1;
+    return static_cast<int>(result);
 
 }
