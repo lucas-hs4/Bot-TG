@@ -25,7 +25,7 @@
     {
       "id": "POPUP_TITULO_OBTIDO",
       "detect_template": "common/popup_titulo_obtido.png",
-      "threshold": 0.80,
+      "threshold": 0.8,
       "roi": [420, 185, 440, 120],
       "actions": [
         {"action": "tap_point", "point": [640, 620], "wait_ms": [800, 1200], "wait_stable": true}
@@ -246,7 +246,7 @@
       "threshold": 0.95,
       "roi": [50, 265, 180, 125],
       "actions": [
-        {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [1200, 1600]},
+        {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [515, 568, 58, 52], "action": "tap_point", "point": [485, 608], "max_runs": 2, "wait_ms": [900, 1300]},
         {"if_template": "shop/btn_pass_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [390, 325, 60, 60], "action": "tap_point", "point": [340, 365], "once": true, "wait_ms": [800, 1200]},
@@ -256,8 +256,8 @@
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [375, 555, 60, 55], "action": "tap_point", "point": [344, 601], "max_runs": 3, "wait_ms": [1000, 1400]},
         {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 3, "wait_ms": [1400, 1900]},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [215, 354, 55, 56], "action": "tap_point", "point": [125, 385], "once": true, "wait_ms": [900, 1300]},
-        {"action": "tap_point", "point": [110, 145], "once": true, "wait_ms": [900, 1300], "per_visit": true},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true}
+        {"action": "tap_point", "point": [110, 145], "once": true, "wait_ms": [900, 1300], "per_visit": true, "dim_roi": [500, 120, 280, 90], "dim_max_luma": 70.0},
+        {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true, "dim_roi": [500, 120, 280, 90], "dim_max_luma": 70.0}
       ]
     },
     {
@@ -266,7 +266,7 @@
       "threshold": 0.88,
       "roi": [4, 285, 222, 175],
       "actions": [
-        {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [1200, 1600]},
+        {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [515, 568, 58, 52], "action": "tap_point", "point": [485, 608], "max_runs": 2, "wait_ms": [900, 1300]},
         {"if_template": "shop/btn_pass_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [390, 325, 60, 60], "action": "tap_point", "point": [340, 365], "once": true, "wait_ms": [800, 1200]},
@@ -275,8 +275,8 @@
         {"if_template": "shop/btn_pass_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [375, 555, 60, 55], "action": "tap_point", "point": [344, 601], "max_runs": 3, "wait_ms": [1000, 1400]},
         {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 3, "wait_ms": [1400, 1900]},
-        {"action": "tap_point", "point": [110, 145], "once": true, "wait_ms": [900, 1300], "per_visit": true},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true}
+        {"action": "tap_point", "point": [110, 145], "once": true, "wait_ms": [900, 1300], "per_visit": true, "dim_roi": [500, 120, 280, 90], "dim_max_luma": 70.0},
+        {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true, "dim_roi": [500, 120, 280, 90], "dim_max_luma": 70.0}
       ]
     },
     {
@@ -285,7 +285,7 @@
       "threshold": 0.9,
       "roi": [4, 420, 195, 230],
       "actions": [
-        {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [1200, 1600]},
+        {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [515, 568, 58, 52], "action": "tap_point", "point": [485, 608], "max_runs": 2, "wait_ms": [900, 1300]},
         {"if_template": "shop/btn_pass_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 2, "wait_ms": [2200, 2600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [390, 325, 60, 60], "action": "tap_point", "point": [340, 365], "once": true, "wait_ms": [800, 1200]},
@@ -295,7 +295,7 @@
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [375, 555, 60, 55], "action": "tap_point", "point": [344, 601], "max_runs": 3, "wait_ms": [1000, 1400]},
         {"if_template": "shop/btn_carnival_claim_all.png", "threshold": 0.8, "roi": [1020, 580, 210, 85], "action": "tap", "max_runs": 3, "wait_ms": [1400, 1900]},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [200, 495, 70, 165], "action": "tap_point", "point": [110, 410], "once": true, "wait_ms": [900, 1300]},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true}
+        {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true, "dim_roi": [500, 120, 280, 90], "dim_max_luma": 70.0}
       ]
     },
     {
@@ -602,8 +602,8 @@
       "detect_template": "mail/mail_title.png",
       "roi": [60, 42, 230, 60],
       "actions": [
-        {"if_template": "@red_alert", "threshold": 0.78, "roi": [140, 95, 42, 38], "action": "tap_point", "point": [120, 124], "once": true, "wait_ms": [700, 1100]},
         {"if_template": "mail/btn_claim_all.png", "threshold": 0.82, "roi": [260, 545, 190, 70], "action": "tap", "once": true, "wait_ms": [900, 1400]},
+        {"if_template": "@red_alert", "threshold": 0.78, "roi": [140, 95, 42, 38], "action": "tap_point", "point": [120, 124], "once": true, "per_visit": true, "wait_ms": [700, 1100]},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [222, 95, 42, 38], "action": "tap_point", "point": [195, 124], "once": true, "wait_ms": [700, 1100]},
         {"if_template": "mail/btn_claim_all.png", "threshold": 0.82, "roi": [260, 545, 190, 70], "action": "tap", "once": true, "wait_ms": [900, 1400]},
         {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [1400, 1900], "wait_stable": true}
@@ -783,7 +783,8 @@
       "actions": [
         {"if_template": "investigacao/btn_em_lote.png", "threshold": 0.85, "roi": [1090, 560, 115, 110], "action": "tap", "once": true, "wait_ms": [1000, 1400]},
         {"if_template": "investigacao/decomposicao_0_slash.png", "threshold": 0.85, "roi": [940, 548, 130, 36], "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
-        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"ocr_roi": [1006, 550, 80, 32], "ocr_whitelist": "0123456789/", "ocr_max_number": 9, "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
+        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [1006, 550, 80, 32], "ocr_whitelist": "0123456789/", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900]},
         {"action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true}
       ]
     },
