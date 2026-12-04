@@ -22,6 +22,7 @@
       "threshold": 0.78,
       "roi": [60, 220, 340, 130],
       "actions": [
+        {"if_template": "combat/urgente_title.png", "threshold": 0.84, "roi": [55, 40, 230, 70], "action": "tap_point", "point": [640, 520], "wait_ms": [1300, 1700], "wait_stable": true},
         {"action": "tap_point", "point": [640, 660], "wait_ms": [700, 1200]}
       ]
     },
@@ -35,12 +36,12 @@
       ]
     },
     {
-      "id": "URGENTE_REWARDS_OBTAINED",
-      "detect_template": "combat/urgente_rewards_obtained.png",
-      "threshold": 0.82,
-      "roi": [60, 225, 330, 125],
+      "id": "POPUP_COMBATE_TEMPO_REAL",
+      "detect_template": "common/popup_combate_tempo_real.png",
+      "threshold": 0.80,
+      "roi": [340, 145, 600, 85],
       "actions": [
-        {"action": "tap_point", "point": [640, 520], "wait_ms": [1200, 1600]}
+        {"action": "tap_point", "point": [926, 224], "wait_ms": [800, 1200], "wait_stable": true}
       ]
     },
     {
@@ -275,7 +276,7 @@
       "actions": [
         {"if_flag": "cerco_done", "action": "tap_point", "point": [44, 62], "wait_ms": [1800, 2400], "wait_stable": true},
         {"if_template": "combat/cerco_active_arrow.png", "threshold": 0.78, "roi": [15, 85, 1240, 380], "action": "tap", "tap_offset": [0, 68], "wait_ms": [1100, 1600]},
-        {"action": "swipe", "from": [900, 350], "to": [480, 350], "duration_ms": 900, "max_runs": 7, "wait_ms": [1100, 1500]},
+        {"action": "swipe", "from": [900, 350], "to": [480, 350], "duration_ms": 680, "max_runs": 7, "wait_ms": [800, 1000]},
         {"action": "tap_point", "point": [44, 62], "wait_ms": [1800, 2400], "wait_stable": true}
       ]
     },
@@ -374,7 +375,7 @@
         {"if_template": "combat/comissao_card_s_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "wait_ms": [1100, 1600]},
         {"if_template": "combat/comissao_card_a_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "wait_ms": [1100, 1600]},
         {"if_template": "combat/comissao_em_expedicao.png", "threshold": 0.82, "roi": [460, 160, 600, 380], "badge_template": "combat/comissao_paradeiro_coelhinho.png", "badge_threshold": 0.8, "badge_offset_roi": [-15, 20, 140, 110], "action": "wait_until", "until_template": "combat/comissao_badge_concluido.png", "until_threshold": 0.78, "until_roi": [460, 160, 600, 380], "timeout_ms": 6000, "poll_ms": 350, "wait_ms": [0, 0], "once": true, "per_visit": true},
-        {"action": "tap_point", "point": [44, 62], "wait_ms": [1800, 2400], "wait_stable": true}
+        {"action": "tap_point", "point": [44, 62], "dim_roi": [25, 45, 40, 35], "dim_max_luma": 22.0, "wait_ms": [1800, 2400], "wait_stable": true}
       ]
     },
     {
@@ -386,7 +387,7 @@
         {"if_template": "combat/btn_missao.png", "threshold": 0.82, "roi": [120, 240, 175, 65], "action": "tap", "once": true, "wait_ms": [1800, 2400], "wait_stable": true},
         {"if_template": "combat/btn_desafio_forca.png", "threshold": 0.82, "roi": [880, 550, 205, 65], "action": "tap", "once": true, "wait_ms": [1800, 2400], "wait_stable": true},
         {"if_template": "combat/btn_cerco_rompido.png", "threshold": 0.82, "roi": [840, 310, 230, 75], "action": "tap", "once": true, "wait_ms": [1800, 2400], "wait_stable": true},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [2200, 2800], "wait_stable": true}
+        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "combat_done", "wait_ms": [2200, 2800], "wait_stable": true}
       ]
     },
     {
@@ -394,9 +395,10 @@
       "detect_template": "lobby/lobby_anchor.png",
       "threshold": 0.8,
       "roi": [280, 95, 130, 55],
+      "halt_on_dimmed_nav": true,
       "actions": [
         {"if_template": "common/red_alert_badge.png", "threshold": 0.82, "roi": [918, 102, 52, 50], "action": "tap_point", "point": [900, 150], "once": true, "wait_ms": [2000, 2600]},
-        {"if_template": "lobby/btn_combate.png", "threshold": 0.85, "roi": [835, 225, 165, 80], "action": "tap", "once": true, "wait_ms": [1800, 2400], "wait_stable": true},
+        {"if_template": "lobby/btn_combate.png", "threshold": 0.85, "roi": [835, 225, 165, 80], "action": "tap", "unless_flag": "combat_done", "wait_ms": [1800, 2400], "wait_stable": true},
         {"action": "wait", "once": true, "wait_ms": [400, 600]},
         {"action": "finish"}
       ]

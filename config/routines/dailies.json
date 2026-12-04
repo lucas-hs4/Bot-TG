@@ -35,6 +35,15 @@
       ]
     },
     {
+      "id": "POPUP_COMBATE_TEMPO_REAL",
+      "detect_template": "common/popup_combate_tempo_real.png",
+      "threshold": 0.80,
+      "roi": [340, 145, 600, 85],
+      "actions": [
+        {"action": "tap_point", "point": [926, 224], "wait_ms": [800, 1200], "wait_stable": true}
+      ]
+    },
+    {
       "id": "LOGIN_BEGINNER",
       "detect_template": "common/login_beginner_title.png",
       "threshold": 0.8,
