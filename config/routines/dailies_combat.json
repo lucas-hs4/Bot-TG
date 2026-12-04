@@ -3,6 +3,9 @@
   "default_threshold": 0.82,
   "loop_interval_ms": 600,
   "stuck_timeout_sec": 90,
+  "anomaly_nav_dim_roi": [25, 45, 40, 35],
+  "anomaly_nav_dim_max_luma": 22.0,
+  "anomaly_unknown_timeout_sec": 15,
   "global_handlers": [
     {
       "id": "LOADING_OVERLAY",
@@ -25,7 +28,7 @@
     {
       "id": "POPUP_TITULO_OBTIDO",
       "detect_template": "common/popup_titulo_obtido.png",
-      "threshold": 0.80,
+      "threshold": 0.8,
       "roi": [420, 185, 440, 120],
       "actions": [
         {"action": "tap_point", "point": [640, 620], "wait_ms": [800, 1200], "wait_stable": true}
@@ -95,6 +98,15 @@
       ]
     },
     {
+      "id": "COMISSAO_ATUALIZAR_CANCEL",
+      "detect_template": "combat/comissao_atualizar_msg.png",
+      "threshold": 0.84,
+      "roi": [470, 340, 300, 70],
+      "actions": [
+        {"action": "tap", "target_template": "combat/comissao_atualizar_btn_cancelar.png", "threshold": 0.84, "roi": [390, 440, 220, 85], "wait_ms": [800, 1200]}
+      ]
+    },
+    {
       "id": "POPUP_DICA",
       "detect_template": "common/modal_dica_title.png",
       "threshold": 0.8,
@@ -136,6 +148,15 @@
       "roi": [390, 125, 495, 95],
       "actions": [
         {"action": "tap", "target_template": "common/btn_novos_leiloes_cancelar.png", "threshold": 0.8, "roi": [415, 565, 215, 85], "wait_ms": [900, 1300]}
+      ]
+    },
+    {
+      "id": "POPUP_CONVITE_SUSPENDER",
+      "detect_template": "common/btn_convite_suspender.png",
+      "threshold": 0.85,
+      "roi": [815, 495, 220, 85],
+      "actions": [
+        {"action": "tap", "wait_ms": [800, 1200], "wait_stable": true}
       ]
     },
     {

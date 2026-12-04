@@ -310,9 +310,13 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         cv::Rect matchedBox;
         const StateDef* activeState = matchAnyState(frame, routine.globalHandlers, routine.defaultThreshold, matchedBox);
+        if (activeState == nullptr) {
+            activeState = matchAnyState(frame, routine.states, routine.defaultThreshold, matchedBox);
+        }
 
         // Gatilho A — Overlay desconhecido escurecendo a barra de navegacao
-        if (activeState == nullptr && !routine.anomalyNavDimRoi.empty()) {
+        const bool shouldCheckNavDim = (activeState == nullptr) || activeState->haltOnDimmedNav;
+        if (shouldCheckNavDim && !routine.anomalyNavDimRoi.empty()) {
             const double navLuma = detector_.measureRegionLuma(frame, routine.anomalyNavDimRoi);
             if (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma) {
                 log.debug("Possivel overlay desconhecido detectado (luma=" + std::to_string(navLuma) +
@@ -339,6 +343,11 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                         persisted = false;
                         break;
                     }
+                    const StateDef* recheckState = matchAnyState(recheckFrame, routine.states, routine.defaultThreshold, recheckBox);
+                    if (recheckState != nullptr && !recheckState->haltOnDimmedNav) {
+                        persisted = false;
+                        break;
+                    }
                     finalLuma = detector_.measureRegionLuma(recheckFrame, routine.anomalyNavDimRoi);
                     if (finalLuma < 0.0 || finalLuma > routine.anomalyNavDimMaxLuma) {
                         persisted = false;
@@ -360,10 +369,6 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                                    lastKnownStateId, lastActionDesc, true, finalLuma);
                 return RunResult::AnomalyHalt;
             }
-        }
-
-        if (activeState == nullptr) {
-            activeState = matchAnyState(frame, routine.states, routine.defaultThreshold, matchedBox);
         }
 
         const std::string currentStateId = activeState ? activeState->id : "UNKNOWN";

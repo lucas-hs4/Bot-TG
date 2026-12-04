@@ -96,6 +96,7 @@ StateDef parseState(const nlohmann::json& j) {
     st.detectTemplate = j.at("detect_template").get<std::string>();
     st.threshold = j.value("threshold", -1.0);
     st.roi = parseRoi(j);
+    st.haltOnDimmedNav = j.value("halt_on_dimmed_nav", false);
 
     if (j.contains("actions") && j["actions"].is_array()) {
         for (const auto& actJson : j["actions"]) {

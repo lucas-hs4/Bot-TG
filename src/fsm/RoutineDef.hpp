@@ -75,6 +75,7 @@ struct StateDef {
     std::string detectTemplate;
     double threshold = -1.0;
     cv::Rect roi;
+    bool haltOnDimmedNav = false;
     std::vector<ActionDef> actions;
 };
 

@@ -3,6 +3,9 @@
   "default_threshold": 0.82,
   "loop_interval_ms": 600,
   "stuck_timeout_sec": 90,
+  "anomaly_nav_dim_roi": [25, 55, 40, 35],
+  "anomaly_nav_dim_max_luma": 35.0,
+  "anomaly_unknown_timeout_sec": 60,
   "global_handlers": [
     {
       "id": "LOADING_OVERLAY",
@@ -19,7 +22,7 @@
       "threshold": 0.78,
       "roi": [60, 220, 340, 130],
       "actions": [
-        {"action": "tap_point", "point": [640, 660], "wait_ms": [900, 1300], "wait_stable": true}
+        {"action": "tap_point", "point": [640, 660], "wait_ms": [500, 750], "wait_stable": true}
       ]
     },
     {
@@ -137,6 +140,15 @@
       "roi": [390, 125, 495, 95],
       "actions": [
         {"action": "tap", "target_template": "common/btn_novos_leiloes_cancelar.png", "threshold": 0.8, "roi": [415, 565, 215, 85], "wait_ms": [900, 1300]}
+      ]
+    },
+    {
+      "id": "POPUP_CONVITE_SUSPENDER",
+      "detect_template": "common/btn_convite_suspender.png",
+      "threshold": 0.85,
+      "roi": [815, 495, 220, 85],
+      "actions": [
+        {"action": "tap", "wait_ms": [800, 1200], "wait_stable": true}
       ]
     },
     {
@@ -397,13 +409,13 @@
         {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 236, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
         {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 299, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500], "per_visit": true},
         {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 362, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
-        {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 425, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1800, 2200], "wait_stable": true},
+        {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 425, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1300], "wait_stable": true},
         {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 488, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
         {"if_template": "@red_alert", "unless_flag": "event_swiped", "threshold": 0.85, "roi": [210, 551, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
         {"action": "swipe", "from": [140, 500], "to": [140, 160], "duration_ms": 900, "set_flag": "event_swiped", "once": true, "wait_ms": [500, 700]},
         {"if_template": "@red_alert", "if_flag": "event_swiped", "threshold": 0.85, "roi": [210, 302, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
         {"if_template": "@red_alert", "if_flag": "event_swiped", "threshold": 0.85, "roi": [210, 365, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
-        {"if_template": "@red_alert", "if_flag": "event_swiped", "threshold": 0.85, "roi": [210, 428, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1800, 2200], "wait_stable": true},
+        {"if_template": "@red_alert", "if_flag": "event_swiped", "threshold": 0.85, "roi": [210, 428, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1300], "wait_stable": true},
         {"if_template": "@red_alert", "if_flag": "event_swiped", "threshold": 0.85, "roi": [210, 491, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
         {"if_template": "@red_alert", "if_flag": "event_swiped", "threshold": 0.85, "roi": [210, 554, 62, 63], "action": "tap", "tap_offset": [-115, 18], "once": true, "wait_ms": [1000, 1500]},
         {"action": "tap", "target_template": "common/btn_home.png", "roi": [220, 40, 130, 65], "wait_ms": [1400, 1900], "wait_stable": true}
@@ -744,7 +756,7 @@
       "threshold": 0.85,
       "roi": [10, 30, 265, 65],
       "actions": [
-        {"if_template": "carnival/btn_resgatar_tudo.png", "threshold": 0.85, "roi": [940, 585, 210, 75], "action": "tap", "once": true, "per_visit": true, "wait_ms": [1200, 1800]},
+        {"if_template": "carnival/btn_resgatar_tudo.png", "threshold": 0.85, "roi": [940, 585, 210, 75], "action": "tap", "once": true, "wait_ms": [1200, 1800]},
         {"action": "tap_point", "point": [44, 62], "wait_ms": [1600, 2200]}
       ]
     },
@@ -783,8 +795,9 @@
       "actions": [
         {"if_template": "investigacao/btn_em_lote.png", "threshold": 0.85, "roi": [1090, 560, 115, 110], "action": "tap", "once": true, "wait_ms": [1000, 1400]},
         {"if_template": "investigacao/decomposicao_0_slash.png", "threshold": 0.85, "roi": [940, 548, 130, 36], "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
-        {"ocr_roi": [1006, 550, 80, 32], "ocr_whitelist": "0123456789/", "ocr_max_number": 9, "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
-        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [1006, 550, 80, 32], "ocr_whitelist": "0123456789/", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"ocr_roi": [1004, 550, 88, 32], "ocr_whitelist": "0123456789/", "ocr_max_number": 9, "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
+        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [1004, 550, 88, 32], "ocr_whitelist": "0123456789/", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"action": "wait", "once": true, "per_visit": true, "wait_ms": [400, 600]},
         {"action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true}
       ]
     },
@@ -814,8 +827,8 @@
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [470, 350, 50, 50], "action": "tap_point", "point": [445, 420], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [360, 345, 55, 55], "action": "tap_point", "point": [355, 415], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [1035, 100, 55, 55], "action": "tap_point", "point": [1015, 150], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
-        {"if_template": "lobby/banner_desafiavel.png", "threshold": 0.85, "roi": [1085, 120, 110, 40], "action": "tap_point", "point": [1185, 165], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
-        {"if_template": "lobby/banner_disponivel.png", "threshold": 0.85, "roi": [1080, 112, 120, 44], "action": "tap_point", "point": [1185, 165], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
+        {"if_template": "lobby/banner_desafiavel.png", "threshold": 0.85, "roi": [1085, 120, 110, 40], "action": "tap_point", "point": [1185, 165], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "unless_flag": "iguaria_done", "set_flag": "iguaria_done"},
+        {"if_template": "lobby/banner_disponivel.png", "threshold": 0.85, "roi": [1080, 112, 120, 44], "action": "tap_point", "point": [1185, 165], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "unless_flag": "iguaria_done", "set_flag": "iguaria_done"},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [165, 338, 55, 55], "action": "tap_point", "point": [155, 405], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [305, 336, 55, 50], "action": "tap_point", "point": [322, 405], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [420, 615, 60, 50], "action": "tap_point", "point": [410, 650], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
