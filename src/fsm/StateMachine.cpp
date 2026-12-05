@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
+#include <optional>
 #include <sstream>
 #include <thread>
 
@@ -29,6 +30,57 @@ std::string formatLocalTimestamp() {
     localtime_s(&tmBuf, &t);
     std::ostringstream oss;
     oss << std::put_time(&tmBuf, "%Y-%m-%d_%H-%M-%S");
+    return oss.str();
+}
+
+std::optional<int> parseOcrNumber(const std::string& text) {
+    const std::size_t slashPos = text.find('/');
+    if (slashPos != std::string::npos) {
+        std::size_t pos = slashPos;
+        while (pos > 0 && std::isspace(static_cast<unsigned char>(text[pos - 1])) != 0) {
+            --pos;
+        }
+        const std::size_t endDigits = pos;
+        while (pos > 0 && std::isdigit(static_cast<unsigned char>(text[pos - 1])) != 0) {
+            --pos;
+        }
+        if (pos == endDigits) {
+            return std::nullopt;
+        }
+        int parsed = 0;
+        for (std::size_t i = pos; i < endDigits; ++i) {
+            parsed = parsed * 10 + (text[i] - '0');
+        }
+        return parsed;
+    }
+
+    int parsed = 0;
+    bool inDigits = false;
+    for (char ch : text) {
+        const unsigned char uch = static_cast<unsigned char>(ch);
+        if (std::isdigit(uch) != 0) {
+            parsed = (inDigits ? parsed * 10 : 0) + (ch - '0');
+            inDigits = true;
+        } else if (inDigits) {
+            break;
+        }
+    }
+    return inDigits ? std::optional<int>(parsed) : std::nullopt;
+}
+
+std::string formatTimeoutMap(const std::unordered_map<std::string, int>& counts) {
+    if (counts.empty()) {
+        return "0";
+    }
+    std::vector<std::pair<std::string, int>> items(counts.begin(), counts.end());
+    std::sort(items.begin(), items.end(), [](const auto& a, const auto& b) {
+        return (a.second != b.second) ? (a.second > b.second) : (a.first < b.first);
+    });
+    std::ostringstream oss;
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (i > 0) oss << ", ";
+        oss << items[i].first << ": " << items[i].second;
+    }
     return oss.str();
 }
 
@@ -84,6 +136,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            double defaultOcrMinConf,
                                                            std::unordered_map<std::string, int>& actionRunCounts,
                                                            std::unordered_set<std::string>& flags,
+                                                           RunStats& stats,
                                                            std::string& outExecutedAction) {
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
         const auto& act = state.actions[idx];
@@ -123,23 +176,17 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 continue;
             }
             if (act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0) {
-                int parsed = -1;
-                bool inDigits = false;
-                for (unsigned char ch : ocr.text) {
-                    if (std::isdigit(ch)) {
-                        parsed = (inDigits ? parsed * 10 : 0) + (ch - '0');
-                        inDigits = true;
-                    } else if (inDigits) {
-                        break;
-                    }
-                }
-                if (!inDigits) {
+                const std::optional<int> parsedOpt = parseOcrNumber(ocr.text);
+                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] OCR text='" + ocr.text + "' parsed=" +
+                                         (parsedOpt.has_value() ? std::to_string(*parsedOpt) : std::string("none")));
+                if (!parsedOpt.has_value()) {
                     continue;
                 }
-                if (act.ocrMinNumber >= 0 && parsed < act.ocrMinNumber) {
+                if (act.ocrMinNumber >= 0 && *parsedOpt < act.ocrMinNumber) {
                     continue;
                 }
-                if (act.ocrMaxNumber >= 0 && parsed > act.ocrMaxNumber) {
+                if (act.ocrMaxNumber >= 0 && *parsedOpt > act.ocrMaxNumber) {
                     continue;
                 }
             }
@@ -201,6 +248,8 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         }
 
         ++actionRunCounts[actionKey];
+        ++stats.totalActions;
+        ++stats.byState[state.id].actions;
         if (!act.setFlag.empty()) {
             flags.insert(act.setFlag);
         }
@@ -245,7 +294,10 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                         ? act.untilThreshold
                         : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
                     const cv::Rect& roi = !act.untilRoi.empty() ? act.untilRoi : act.roi;
-                    waitUntilPattern(act.untilTemplate, th, roi, act.timeoutMs, act.pollMs);
+                    if (!waitUntilPattern(act.untilTemplate, th, roi, act.timeoutMs, act.pollMs) &&
+                        !stopRequested_.load()) {
+                        ++stats.waitUntilTimeouts[state.id];
+                    }
                 }
                 break;
             }
@@ -259,7 +311,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 
         std::this_thread::sleep_for(rng_.sleepDuration(act.waitMinMs, act.waitMaxMs));
         if (act.waitStable) {
-            waitForStableFrame(act.waitStableRoi);
+            if (!waitForStableFrame(act.waitStableRoi) && !stopRequested_.load()) {
+                ++stats.waitStableTimeouts[state.id];
+            }
         }
         return ExecStatus::ActionExecuted;
     }
@@ -280,6 +334,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     std::string lastKnownStateId = "NONE";
     std::string lastActionDesc = "NONE";
     auto lastProgressTime = std::chrono::steady_clock::now();
+    auto stateEnteredTime = std::chrono::steady_clock::now();
     auto unknownSinceTime = std::chrono::steady_clock::now();
     bool inUnknown = false;
 
@@ -288,12 +343,67 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     std::deque<FrameSnapshot> ringBuffer;
     constexpr std::size_t kRingBufferCapacity = 10;
 
+    RunStats stats;
+    stats.routineName = routine.name;
+    stats.startedAt = std::chrono::steady_clock::now();
+    std::string endReason = "Error";
+
+    struct SummaryGuard {
+        RunStats& stats;
+        std::string& endReason;
+        std::string& lastStateId;
+        std::chrono::steady_clock::time_point& stateEnteredTime;
+        ~SummaryGuard() {
+            const auto now = std::chrono::steady_clock::now();
+            if (lastStateId != "NONE") {
+                stats.byState[lastStateId].totalSec +=
+                    std::chrono::duration<double>(now - stateEnteredTime).count();
+            }
+            const double totalRunSec =
+                std::chrono::duration<double>(now - stats.startedAt).count();
+
+            auto& out = Logger::instance();
+            std::ostringstream hdr;
+            hdr << std::fixed << std::setprecision(1)
+                << "Motivo: " << endReason
+                << " | Duracao: " << totalRunSec << "s"
+                << " | Iteracoes: " << stats.iterations
+                << " | Acoes: " << stats.totalActions;
+
+            out.info("=== Resumo da Run (" + stats.routineName + ") ===");
+            out.info(hdr.str());
+            out.info("Top 5 estados por tempo:");
+
+            std::vector<std::pair<std::string, StateMetrics>> ranked(
+                stats.byState.begin(), stats.byState.end());
+            std::sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) {
+                return a.second.totalSec > b.second.totalSec;
+            });
+            const std::size_t topN = std::min<std::size_t>(5, ranked.size());
+            for (std::size_t i = 0; i < topN; ++i) {
+                const auto& [stId, m] = ranked[i];
+                const double pct = (totalRunSec > 0.0) ? (100.0 * m.totalSec / totalRunSec) : 0.0;
+                std::ostringstream line;
+                line << "  " << (i + 1) << ". " << stId << ": "
+                     << std::fixed << std::setprecision(1) << m.totalSec << "s ("
+                     << pct << "%) | visitas=" << m.visits << " acoes=" << m.actions;
+                out.info(line.str());
+            }
+
+            out.info("Timeouts wait_stable: " + formatTimeoutMap(stats.waitStableTimeouts));
+            out.info("Timeouts wait_until: " + formatTimeoutMap(stats.waitUntilTimeouts));
+            out.info("===============================");
+        }
+    } summaryGuard{stats, endReason, lastStateId, stateEnteredTime};
+
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
             log.info("Limite de iteracoes de teste atigindo (" + std::to_string(maxIterations) + ").");
+            endReason = "Success";
             return RunResult::Success;
         }
         ++iteration;
+        ++stats.iterations;
 
         const cv::Mat frame = adb_.captureScreen();
         if (frame.empty()) {
@@ -331,6 +441,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(900));
                     if (stopRequested_.load()) {
                         log.info("FSM interrompida por solicitacao do usuario.");
+                        endReason = "Stopped";
                         return RunResult::Success;
                     }
                     const cv::Mat recheckFrame = adb_.captureScreen();
@@ -367,6 +478,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 triggerAnomalyHalt(finalFrame, routine, ringBuffer,
                                    "Overlay desconhecido escurecendo barra de navegacao",
                                    lastKnownStateId, lastActionDesc, true, finalLuma);
+                endReason = "AnomalyHalt";
                 return RunResult::AnomalyHalt;
             }
         }
@@ -387,6 +499,14 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
         }
 
         if (currentStateId != lastStateId) {
+            const auto now = std::chrono::steady_clock::now();
+            if (lastStateId != "NONE") {
+                stats.byState[lastStateId].totalSec +=
+                    std::chrono::duration<double>(now - stateEnteredTime).count();
+            }
+            stateEnteredTime = now;
+            ++stats.byState[currentStateId].visits;
+
             const std::string visitPrefix = "visit#" + lastStateId + "#";
             for (auto it = actionRunCounts.begin(); it != actionRunCounts.end();) {
                 if (it->first.rfind(visitPrefix, 0) == 0) {
@@ -397,7 +517,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
             log.info("Estado: " + lastStateId + " -> " + currentStateId);
             lastStateId = currentStateId;
-            lastProgressTime = std::chrono::steady_clock::now();
+            lastProgressTime = now;
             recoveryAttempted = false;
         }
 
@@ -413,6 +533,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 triggerAnomalyHalt(frame, routine, ringBuffer,
                                    "Estado UNKNOWN persistente por " + std::to_string(unknownSec) + "s",
                                    lastKnownStateId, lastActionDesc, navDimmed, navLuma);
+                endReason = "AnomalyHalt";
                 return RunResult::AnomalyHalt;
             }
         }
@@ -421,7 +542,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             std::string executedAction;
             const ExecStatus status = executeStateActions(
                 frame, *activeState, matchedBox, routine.defaultThreshold, routine.ocrMinConf,
-                actionRunCounts, flags, executedAction);
+                actionRunCounts, flags, stats, executedAction);
 
             if (!executedAction.empty()) {
                 lastActionDesc = executedAction;
@@ -433,6 +554,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
             
             if (status == ExecStatus::Finished) {
+                endReason = "Success";
                 return RunResult::Success;
             }
             if (status == ExecStatus::ActionExecuted) {
@@ -461,6 +583,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 }
                 dumpRingBuffer(ringBuffer, currentStateId);
                 log.error("Watchdog: bot travado no estado " + currentStateId + " mesmo apos recuperacao.");
+                endReason = "Watchdog";
                 return RunResult::Error;
             }
         }
@@ -469,6 +592,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     }
 
     Logger::instance().info("FSM interrompida por solicitacao do usuario.");
+    endReason = "Stopped";
     return RunResult::Success;
 }
 

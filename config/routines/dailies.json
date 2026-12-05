@@ -37,7 +37,7 @@
     {
       "id": "POPUP_COMBATE_TEMPO_REAL",
       "detect_template": "common/popup_combate_tempo_real.png",
-      "threshold": 0.80,
+      "threshold": 0.8,
       "roi": [340, 145, 600, 85],
       "actions": [
         {"action": "tap_point", "point": [926, 224], "wait_ms": [800, 1200], "wait_stable": true}
@@ -804,8 +804,8 @@
       "actions": [
         {"if_template": "investigacao/btn_em_lote.png", "threshold": 0.85, "roi": [1090, 560, 115, 110], "action": "tap", "once": true, "wait_ms": [1000, 1400]},
         {"if_template": "investigacao/decomposicao_0_slash.png", "threshold": 0.85, "roi": [940, 548, 130, 36], "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
-        {"ocr_roi": [1004, 550, 88, 32], "ocr_whitelist": "0123456789/", "ocr_max_number": 9, "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
-        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [1004, 550, 88, 32], "ocr_whitelist": "0123456789/", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"ocr_roi": [850, 550, 245, 32], "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz", "ocr_max_number": 9, "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true, "ocr_min_conf": 0.65},
+        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [850, 550, 245, 32], "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900], "ocr_min_conf": 0.65},
         {"action": "wait", "once": true, "per_visit": true, "wait_ms": [400, 600]},
         {"action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true}
       ]

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <deque>
 #include <string>
 #include <unordered_map>
@@ -59,6 +60,22 @@ private:
         std::string lastAction;
     };
 
+    struct StateMetrics {
+        double totalSec = 0.0;
+        int actions = 0;
+        int visits = 0;
+    };
+
+    struct RunStats {
+        std::string routineName;
+        std::chrono::steady_clock::time_point startedAt;
+        int iterations = 0;
+        int totalActions = 0;
+        std::unordered_map<std::string, StateMetrics> byState;
+        std::unordered_map<std::string, int> waitStableTimeouts;
+        std::unordered_map<std::string, int> waitUntilTimeouts;
+    };
+
     ExecStatus executeStateActions(const cv::Mat& frame,
                                    const StateDef& state,
                                    const cv::Rect& stateBox,
@@ -66,6 +83,7 @@ private:
                                    double defaultOcrMinConf,
                                    std::unordered_map<std::string, int>& actionRunCounts,
                                    std::unordered_set<std::string>& flags,
+                                   RunStats& stats,
                                    std::string& outExecutedAction);
 
     void dumpRingBuffer(const std::deque<FrameSnapshot>& ringBuffer,
