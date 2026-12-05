@@ -3,18 +3,20 @@
 #include <dwmapi.h>
 #include <shellapi.h>
 
+#include <deque>
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "gui/ProcessRunner.hpp"
 
 namespace {
 
 enum ControlId : int {
-    ID_BTN_DAILIES = 1001,
+    ID_BTN_FULL_RUN = 1001,
+    ID_BTN_DAILIES,
     ID_BTN_COMBAT,
-    ID_BTN_EVENT,
     ID_BTN_STOP,
     ID_CHK_DEBUG,
     ID_LBL_STATUS,
@@ -37,11 +39,20 @@ struct UiState {
     HICON iconSmall = nullptr;
     bool isRunning = false;
 
+    HWND hBtnFullRun = nullptr;
+    HWND hBtnDailies = nullptr;
+    HWND hBtnCombat = nullptr;
+    HWND hBtnStop = nullptr;
     HWND hEditShotName = nullptr;
     HWND hEditLog = nullptr;
     HWND hChkDebug = nullptr;
     HWND hChkAutoScroll = nullptr;
     HWND hLblStatus = nullptr;
+
+    std::deque<std::pair<std::wstring, std::wstring>> runQueue;
+    size_t totalQueueSteps = 0;
+    size_t currentQueueStep = 0;
+    bool stopRequested = false;
 
     tgbot::gui::ProcessRunner runner;
 };
@@ -109,8 +120,16 @@ void setStatus(HWND hwnd, UiState& ui, bool running, const std::wstring& text) {
     if (ui.hLblStatus) {
         SetWindowTextW(ui.hLblStatus, text.c_str());
     }
-    RECT dotRect{622, 22, 642, 42};
+    RECT dotRect{585, 22, 605, 42};
     InvalidateRect(hwnd, &dotRect, FALSE);
+}
+
+void setRunButtonsEnabled(UiState& ui, bool running) {
+    const BOOL canStart = running ? FALSE : TRUE;
+    if (ui.hBtnFullRun) EnableWindow(ui.hBtnFullRun, canStart);
+    if (ui.hBtnDailies) EnableWindow(ui.hBtnDailies, canStart);
+    if (ui.hBtnCombat) EnableWindow(ui.hBtnCombat, canStart);
+    if (ui.hBtnStop) EnableWindow(ui.hBtnStop, running ? TRUE : FALSE);
 }
 
 void startBotCommand(HWND hwnd, UiState& ui, const std::wstring& args, const std::wstring& label) {
@@ -120,7 +139,46 @@ void startBotCommand(HWND hwnd, UiState& ui, const std::wstring& args, const std
     }
     appendLog(ui.hEditLog, L"[GUI] Iniciando: " + label);
     if (ui.runner.start(hwnd, getTgBotExePath(), args)) {
-        setStatus(hwnd, ui, true, L"Status: Executando...");
+        setRunButtonsEnabled(ui, true);
+        setStatus(hwnd, ui, true, L"Status: Rodando (" + label + L")");
+    } else {
+        ui.runQueue.clear();
+        ui.totalQueueSteps = 0;
+        ui.currentQueueStep = 0;
+        setRunButtonsEnabled(ui, false);
+        setStatus(hwnd, ui, false, L"Status: Parado (Erro)");
+    }
+}
+
+void startNextQueuedRun(HWND hwnd, UiState& ui) {
+    if (ui.runQueue.empty()) {
+        ui.totalQueueSteps = 0;
+        ui.currentQueueStep = 0;
+        setRunButtonsEnabled(ui, false);
+        setStatus(hwnd, ui, false, L"Status: Parado");
+        return;
+    }
+
+    const auto next = ui.runQueue.front();
+    ui.runQueue.pop_front();
+    ++ui.currentQueueStep;
+
+    std::wstring statusLabel = next.first;
+    if (ui.totalQueueSteps > 1) {
+        statusLabel = std::to_wstring(ui.currentQueueStep) + L"/" +
+                      std::to_wstring(ui.totalQueueSteps) + L" " + next.first;
+    }
+
+    appendLog(ui.hEditLog, L"[GUI] Iniciando: " + statusLabel);
+    if (ui.runner.start(hwnd, getTgBotExePath(), next.second)) {
+        setRunButtonsEnabled(ui, true);
+        setStatus(hwnd, ui, true, L"Status: Rodando (" + statusLabel + L")");
+    } else {
+        ui.runQueue.clear();
+        ui.totalQueueSteps = 0;
+        ui.currentQueueStep = 0;
+        setRunButtonsEnabled(ui, false);
+        setStatus(hwnd, ui, false, L"Status: Parado (Erro)");
     }
 }
 
@@ -144,12 +202,13 @@ void createControls(HWND hwnd, UiState& ui) {
         return ctrl;
     };
 
-    makeCtrl(L"BUTTON", L"Rodar Dailies", BS_OWNERDRAW, 16, 16, 110, 32, ID_BTN_DAILIES);
-    makeCtrl(L"BUTTON", L"Rodar Combate", BS_OWNERDRAW, 134, 16, 115, 32, ID_BTN_COMBAT);
-    makeCtrl(L"BUTTON", L"Rodar Evento", BS_OWNERDRAW, 257, 16, 110, 32, ID_BTN_EVENT);
-    makeCtrl(L"BUTTON", L"Parar Bot", BS_OWNERDRAW, 375, 16, 95, 32, ID_BTN_STOP);
-    ui.hChkDebug = makeCtrl(L"BUTTON", L"Debug (--debug)", BS_AUTOCHECKBOX, 484, 20, 130, 24, ID_CHK_DEBUG);
-    ui.hLblStatus = makeCtrl(L"STATIC", L"Status: Parado", SS_LEFT, 646, 22, 165, 22, ID_LBL_STATUS);
+    ui.hBtnFullRun = makeCtrl(L"BUTTON", L"Run Completa", BS_OWNERDRAW, 16, 16, 105, 32, ID_BTN_FULL_RUN);
+    ui.hBtnDailies = makeCtrl(L"BUTTON", L"Run Dailies", BS_OWNERDRAW, 129, 16, 100, 32, ID_BTN_DAILIES);
+    ui.hBtnCombat = makeCtrl(L"BUTTON", L"Run Combate", BS_OWNERDRAW, 237, 16, 105, 32, ID_BTN_COMBAT);
+    ui.hBtnStop = makeCtrl(L"BUTTON", L"Parar Bot", BS_OWNERDRAW, 350, 16, 90, 32, ID_BTN_STOP);
+    ui.hChkDebug = makeCtrl(L"BUTTON", L"Debug (--debug)", BS_AUTOCHECKBOX, 452, 20, 125, 24, ID_CHK_DEBUG);
+    ui.hLblStatus = makeCtrl(L"STATIC", L"Status: Parado", SS_LEFT, 609, 22, 210, 22, ID_LBL_STATUS);
+    setRunButtonsEnabled(ui, false);
 
     makeCtrl(L"BUTTON", L"Tirar Screenshot", BS_OWNERDRAW, 16, 58, 115, 30, ID_BTN_SCREENSHOT);
 
@@ -254,7 +313,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         HPEN dotPen = CreatePen(PS_SOLID, 1, dotColor);
         HGDIOBJ oldBrush = SelectObject(hdc, dotBrush);
         HGDIOBJ oldPen = SelectObject(hdc, dotPen);
-        Ellipse(hdc, 626, 26, 638, 38);
+        Ellipse(hdc, 589, 26, 601, 38);
         SelectObject(hdc, oldBrush);
         SelectObject(hdc, oldPen);
         DeleteObject(dotBrush);
@@ -276,9 +335,13 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         auto* dis = reinterpret_cast<DRAWITEMSTRUCT*>(lParam);
         if (!dis || dis->CtlType != ODT_BUTTON) break;
 
+        const bool disabled = (dis->itemState & ODS_DISABLED) != 0;
         const bool pressed = (dis->itemState & ODS_SELECTED) != 0;
-        const COLORREF fillCol = pressed ? RGB(82, 36, 138) : RGB(48, 22, 82);
-        const COLORREF borderCol = RGB(142, 68, 235);
+        const COLORREF fillCol = disabled
+            ? RGB(30, 18, 48)
+            : (pressed ? RGB(82, 36, 138) : RGB(48, 22, 82));
+        const COLORREF borderCol = disabled ? RGB(80, 50, 120) : RGB(142, 68, 235);
+        const COLORREF txtCol = disabled ? RGB(130, 120, 150) : kTextColor;
 
         HBRUSH fillBrush = CreateSolidBrush(fillCol);
         HPEN borderPen = CreatePen(PS_SOLID, 1, borderCol);
@@ -290,7 +353,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         wchar_t text[128]{};
         GetWindowTextW(dis->hwndItem, text, 128);
         SetBkMode(dis->hDC, TRANSPARENT);
-        SetTextColor(dis->hDC, kTextColor);
+        SetTextColor(dis->hDC, txtCol);
         DrawTextW(dis->hDC, text, -1, &dis->rcItem, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
         SelectObject(dis->hDC, oldBrush);
@@ -320,14 +383,51 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     case tgbot::gui::WM_APP_PROCESS_DONE: {
         if (!ui) break;
-        if (wParam == 2) {
-            MessageBeep(MB_ICONWARNING);
-            setStatus(hwnd, *ui, false, L"Status: Parado (Tela Rara)");
-            appendLog(ui->hEditLog, L"[GUI] *** ANOMALY_HALT (codigo 2): Bot parou em tela rara/popup desconhecido! Print salvo em debug/anomalies/ e caixa-preta em debug/crash_dump/. ***");
-        } else {
+        const DWORD exitCode = static_cast<DWORD>(wParam);
+
+        if (ui->stopRequested) {
+            ui->runQueue.clear();
+            ui->totalQueueSteps = 0;
+            ui->currentQueueStep = 0;
+            ui->stopRequested = false;
+            setRunButtonsEnabled(*ui, false);
             setStatus(hwnd, *ui, false, L"Status: Parado");
-            appendLog(ui->hEditLog, L"[GUI] Finalizado (codigo: " + std::to_wstring(wParam) + L").");
+            appendLog(ui->hEditLog, L"[GUI] Execucao interrompida pelo usuario.");
+            return 0;
         }
+
+        if (exitCode == 2) {
+            ui->runQueue.clear();
+            ui->totalQueueSteps = 0;
+            ui->currentQueueStep = 0;
+            MessageBeep(MB_ICONWARNING);
+            setRunButtonsEnabled(*ui, false);
+            setStatus(hwnd, *ui, false, L"Status: Parado (Tela Rara)");
+            appendLog(ui->hEditLog, L"[GUI] *** ANOMALY_HALT (codigo 2): Bot parou em tela rara/popup desconhecido! Print salvo em debug/anomalies/ e caixa-preta em debug/crash_dump/. Fila abortada. ***");
+            return 0;
+        }
+
+        if (exitCode != 0) {
+            ui->runQueue.clear();
+            ui->totalQueueSteps = 0;
+            ui->currentQueueStep = 0;
+            setRunButtonsEnabled(*ui, false);
+            setStatus(hwnd, *ui, false, L"Status: Parado (Erro)");
+            appendLog(ui->hEditLog, L"[GUI] Etapa finalizada com erro (codigo: " + std::to_wstring(exitCode) + L"). Fila abortada.");
+            return 0;
+        }
+
+        if (!ui->runQueue.empty()) {
+            appendLog(ui->hEditLog, L"[GUI] ----------------------------------------");
+            startNextQueuedRun(hwnd, *ui);
+            return 0;
+        }
+
+        ui->totalQueueSteps = 0;
+        ui->currentQueueStep = 0;
+        setRunButtonsEnabled(*ui, false);
+        setStatus(hwnd, *ui, false, L"Status: Parado");
+        appendLog(ui->hEditLog, L"[GUI] Finalizado (codigo: 0).");
         return 0;
     }
 
@@ -338,20 +438,53 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
         const int id = LOWORD(wParam);
         switch (id) {
+        case ID_BTN_FULL_RUN:
+            if (ui->runner.isRunning()) {
+                appendLog(ui->hEditLog, L"[GUI] Ja existe um processo em execucao. Clique em Parar Bot antes.");
+                break;
+            }
+            ui->runQueue.clear();
+            ui->runQueue.emplace_back(L"Dailies", L"--routine dailies" + debugFlag);
+            ui->runQueue.emplace_back(L"Combate", L"--routine dailies_combat" + debugFlag);
+            ui->totalQueueSteps = ui->runQueue.size();
+            ui->currentQueueStep = 0;
+            ui->stopRequested = false;
+            startNextQueuedRun(hwnd, *ui);
+            break;
         case ID_BTN_DAILIES:
-            startBotCommand(hwnd, *ui, L"--routine dailies" + debugFlag, L"Dailies");
+            if (ui->runner.isRunning()) {
+                appendLog(ui->hEditLog, L"[GUI] Ja existe um processo em execucao. Clique em Parar Bot antes.");
+                break;
+            }
+            ui->runQueue.clear();
+            ui->runQueue.emplace_back(L"Dailies", L"--routine dailies" + debugFlag);
+            ui->totalQueueSteps = 1;
+            ui->currentQueueStep = 0;
+            ui->stopRequested = false;
+            startNextQueuedRun(hwnd, *ui);
             break;
         case ID_BTN_COMBAT:
-            startBotCommand(hwnd, *ui, L"--routine dailies_combat" + debugFlag, L"Dailies + Combate");
-            break;
-        case ID_BTN_EVENT:
-            startBotCommand(hwnd, *ui, L"--event template_event" + debugFlag, L"Evento");
+            if (ui->runner.isRunning()) {
+                appendLog(ui->hEditLog, L"[GUI] Ja existe um processo em execucao. Clique em Parar Bot antes.");
+                break;
+            }
+            ui->runQueue.clear();
+            ui->runQueue.emplace_back(L"Combate", L"--routine dailies_combat" + debugFlag);
+            ui->totalQueueSteps = 1;
+            ui->currentQueueStep = 0;
+            ui->stopRequested = false;
+            startNextQueuedRun(hwnd, *ui);
             break;
         case ID_BTN_STOP:
+            ui->runQueue.clear();
+            ui->totalQueueSteps = 0;
+            ui->currentQueueStep = 0;
             if (ui->runner.isRunning()) {
+                ui->stopRequested = true;
                 ui->runner.stop();
                 appendLog(ui->hEditLog, L"[GUI] Solicitando parada do processo...");
             } else {
+                ui->stopRequested = false;
                 appendLog(ui->hEditLog, L"[GUI] Nenhum processo em execucao.");
             }
             break;
@@ -401,6 +534,19 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         MoveWindow(ui->hEditLog, 16, 102, logW, logH, TRUE);
         return 0; 
     }
+
+    case WM_CLOSE:
+        if (ui) {
+            ui->runQueue.clear();
+            ui->totalQueueSteps = 0;
+            ui->currentQueueStep = 0;
+            ui->stopRequested = true;
+            if (ui->runner.isRunning()) {
+                ui->runner.stop();
+            }
+        }
+        DestroyWindow(hwnd);
+        return 0;
 
     case WM_DESTROY: {
         if (ui) {
