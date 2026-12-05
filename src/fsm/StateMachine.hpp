@@ -71,6 +71,8 @@ private:
         std::chrono::steady_clock::time_point startedAt;
         int iterations = 0;
         int totalActions = 0;
+        int verifyRetries = 0;
+        int verifyFailures = 0;
         std::unordered_map<std::string, StateMetrics> byState;
         std::unordered_map<std::string, int> waitStableTimeouts;
         std::unordered_map<std::string, int> waitUntilTimeouts;

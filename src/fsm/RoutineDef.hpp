@@ -68,6 +68,12 @@ struct ActionDef {
     int ocrMinNumber = -1;
     int ocrMaxNumber = -1;
     double ocrMinConf = -1.0;
+
+    bool verifyEffect = false;
+    cv::Rect verifyRoi;
+    double verifyMinDiff = 2.0;
+    int verifyDelayMs = 400;
+    int verifyRetries = 2;
 };
 
 struct StateDef {

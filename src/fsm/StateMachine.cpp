@@ -13,6 +13,7 @@
 
 #include <opencv2/core.hpp>
 #include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
 #include "core/AdbController.hpp"
 #include "core/Logger.hpp"
 #include "core/Randomizer.hpp"
@@ -82,6 +83,33 @@ std::string formatTimeoutMap(const std::unordered_map<std::string, int>& counts)
         oss << items[i].first << ": " << items[i].second;
     }
     return oss.str();
+}
+
+double computeFrameDiff(const cv::Mat& a, const cv::Mat& b, const cv::Rect& roi) {
+    if (a.empty() || b.empty() || a.size() != b.size() || a.type() != b.type()) {
+        return -1.0;
+    }
+    const cv::Rect frameBounds(0, 0, a.cols, a.rows);
+    const cv::Rect safeRoi = (roi.width > 0 && roi.height > 0)
+                                 ? (roi & frameBounds)
+                                 : frameBounds;
+    if (safeRoi.empty()) {
+        return -1.0;
+    }
+
+    cv::Mat grayA;
+    cv::Mat grayB;
+    if (a.channels() == 1) {
+        grayA = a(safeRoi);
+        grayB = b(safeRoi);
+    } else {
+        cv::cvtColor(a(safeRoi), grayA, cv::COLOR_BGR2GRAY);
+        cv::cvtColor(b(safeRoi), grayB, cv::COLOR_BGR2GRAY);
+    }
+
+    cv::Mat diff;
+    cv::absdiff(grayA, grayB, diff);
+    return cv::mean(diff)[0];
 }
 
 }
@@ -250,9 +278,6 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         ++actionRunCounts[actionKey];
         ++stats.totalActions;
         ++stats.byState[state.id].actions;
-        if (!act.setFlag.empty()) {
-            flags.insert(act.setFlag);
-        }
 
         const std::string actionTypeStr =
             (act.type == ActionType::TapDetected ? "tap" :
@@ -265,51 +290,143 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         outExecutedAction = "[" + state.id + "] action[" + std::to_string(idx) + "] -> " + actionTypeStr;
         Logger::instance().debug(outExecutedAction);
 
-        switch (act.type) {
-            case ActionType::TapDetected: {
-                const cv::Rect shiftedBox = actionBox + act.tapOffset;
-                const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
-                cv::Rect clampedBox = shiftedBox & frameBounds;
-                if (clampedBox.empty()) {
-                    const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frame.cols - 1);
-                    const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frame.rows - 1);
-                    clampedBox = cv::Rect(cx, cy, 1, 1);
-                }
-                adb_.tapInBox(clampedBox, rng_);
-                break;
-            }
-            case ActionType::TapPoint: {
-                const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
-                adb_.tapInBox(safeBox, rng_);
-                break;
-            }
-            case ActionType::Swipe:
-                adb_.swipe(act.swipeFrom, act.swipeTo, act.swipeDurationMs);
-                break;
-            case ActionType::Wait:
-                break;
-            case ActionType::WaitUntil: {
-                if (!act.untilTemplate.empty()) {
-                    const double th = (act.untilThreshold >= 0.0)
-                        ? act.untilThreshold
-                        : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
-                    const cv::Rect& roi = !act.untilRoi.empty() ? act.untilRoi : act.roi;
-                    if (!waitUntilPattern(act.untilTemplate, th, roi, act.timeoutMs, act.pollMs) &&
-                        !stopRequested_.load()) {
-                        ++stats.waitUntilTimeouts[state.id];
+        const bool supportsVerify =
+            (act.type == ActionType::TapDetected ||
+             act.type == ActionType::TapPoint ||
+             act.type == ActionType::Swipe);
+
+        bool effectConfirmed = true;
+        auto lastTapAt = std::chrono::steady_clock::now();
+
+        if (act.verifyEffect && supportsVerify) {
+            auto performInput = [&]() {
+                if (act.type == ActionType::TapDetected) {
+                    const cv::Rect shiftedBox = actionBox + act.tapOffset;
+                    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+                    cv::Rect clampedBox = shiftedBox & frameBounds;
+                    if (clampedBox.empty()) {
+                        const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frame.cols - 1);
+                        const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frame.rows - 1);
+                        clampedBox = cv::Rect(cx, cy, 1, 1);
                     }
+                    adb_.tapInBox(clampedBox, rng_);
+                } else if (act.type == ActionType::TapPoint) {
+                    const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
+                    adb_.tapInBox(safeBox, rng_);
+                } else if (act.type == ActionType::Swipe) {
+                    adb_.swipe(act.swipeFrom, act.swipeTo, act.swipeDurationMs);
                 }
-                break;
+            };
+
+            effectConfirmed = false;
+            const int maxAttempts = 1 + std::max(0, act.verifyRetries);
+            const int delayMs = std::max(0, act.verifyDelayMs);
+
+            for (int attempt = 0; attempt < maxAttempts; ++attempt) {
+                lastTapAt = std::chrono::steady_clock::now();
+                performInput();
+
+                int remaining = delayMs;
+                while (remaining > 0 && !stopRequested_.load()) {
+                    const int step = std::min(remaining, 50);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(step));
+                    remaining -= step;
+                }
+                if (stopRequested_.load()) {
+                    return ExecStatus::NoAction;
+                }
+
+                const cv::Mat afterFrame = adb_.captureScreen();
+                const double diff = afterFrame.empty()
+                    ? -1.0
+                    : computeFrameDiff(frame, afterFrame, act.verifyRoi);
+
+                if (diff >= act.verifyMinDiff) {
+                    effectConfirmed = true;
+                    if (attempt > 0) {
+                        ++stats.verifyRetries;
+                    }
+                    break;
+                }
+
+                Logger::instance().warn(
+                    "[" + state.id + "] action[" + std::to_string(idx) +
+                    "] sem efeito (diff=" + std::to_string(diff) +
+                    " < " + std::to_string(act.verifyMinDiff) +
+                    "), tentativa " + std::to_string(attempt + 1) + "/" + std::to_string(maxAttempts));
             }
-            case ActionType::KeyBack:
-                adb_.keyEvent(4);
-                break;
-            case ActionType::Finish:
-                Logger::instance().info("Acao 'finish' alcancada no estado: " + state.id);
-                return ExecStatus::Finished;
+
+            if (!effectConfirmed) {
+                ++stats.verifyFailures;
+                Logger::instance().warn(
+                    "[" + state.id + "] action[" + std::to_string(idx) +
+                    "] esgotou tentativas de verify_effect sem mudanca na tela.");
+                return ExecStatus::ActionExecuted;
+            }
+        } else {
+            switch (act.type) {
+                case ActionType::TapDetected: {
+                    const cv::Rect shiftedBox = actionBox + act.tapOffset;
+                    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+                    cv::Rect clampedBox = shiftedBox & frameBounds;
+                    if (clampedBox.empty()) {
+                        const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frame.cols - 1);
+                        const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frame.rows - 1);
+                        clampedBox = cv::Rect(cx, cy, 1, 1);
+                    }
+                    adb_.tapInBox(clampedBox, rng_);
+                    break;
+                }
+                case ActionType::TapPoint: {
+                    const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
+                    adb_.tapInBox(safeBox, rng_);
+                    break;
+                }
+                case ActionType::Swipe:
+                    adb_.swipe(act.swipeFrom, act.swipeTo, act.swipeDurationMs);
+                    break;
+                case ActionType::Wait:
+                    break;
+                case ActionType::WaitUntil: {
+                    if (!act.untilTemplate.empty()) {
+                        const double th = (act.untilThreshold >= 0.0)
+                            ? act.untilThreshold
+                            : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
+                        const cv::Rect& roi = !act.untilRoi.empty() ? act.untilRoi : act.roi;
+                        if (!waitUntilPattern(act.untilTemplate, th, roi, act.timeoutMs, act.pollMs) &&
+                            !stopRequested_.load()) {
+                            ++stats.waitUntilTimeouts[state.id];
+                        }
+                    }
+                    break;
+                }
+                case ActionType::KeyBack:
+                    adb_.keyEvent(4);
+                    break;
+                case ActionType::Finish:
+                    if (!act.setFlag.empty()) {
+                        flags.insert(act.setFlag);
+                    }
+                    Logger::instance().info("Acao 'finish' alcancada no estado: " + state.id);
+                    return ExecStatus::Finished;
+            }
         }
 
-        std::this_thread::sleep_for(rng_.sleepDuration(act.waitMinMs, act.waitMaxMs));
+        if (effectConfirmed && !act.setFlag.empty()) {
+            flags.insert(act.setFlag);
+        }
+
+        const auto targetWait = rng_.sleepDuration(act.waitMinMs, act.waitMaxMs);
+        if (act.verifyEffect && supportsVerify) {
+            const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - lastTapAt);
+            if (targetWait > elapsed) {
+                std::this_thread::sleep_for(targetWait - elapsed);
+            }
+        } else {
+            std::this_thread::sleep_for(targetWait);
+        }
+
         if (act.waitStable) {
             if (!waitForStableFrame(act.waitStableRoi) && !stopRequested_.load()) {
                 ++stats.waitStableTimeouts[state.id];
@@ -392,6 +509,8 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
             out.info("Timeouts wait_stable: " + formatTimeoutMap(stats.waitStableTimeouts));
             out.info("Timeouts wait_until: " + formatTimeoutMap(stats.waitUntilTimeouts));
+            out.info("Verify effect: retries=" + std::to_string(stats.verifyRetries) +
+                     " | falhas=" + std::to_string(stats.verifyFailures));
             out.info("===============================");
         }
     } summaryGuard{stats, endReason, lastStateId, stateEnteredTime};
@@ -688,7 +807,6 @@ bool StateMachine::waitForStableFrame(const cv::Rect& roi, int maxWaitMs, int po
         return false;
     }
 
-    cv::Mat diff;
     int stableStreak = 0;
 
     while (!stopRequested_.load() && std::chrono::steady_clock::now() < deadline) {
@@ -698,25 +816,14 @@ bool StateMachine::waitForStableFrame(const cv::Rect& roi, int maxWaitMs, int po
         }
 
         const cv::Mat currFrame = adb_.captureScreen();
-        if (currFrame.empty() || currFrame.size() != prevFrame.size() || currFrame.type() != prevFrame.type()) {
+        const double meanDiff = computeFrameDiff(prevFrame, currFrame, roi);
+        if (meanDiff < 0.0) {
             prevFrame = currFrame;
             stableStreak = 0;
             continue;
         }
 
-        const cv::Rect frameBounds(0, 0, currFrame.cols, currFrame.rows);
-        const cv::Rect safeRoi = (roi.width > 0 && roi.height > 0)
-                                     ? (roi & frameBounds)
-                                     : frameBounds;
-        if (safeRoi.empty()) {
-            return false;
-        }
-
-        cv::absdiff(prevFrame(safeRoi), currFrame(safeRoi), diff);
-        const cv::Scalar channelMeans = cv::mean(diff);
-        const double meanDiff = (channelMeans[0] + channelMeans[1] + channelMeans[2]) / 3.0;
-
-        if (meanDiff <= maxMeanDiff) {
+        if (meanDiff >= 0.0 && meanDiff <= maxMeanDiff) {
             ++stableStreak;
             if (stableStreak >= 2) {
                 Logger::instance().debug("Tela estabilizada (meanDiff=" + std::to_string(meanDiff) + ").");

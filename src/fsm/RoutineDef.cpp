@@ -1,5 +1,7 @@
 #include "fsm/RoutineDef.hpp"
 
+#include <algorithm>
+
 #include <nlohmann/json.hpp>
 
 #include "core/ConfigLoader.hpp"
@@ -87,6 +89,11 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.ocrMinNumber = j.value("ocr_min_number", -1);
     act.ocrMaxNumber = j.value("ocr_max_number", -1);
     act.ocrMinConf = j.value("ocr_min_conf", -1.0);
+    act.verifyEffect = j.value("verify_effect", false);
+    act.verifyRoi = parseRoi(j, "verify_roi");
+    act.verifyMinDiff = j.value("verify_min_diff", 2.0);
+    act.verifyDelayMs = std::max(0, j.value("verify_delay_ms", 400));
+    act.verifyRetries = std::max(0, j.value("verify_retries", 2));
     return act;
 }
 

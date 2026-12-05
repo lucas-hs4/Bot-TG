@@ -623,10 +623,10 @@
       "detect_template": "mail/mail_title.png",
       "roi": [60, 42, 230, 60],
       "actions": [
-        {"if_template": "mail/btn_claim_all.png", "threshold": 0.82, "roi": [260, 545, 190, 70], "action": "tap", "once": true, "wait_ms": [900, 1400]},
+        {"if_template": "mail/btn_claim_all.png", "threshold": 0.82, "roi": [260, 545, 190, 70], "action": "tap", "once": true, "wait_ms": [900, 1400], "verify_effect": true, "verify_roi": [260, 545, 190, 70], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [140, 95, 42, 38], "action": "tap_point", "point": [120, 124], "once": true, "per_visit": true, "wait_ms": [700, 1100]},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [222, 95, 42, 38], "action": "tap_point", "point": [195, 124], "once": true, "wait_ms": [700, 1100]},
-        {"if_template": "mail/btn_claim_all.png", "threshold": 0.82, "roi": [260, 545, 190, 70], "action": "tap", "once": true, "wait_ms": [900, 1400]},
+        {"if_template": "mail/btn_claim_all.png", "threshold": 0.82, "roi": [260, 545, 190, 70], "action": "tap", "once": true, "wait_ms": [900, 1400], "verify_effect": true, "verify_roi": [260, 545, 190, 70], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [1400, 1900], "wait_stable": true}
       ]
     },
@@ -644,7 +644,7 @@
       "detect_template": "anteiku/anteiku_caixa_title.png",
       "roi": [60, 45, 200, 58],
       "actions": [
-        {"if_template": "anteiku/btn_receive_all.png", "threshold": 0.82, "roi": [530, 595, 220, 75], "action": "tap", "once": true, "wait_ms": [900, 1400]},
+        {"if_template": "anteiku/btn_receive_all.png", "threshold": 0.82, "roi": [530, 595, 220, 75], "action": "tap", "once": true, "wait_ms": [900, 1400], "verify_effect": true, "verify_roi": [530, 595, 220, 75], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [1400, 1900], "wait_stable": true}
       ]
     },
@@ -654,7 +654,7 @@
       "threshold": 0.85,
       "roi": [5, 280, 200, 80],
       "actions": [
-        {"if_template": "missions/btn_claim_all.png", "threshold": 0.82, "roi": [1045, 588, 225, 76], "action": "tap", "once": true, "wait_ms": [1000, 1500]},
+        {"if_template": "missions/btn_claim_all.png", "threshold": 0.82, "roi": [1045, 588, 225, 76], "action": "tap", "once": true, "wait_ms": [1000, 1500], "verify_effect": true, "verify_roi": [1045, 588, 225, 76], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"if_template": "missions/weekly_glow_top.png", "threshold": 0.86, "roi": [440, 120, 96, 34], "action": "tap_point", "point": [489, 168], "once": true, "wait_ms": [900, 1400]},
         {"if_template": "missions/weekly_glow_top.png", "threshold": 0.86, "roi": [558, 120, 96, 34], "action": "tap_point", "point": [608, 168], "once": true, "wait_ms": [900, 1400]},
         {"if_template": "missions/weekly_glow_top.png", "threshold": 0.86, "roi": [675, 120, 96, 34], "action": "tap_point", "point": [724, 168], "once": true, "wait_ms": [900, 1400]},
@@ -671,7 +671,7 @@
       "roi": [60, 42, 155, 60],
       "actions": [
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [155, 205, 65, 65], "action": "tap_point", "point": [100, 242], "once": true, "wait_ms": [900, 1300]},
-        {"if_template": "missions/btn_claim_all.png", "threshold": 0.82, "roi": [1045, 588, 225, 76], "action": "tap", "once": true, "wait_ms": [900, 1400]},
+        {"if_template": "missions/btn_claim_all.png", "threshold": 0.82, "roi": [1045, 588, 225, 76], "action": "tap", "once": true, "wait_ms": [900, 1400], "verify_effect": true, "verify_roi": [1045, 588, 225, 76], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"if_template": "@red_alert", "threshold": 0.85, "roi": [155, 280, 65, 65], "action": "tap_point", "point": [100, 318], "once": true, "wait_ms": [900, 1400]},
         {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [1400, 1900], "wait_stable": true}
       ]
@@ -703,7 +703,7 @@
       "threshold": 0.85,
       "roi": [940, 185, 175, 80],
       "actions": [
-        {"if_template": "assistant/btn_executar_um_clique.png", "threshold": 0.88, "roi": [955, 520, 195, 85], "action": "tap", "once": true, "wait_ms": [1800, 2400]},
+        {"if_template": "assistant/btn_executar_um_clique.png", "threshold": 0.88, "roi": [955, 520, 195, 85], "action": "tap", "once": true, "wait_ms": [1800, 2400], "verify_effect": true, "verify_roi": [955, 520, 195, 85], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"action": "tap", "target_template": "assistant/btn_close_x.png", "threshold": 0.8, "roi": [1050, 60, 75, 75], "wait_ms": [2200, 2800]}
       ]
     },
@@ -765,7 +765,7 @@
       "threshold": 0.85,
       "roi": [10, 30, 265, 65],
       "actions": [
-        {"if_template": "carnival/btn_resgatar_tudo.png", "threshold": 0.85, "roi": [940, 585, 210, 75], "action": "tap", "once": true, "wait_ms": [1200, 1800]},
+        {"if_template": "carnival/btn_resgatar_tudo.png", "threshold": 0.85, "roi": [940, 585, 210, 75], "action": "tap", "once": true, "wait_ms": [1200, 1800], "verify_effect": true, "verify_roi": [940, 585, 210, 75], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
         {"action": "tap_point", "point": [44, 62], "wait_ms": [1600, 2200]}
       ]
     },
@@ -802,10 +802,10 @@
       "threshold": 0.85,
       "roi": [50, 38, 220, 70],
       "actions": [
-        {"if_template": "investigacao/btn_em_lote.png", "threshold": 0.85, "roi": [1090, 560, 115, 110], "action": "tap", "once": true, "wait_ms": [1000, 1400]},
+        {"if_template": "investigacao/btn_em_lote.png", "threshold": 0.85, "roi": [1090, 560, 115, 110], "action": "tap", "once": true, "wait_ms": [1000, 1400], "verify_effect": true, "verify_roi": [50, 38, 220, 70], "verify_min_diff": 5.0},
         {"if_template": "investigacao/decomposicao_0_slash.png", "threshold": 0.85, "roi": [940, 548, 130, 36], "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true},
         {"ocr_roi": [850, 550, 245, 32], "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz", "ocr_max_number": 9, "action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true, "ocr_min_conf": 0.65},
-        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [850, 550, 245, 32], "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900], "ocr_min_conf": 0.65},
+        {"if_template": "investigacao/btn_decompor.png", "threshold": 0.85, "roi": [780, 590, 230, 78], "ocr_roi": [850, 550, 245, 32], "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz", "ocr_min_number": 10, "action": "tap", "once": true, "wait_ms": [1400, 1900], "ocr_min_conf": 0.65, "verify_effect": true, "verify_roi": [365, 325, 550, 90], "verify_min_diff": 5.0},
         {"action": "wait", "once": true, "per_visit": true, "wait_ms": [400, 600]},
         {"action": "tap_point", "point": [292, 74], "wait_ms": [1400, 1900], "wait_stable": true}
       ]
@@ -827,7 +827,7 @@
       "roi": [280, 95, 130, 55],
       "actions": [
         {"if_template": "lobby/btn_mail_alert.png", "threshold": 0.85, "roi": [205, 128, 50, 48], "action": "tap_point", "point": [212, 166], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
-        {"if_template": "lobby/btn_friends.png", "threshold": 0.82, "roi": [112, 134, 64, 60], "action": "tap", "once": true, "wait_ms": [1100, 1500], "wait_stable": true},
+        {"if_template": "lobby/btn_friends.png", "threshold": 0.82, "roi": [112, 134, 64, 60], "action": "tap", "once": true, "wait_ms": [1100, 1500], "wait_stable": true, "verify_effect": true, "verify_roi": [60, 40, 150, 65], "verify_min_diff": 5.0, "verify_delay_ms": 600},
         {"if_template": "lobby/btn_assistant_alert.png", "threshold": 0.82, "roi": [280, 20, 140, 120], "action": "tap", "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [68, 530, 50, 46], "action": "tap_point", "point": [56, 580], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [166, 530, 50, 46], "action": "tap_point", "point": [154, 580], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
@@ -845,7 +845,7 @@
         {"if_template": "@red_alert", "threshold": 0.82, "roi": [330, 615, 52, 48], "action": "tap_point", "point": [320, 650], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "lobby/recrutar_alert_badge.png", "threshold": 0.8, "roi": [1215, 190, 60, 60], "action": "tap_point", "point": [1202, 315], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [1215, 455, 58, 70], "action": "tap_point", "point": [1215, 525], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
-        {"if_template": "lobby/btn_investigacao.png", "threshold": 0.85, "roi": [620, 620, 260, 95], "action": "tap", "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
+        {"if_template": "lobby/btn_investigacao.png", "threshold": 0.85, "roi": [620, 620, 260, 95], "action": "tap", "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 38, 220, 70], "verify_min_diff": 5.0, "verify_delay_ms": 600},
         {"if_template": "guild/btn_organizacao.png", "threshold": 0.85, "roi": [945, 335, 125, 70], "action": "tap", "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [522, 620, 46, 42], "action": "tap_point", "point": [502, 650], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "lobby/btn_missions_left.png", "threshold": 0.85, "roi": [8, 182, 120, 46], "action": "tap_point", "point": [120, 240], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
