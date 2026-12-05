@@ -112,6 +112,18 @@ double computeFrameDiff(const cv::Mat& a, const cv::Mat& b, const cv::Rect& roi)
     return cv::mean(diff)[0];
 }
 
+std::string formatNavStack(const std::vector<std::string>& navStack) {
+    if (navStack.empty()) {
+        return "NONE";
+    }
+    std::ostringstream oss;
+    for (std::size_t i = 0; i < navStack.size(); ++i) {
+        if (i > 0) oss << " -> ";
+        oss << navStack[i];
+    }
+    return oss.str();
+}
+
 }
 
 StateMachine::StateMachine(AdbController& adb,
@@ -164,6 +176,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            double defaultOcrMinConf,
                                                            std::unordered_map<std::string, int>& actionRunCounts,
                                                            std::unordered_set<std::string>& flags,
+                                                           const std::string& prevState,
                                                            RunStats& stats,
                                                            std::string& outExecutedAction) {
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
@@ -176,6 +189,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             continue;
         }
         if (!act.unlessFlag.empty() && flags.contains(act.unlessFlag)) {
+            continue;
+        }
+        if (!act.ifPrevState.empty() && act.ifPrevState != prevState) {
             continue;
         }
         if (!act.dimRoi.empty() && detector_.isRegionDimmed(frame, act.dimRoi, act.dimMaxLuma)) {
@@ -460,6 +476,41 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     std::deque<FrameSnapshot> ringBuffer;
     constexpr std::size_t kRingBufferCapacity = 10;
 
+    // Pre-computacao do grafo de vizinhos (expected_next) e pilha de navegacao
+    std::unordered_map<std::string, std::size_t> stateIndexById;
+    bool anyExplicitRoot = false;
+    for (std::size_t i = 0; i < routine.states.size(); ++i) {
+        stateIndexById[routine.states[i].id] = i;
+        if (routine.states[i].isRoot) {
+            anyExplicitRoot = true;
+        }
+    }
+
+    std::vector<std::vector<std::size_t>> fastCandidates(routine.states.size());
+    for (std::size_t i = 0; i < routine.states.size(); ++i) {
+        const auto& st = routine.states[i];
+        if (st.expectedNext.empty()) {
+            continue;
+        }
+        auto& cand = fastCandidates[i];
+        cand.push_back(i);
+        for (const auto& nextId : st.expectedNext) {
+            const auto it = stateIndexById.find(nextId);
+            if (it == stateIndexById.end()) {
+                log.warn("State '" + st.id + "': expected_next '" + nextId +
+                         "' nao existe em states (ignorado).");
+                continue;
+            }
+            cand.push_back(it->second);
+        }
+        std::sort(cand.begin(), cand.end());
+        cand.erase(std::unique(cand.begin(), cand.end()), cand.end());
+    }
+
+    std::optional<std::size_t> lastNormalStateIdx;
+    std::vector<std::string> navStack;
+    constexpr std::size_t kMaxNavStackDepth = 16;
+
     RunStats stats;
     stats.routineName = routine.name;
     stats.startedAt = std::chrono::steady_clock::now();
@@ -511,6 +562,13 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             out.info("Timeouts wait_until: " + formatTimeoutMap(stats.waitUntilTimeouts));
             out.info("Verify effect: retries=" + std::to_string(stats.verifyRetries) +
                      " | falhas=" + std::to_string(stats.verifyFailures));
+            const int totalDet = stats.fastPathHits + stats.fullScanFallbacks;
+            const double fastPct = (totalDet > 0) ? (100.0 * stats.fastPathHits / totalDet) : 0.0;
+            std::ostringstream detLine;
+            detLine << "Deteccao: fast_path=" << stats.fastPathHits
+                    << " | full_scan=" << stats.fullScanFallbacks
+                    << " (" << std::fixed << std::setprecision(1) << fastPct << "%)";
+            out.info(detLine.str());
             out.info("===============================");
         }
     } summaryGuard{stats, endReason, lastStateId, stateEnteredTime};
@@ -538,10 +596,81 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
         consecutiveCaptureFailures = 0;
 
         cv::Rect matchedBox;
+        bool matchedFromGlobal = false;
         const StateDef* activeState = matchAnyState(frame, routine.globalHandlers, routine.defaultThreshold, matchedBox);
-        if (activeState == nullptr) {
-            activeState = matchAnyState(frame, routine.states, routine.defaultThreshold, matchedBox);
+        if (activeState != nullptr) {
+            matchedFromGlobal = true;
+        } else {
+            bool usedFastPath = false;
+            const std::vector<std::size_t>* testedFast = nullptr;
+
+            if (lastNormalStateIdx.has_value() && !fastCandidates[*lastNormalStateIdx].empty()) {
+                usedFastPath = true;
+                testedFast = &fastCandidates[*lastNormalStateIdx];
+                for (std::size_t idx : *testedFast) {
+                    const auto& st = routine.states[idx];
+                    if (st.detectTemplate.empty()) {
+                        continue;
+                    }
+                    const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
+                    const MatchResult res = detectPattern(frame, st.detectTemplate, th, st.roi);
+                    if (res.found) {
+                        matchedBox = res.box;
+                        activeState = &st;
+                        lastNormalStateIdx = idx;
+                        ++stats.fastPathHits;
+                        break;
+                    }
+                }
+            }
+
+            if (activeState == nullptr) {
+                for (std::size_t idx = 0; idx < routine.states.size(); ++idx) {
+                    if (testedFast != nullptr &&
+                        std::binary_search(testedFast->begin(), testedFast->end(), idx)) {
+                        continue;
+                    }
+                    const auto& st = routine.states[idx];
+                    if (st.detectTemplate.empty()) {
+                        continue;
+                    }
+                    const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
+                    const MatchResult res = detectPattern(frame, st.detectTemplate, th, st.roi);
+                    if (res.found) {
+                        matchedBox = res.box;
+                        activeState = &st;
+                        if (usedFastPath && lastNormalStateIdx.has_value()) {
+                            log.debug("Transicao fora do grafo: " +
+                                      routine.states[*lastNormalStateIdx].id + " -> " + st.id);
+                        }
+                        lastNormalStateIdx = idx;
+                        ++stats.fullScanFallbacks;
+                        break;
+                    }
+                }
+            }
         }
+
+        // Atualiza pilha de navegacao apenas em estados normais
+        if (activeState != nullptr && !matchedFromGlobal) {
+            const bool isRootState = activeState->isRoot || (!anyExplicitRoot && activeState->id == "LOBBY");
+            if (isRootState) {
+                navStack.clear();
+                navStack.push_back(activeState->id);
+            } else {
+                const auto it = std::find(navStack.begin(), navStack.end(), activeState->id);
+                if (it != navStack.end()) {
+                    navStack.erase(it + 1, navStack.end());
+                } else {
+                    if (navStack.size() >= kMaxNavStackDepth) {
+                        navStack.erase(navStack.begin() + 1);
+                    }
+                    navStack.push_back(activeState->id);
+                }
+            }
+        }
+
+        const std::string navTrail = formatNavStack(navStack);
 
         // Gatilho A — Overlay desconhecido escurecendo a barra de navegacao
         const bool shouldCheckNavDim = (activeState == nullptr) || activeState->haltOnDimmedNav;
@@ -592,11 +721,11 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 if (ringBuffer.size() >= kRingBufferCapacity) {
                     ringBuffer.pop_front();
                 }
-                ringBuffer.push_back(FrameSnapshot{finalFrame.clone(), formatLocalTimestamp(), "ANOMALY_DIM", lastActionDesc});
+                ringBuffer.push_back(FrameSnapshot{finalFrame.clone(), formatLocalTimestamp(), "ANOMALY_DIM", lastActionDesc, navTrail});
 
                 triggerAnomalyHalt(finalFrame, routine, ringBuffer,
                                    "Overlay desconhecido escurecendo barra de navegacao",
-                                   lastKnownStateId, lastActionDesc, true, finalLuma);
+                                   lastKnownStateId, lastActionDesc, navTrail, true, finalLuma);
                 endReason = "AnomalyHalt";
                 return RunResult::AnomalyHalt;
             }
@@ -607,7 +736,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
         if (ringBuffer.size() >= kRingBufferCapacity) {
             ringBuffer.pop_front();
         }
-        ringBuffer.push_back(FrameSnapshot{frame.clone(), formatLocalTimestamp(), currentStateId, lastActionDesc});
+        ringBuffer.push_back(FrameSnapshot{frame.clone(), formatLocalTimestamp(), currentStateId, lastActionDesc, navTrail});
 
         if (currentStateId != "UNKNOWN") {
             lastKnownStateId = currentStateId;
@@ -651,17 +780,26 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 const bool navDimmed = (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma);
                 triggerAnomalyHalt(frame, routine, ringBuffer,
                                    "Estado UNKNOWN persistente por " + std::to_string(unknownSec) + "s",
-                                   lastKnownStateId, lastActionDesc, navDimmed, navLuma);
+                                   lastKnownStateId, lastActionDesc, navTrail, navDimmed, navLuma);
                 endReason = "AnomalyHalt";
                 return RunResult::AnomalyHalt;
             }
         }
 
         if (activeState != nullptr) {
+            std::string prevState;
+            if (matchedFromGlobal) {
+                if (!navStack.empty()) {
+                    prevState = navStack.back();
+                }
+            } else if (navStack.size() >= 2) {
+                prevState = navStack[navStack.size() - 2];
+            }
+
             std::string executedAction;
             const ExecStatus status = executeStateActions(
                 frame, *activeState, matchedBox, routine.defaultThreshold, routine.ocrMinConf,
-                actionRunCounts, flags, stats, executedAction);
+                actionRunCounts, flags, prevState, stats, executedAction);
 
             if (!executedAction.empty()) {
                 lastActionDesc = executedAction;
@@ -701,6 +839,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                     log.error("Watchdog: screenshot salva em " + dumpPath);
                 }
                 dumpRingBuffer(ringBuffer, currentStateId);
+                log.error("Watchdog: trilha de navegacao: " + navTrail);
                 log.error("Watchdog: bot travado no estado " + currentStateId + " mesmo apos recuperacao.");
                 endReason = "Watchdog";
                 return RunResult::Error;
@@ -735,6 +874,7 @@ void StateMachine::dumpRingBuffer(const std::deque<FrameSnapshot>& ringBuffer,
         if (meta.is_open()) {
             meta << fname.str() << " | ts=" << snap.timestamp
                  << " | state=" << snap.stateId
+                 << " | nav=" << snap.navTrail
                  << " | last_action=" << snap.lastAction << "\n";
         }
     }
@@ -749,6 +889,7 @@ void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
                                       const std::string& reason,
                                       const std::string& lastKnownState,
                                       const std::string& lastAction,
+                                      const std::string& navTrail,
                                       bool navDimmed,
                                       double navLuma) const {
     auto& log = Logger::instance();
@@ -797,6 +938,7 @@ void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
     log.error("Nav escurecida (btn_home/<): " + std::string(navDimmed ? "SIM" : "NAO") +
               " (luma=" + std::to_string(navLuma) + ")");
     log.error("Ultimo estado conhecido: " + lastKnownState + " | Ultima acao: " + lastAction);
+    log.error("Trilha de navegacao: " + navTrail);
     log.error("Top-3 templates mais proximos: " + (limit > 0 ? top3.str() : std::string("nenhum")));
 }
 

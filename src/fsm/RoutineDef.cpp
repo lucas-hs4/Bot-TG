@@ -54,6 +54,7 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.ifFlag = j.value("if_flag", "");
     act.unlessFlag = j.value("unless_flag", "");
     act.setFlag = j.value("set_flag", "");
+    act.ifPrevState = j.value("if_prev_state", "");
     act.type = parseActionType(j.value("action", "tap"));
     act.targetTemplate = j.value("target_template", "");
     act.targetThreshold = j.value("target_threshold", -1.0);
@@ -104,6 +105,14 @@ StateDef parseState(const nlohmann::json& j) {
     st.threshold = j.value("threshold", -1.0);
     st.roi = parseRoi(j);
     st.haltOnDimmedNav = j.value("halt_on_dimmed_nav", false);
+    st.isRoot = j.value("is_root", false);
+    if (j.contains("expected_next") && j["expected_next"].is_array()) {
+        for (const auto& item : j["expected_next"]) {
+            if (item.is_string()) {
+                st.expectedNext.push_back(item.get<std::string>());
+            }
+        }
+    }
 
     if (j.contains("actions") && j["actions"].is_array()) {
         for (const auto& actJson : j["actions"]) {

@@ -35,6 +35,7 @@ struct ActionDef {
     std::string ifFlag;
     std::string unlessFlag;
     std::string setFlag;
+    std::string ifPrevState;
 
     ActionType type = ActionType::TapDetected;
     std::string targetTemplate;
@@ -82,6 +83,8 @@ struct StateDef {
     double threshold = -1.0;
     cv::Rect roi;
     bool haltOnDimmedNav = false;
+    bool isRoot = false;
+    std::vector<std::string> expectedNext;
     std::vector<ActionDef> actions;
 };
 

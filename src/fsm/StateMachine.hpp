@@ -58,6 +58,7 @@ private:
         std::string timestamp;
         std::string stateId;
         std::string lastAction;
+        std::string navTrail;
     };
 
     struct StateMetrics {
@@ -73,6 +74,8 @@ private:
         int totalActions = 0;
         int verifyRetries = 0;
         int verifyFailures = 0;
+        int fastPathHits = 0;
+        int fullScanFallbacks = 0;
         std::unordered_map<std::string, StateMetrics> byState;
         std::unordered_map<std::string, int> waitStableTimeouts;
         std::unordered_map<std::string, int> waitUntilTimeouts;
@@ -85,6 +88,7 @@ private:
                                    double defaultOcrMinConf,
                                    std::unordered_map<std::string, int>& actionRunCounts,
                                    std::unordered_set<std::string>& flags,
+                                   const std::string& prevState,
                                    RunStats& stats,
                                    std::string& outExecutedAction);
 
@@ -97,6 +101,7 @@ private:
                             const std::string& reason,
                             const std::string& lastKnownState,
                             const std::string& lastAction,
+                            const std::string& navTrail,
                             bool navDimmed,
                             double navLuma) const;
 

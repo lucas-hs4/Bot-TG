@@ -183,6 +183,7 @@
   "states": [
     {
       "id": "LDPLAYER_HOME",
+      "expected_next": ["TITLE_SCREEN", "LOBBY"],
       "detect_template": "common/ldplayer_tg_icon.png",
       "roi": [560, 110, 160, 140],
       "actions": [
@@ -191,6 +192,7 @@
     },
     {
       "id": "TITLE_SCREEN",
+      "expected_next": ["LOBBY"],
       "detect_template": "common/title_tap_to_start.png",
       "threshold": 0.85,
       "roi": [450, 540, 380, 90],
@@ -200,6 +202,7 @@
     },
     {
       "id": "WORLD_BOSS_VICTORY",
+      "expected_next": ["WORLD_BOSS_SCREEN", "LOBBY"],
       "detect_template": "battle/desafio_completo_title.png",
       "threshold": 0.82,
       "roi": [50, 105, 250, 130],
@@ -209,6 +212,7 @@
     },
     {
       "id": "BATTLE_RESULT_SCREEN",
+      "expected_next": ["WORLD_BOSS_SCREEN", "CERCO_SCREEN", "COMBAT_HUB", "LOBBY"],
       "detect_template": "battle/result_click_continue.png",
       "threshold": 0.82,
       "roi": [520, 608, 240, 60],
@@ -218,6 +222,7 @@
     },
     {
       "id": "BATTLE_ACTIVE",
+      "expected_next": ["WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "WORLD_BOSS_SCREEN"],
       "detect_template": "battle/battle_turno.png",
       "threshold": 0.85,
       "roi": [1105, 635, 95, 45],
@@ -227,6 +232,7 @@
     },
     {
       "id": "FORMATION_SCREEN",
+      "expected_next": ["BATTLE_ACTIVE", "WORLD_BOSS_SCREEN"],
       "detect_template": "battle/escalacao_title.png",
       "threshold": 0.82,
       "roi": [60, 42, 160, 60],
@@ -237,6 +243,7 @@
     },
     {
       "id": "WORLD_BOSS_SCREEN",
+      "expected_next": ["FORMATION_SCREEN", "BATTLE_ACTIVE", "LOBBY", "COMBAT_HUB"],
       "detect_template": "combat/world_boss_title.png",
       "threshold": 0.82,
       "roi": [60, 42, 205, 60],
@@ -251,6 +258,7 @@
     },
     {
       "id": "CERCO_BUFF_MODAL",
+      "expected_next": ["CERCO_SCREEN", "CERCO_STAGE_MODAL"],
       "detect_template": "combat/cerco_buff_title.png",
       "threshold": 0.82,
       "roi": [175, 98, 270, 60],
@@ -260,6 +268,7 @@
     },
     {
       "id": "CERCO_STAGE_MODAL",
+      "expected_next": ["CERCO_SCREEN", "CERCO_BUFF_MODAL"],
       "detect_template": "combat/cerco_stage_title.png",
       "threshold": 0.82,
       "roi": [265, 115, 330, 70],
@@ -270,6 +279,7 @@
     },
     {
       "id": "CERCO_SCREEN",
+      "expected_next": ["CERCO_STAGE_MODAL", "CERCO_BUFF_MODAL", "COMBAT_HUB"],
       "detect_template": "combat/cerco_title.png",
       "threshold": 0.82,
       "roi": [60, 45, 190, 55],
@@ -282,6 +292,7 @@
     },
     {
       "id": "DESAFIO_FORCA_STAGE",
+      "expected_next": ["DESAFIO_FORCA_HUB"],
       "detect_template": "combat/forca_stage_pc_total.png",
       "threshold": 0.82,
       "roi": [315, 555, 155, 70],
@@ -293,6 +304,7 @@
     },
     {
       "id": "DESAFIO_FORCA_HUB",
+      "expected_next": ["DESAFIO_FORCA_STAGE", "COMBAT_HUB"],
       "detect_template": "combat/forca_title.png",
       "threshold": 0.82,
       "roi": [60, 42, 205, 55],
@@ -318,6 +330,7 @@
     },
     {
       "id": "COMISSAO_CONCLUIDA_SCREEN",
+      "expected_next": ["COMISSAO_HUB"],
       "detect_template": "combat/comissao_concluida_title.png",
       "threshold": 0.84,
       "roi": [50, 115, 245, 115],
@@ -327,6 +340,7 @@
     },
     {
       "id": "COMISSAO_ENVIO_SCREEN",
+      "expected_next": ["COMISSAO_HUB", "COMISSAO_CONCLUIDA_SCREEN"],
       "detect_template": "combat/comissao_envio_title.png",
       "threshold": 0.84,
       "roi": [55, 40, 230, 60],
@@ -340,6 +354,7 @@
     },
     {
       "id": "COMISSAO_PREVIEW_MODAL",
+      "expected_next": ["COMISSAO_ENVIO_SCREEN", "COMISSAO_HUB"],
       "detect_template": "combat/comissao_btn_receber_tarefa.png",
       "threshold": 0.84,
       "roi": [480, 530, 320, 130],
@@ -349,6 +364,7 @@
     },
     {
       "id": "TAREFA_URGENTE_SCREEN",
+      "expected_next": ["COMISSAO_HUB"],
       "detect_template": "combat/urgente_title.png",
       "threshold": 0.84,
       "roi": [55, 40, 230, 70],
@@ -359,6 +375,7 @@
     },
     {
       "id": "COMISSAO_HUB",
+      "expected_next": ["COMISSAO_PREVIEW_MODAL", "COMISSAO_CONCLUIDA_SCREEN", "COMISSAO_ENVIO_SCREEN", "TAREFA_URGENTE_SCREEN", "COMBAT_HUB"],
       "detect_template": "combat/comissao_title.png",
       "threshold": 0.84,
       "roi": [55, 40, 155, 60],
@@ -380,6 +397,7 @@
     },
     {
       "id": "COMBAT_HUB",
+      "expected_next": ["COMISSAO_HUB", "DESAFIO_FORCA_HUB", "CERCO_SCREEN", "WORLD_BOSS_SCREEN", "LOBBY"],
       "detect_template": "combat/combat_title.png",
       "threshold": 0.82,
       "roi": [50, 35, 165, 65],
@@ -392,6 +410,8 @@
     },
     {
       "id": "LOBBY",
+      "is_root": true,
+      "expected_next": ["COMBAT_HUB", "WORLD_BOSS_SCREEN"],
       "detect_template": "lobby/lobby_anchor.png",
       "threshold": 0.8,
       "roi": [280, 95, 130, 55],
