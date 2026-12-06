@@ -1,6 +1,7 @@
 #include "fsm/RoutineDef.hpp"
 
 #include <algorithm>
+#include <cctype>
 
 #include <nlohmann/json.hpp>
 
@@ -25,6 +26,91 @@ cv::Point parsePoint(const nlohmann::json& j, const char* key) {
     }
     const auto& p = j[key];
     return cv::Point(p[0].get<int>(), p[1].get<int>());
+}
+
+std::optional<int> parseDayToken(const std::string& raw) {
+    std::string s;
+    s.reserve(raw.size());
+    for (char ch : raw) {
+        s.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+    }
+    if (s == "sun") return 0;
+    if (s == "mon") return 1;
+    if (s == "tue") return 2;
+    if (s == "wed") return 3;
+    if (s == "thu") return 4;
+    if (s == "fri") return 5;
+    if (s == "sat") return 6;
+    return std::nullopt;
+}
+
+std::vector<int> parseIfDays(const nlohmann::json& j) {
+    std::vector<int> days;
+    if (!j.contains("if_days") || !j["if_days"].is_array()) {
+        return days;
+    }
+    for (const auto& item : j["if_days"]) {
+        if (!item.is_string()) {
+            Logger::instance().warn("Token invalido em 'if_days' (nao-string), ignorado.");
+            continue;
+        }
+        const std::string token = item.get<std::string>();
+        const auto dayOpt = parseDayToken(token);
+        if (!dayOpt.has_value()) {
+            Logger::instance().warn("Dia invalido em 'if_days': '" + token + "' (ignorado).");
+            continue;
+        }
+        days.push_back(*dayOpt);
+    }
+    return days;
+}
+
+std::optional<int> parseHHMM(const std::string& s) {
+    if (s.size() != 5 || s[2] != ':') {
+        return std::nullopt;
+    }
+    for (std::size_t i : {std::size_t{0}, std::size_t{1}, std::size_t{3}, std::size_t{4}}) {
+        if (std::isdigit(static_cast<unsigned char>(s[i])) == 0) {
+            return std::nullopt;
+        }
+    }
+    const int hh = (s[0] - '0') * 10 + (s[1] - '0');
+    const int mm = (s[3] - '0') * 10 + (s[4] - '0');
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+        return std::nullopt;
+    }
+    return hh * 60 + mm;
+}
+
+std::vector<TimeWindow> parseIfTimeBetween(const nlohmann::json& j) {
+    std::vector<TimeWindow> windows;
+    if (!j.contains("if_time_between") || !j["if_time_between"].is_array() || j["if_time_between"].empty()) {
+        return windows;
+    }
+    const auto& arr = j["if_time_between"];
+    auto tryAddPair = [&](const nlohmann::json& pair) {
+        if (!pair.is_array() || pair.size() != 2 || !pair[0].is_string() || !pair[1].is_string()) {
+            Logger::instance().warn("Janela invalida em 'if_time_between' (esperado [\"HH:MM\", \"HH:MM\"]), ignorada.");
+            return;
+        }
+        const auto sOpt = parseHHMM(pair[0].get<std::string>());
+        const auto eOpt = parseHHMM(pair[1].get<std::string>());
+        if (!sOpt.has_value() || !eOpt.has_value()) {
+            Logger::instance().warn("Horario invalido em 'if_time_between': ['" +
+                                    pair[0].get<std::string>() + "', '" + pair[1].get<std::string>() + "'] (ignorado).");
+            return;
+        }
+        windows.push_back(TimeWindow{*sOpt, *eOpt});
+    };
+
+    if (arr[0].is_string()) {
+        tryAddPair(arr);
+    } else {
+        for (const auto& item : arr) {
+            tryAddPair(item);
+        }
+    }
+    return windows;
 }
 
 ActionType parseActionType(const std::string& typeStr) {
@@ -95,6 +181,9 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.verifyMinDiff = j.value("verify_min_diff", 2.0);
     act.verifyDelayMs = std::max(0, j.value("verify_delay_ms", 400));
     act.verifyRetries = std::max(0, j.value("verify_retries", 2));
+    act.ignoreStagnation = j.value("ignore_stagnation", false);
+    act.ifDays = parseIfDays(j);
+    act.ifTimeBetween = parseIfTimeBetween(j);
     return act;
 }
 
@@ -113,6 +202,8 @@ StateDef parseState(const nlohmann::json& j) {
             }
         }
     }
+    st.ifDays = parseIfDays(j);
+    st.ifTimeBetween = parseIfTimeBetween(j);
 
     if (j.contains("actions") && j["actions"].is_array()) {
         for (const auto& actJson : j["actions"]) {
@@ -138,6 +229,10 @@ std::optional<RoutineDef> loadRoutineFromFile(const std::filesystem::path& path)
         routine.ocrMinConf = j.value("ocr_min_conf", 0.75);
         routine.loopIntervalMs = j.value("loop_interval_ms", 600);
         routine.stuckTimeoutSec = j.value("stuck_timeout_sec", 45);
+        routine.resetHour = std::clamp(j.value("reset_hour", 10), 0, 23);
+        routine.stagnationMaxRepeats = j.value("stagnation_max_repeats", 4);
+        routine.stagnationMinDiff = j.value("stagnation_min_diff", 1.5);
+        routine.stagnationMaxVerifyFailures = j.value("stagnation_max_verify_failures", 2);
         routine.anomalyNavDimRoi = parseRoi(j, "anomaly_nav_dim_roi");
         routine.anomalyNavDimMaxLuma = j.value("anomaly_nav_dim_max_luma", 45.0);
         routine.anomalyUnknownTimeoutSec = j.value("anomaly_unknown_timeout_sec", 0);

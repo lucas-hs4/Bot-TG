@@ -124,6 +124,67 @@ std::string formatNavStack(const std::vector<std::string>& navStack) {
     return oss.str();
 }
 
+const char* dayIndexToName(int wday) {
+    static constexpr const char* kNames[7] = {"sun", "mon", "tue", "wed", "thu", "fri", "sat"};
+    return (wday >= 0 && wday < 7) ? kNames[wday] : "unk";
+}
+
+struct ScheduleClock {
+    int logicalWday = 0;
+    int localMinutes = 0;
+    int localHour = 0;
+    int localMin = 0;
+};
+
+ScheduleClock getScheduleClock(int resetHour) {
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t localT = std::chrono::system_clock::to_time_t(now);
+    std::tm localTm{};
+    localtime_s(&localTm, &localT);
+
+    const auto logicalNow = now - std::chrono::hours(std::clamp(resetHour, 0, 23));
+    const std::time_t logicalT = std::chrono::system_clock::to_time_t(logicalNow);
+    std::tm logicalTm{};
+    localtime_s(&logicalTm, &logicalT);
+
+    return ScheduleClock{
+        logicalTm.tm_wday,
+        localTm.tm_hour * 60 + localTm.tm_min,
+        localTm.tm_hour,
+        localTm.tm_min
+    };
+}
+
+bool matchesSchedule(const std::vector<int>& ifDays,
+                     const std::vector<TimeWindow>& ifTimeBetween,
+                     int resetHour) {
+    if (ifDays.empty() && ifTimeBetween.empty()) {
+        return true;
+    }
+    const ScheduleClock clk = getScheduleClock(resetHour);
+    if (!ifDays.empty()) {
+        if (std::find(ifDays.begin(), ifDays.end(), clk.logicalWday) == ifDays.end()) {
+            return false;
+        }
+    }
+    if (!ifTimeBetween.empty()) {
+        bool inAnyWindow = false;
+        for (const auto& w : ifTimeBetween) {
+            const bool inside = (w.startMin <= w.endMin)
+                ? (clk.localMinutes >= w.startMin && clk.localMinutes <= w.endMin)
+                : (clk.localMinutes >= w.startMin || clk.localMinutes <= w.endMin);
+            if (inside) {
+                inAnyWindow = true;
+                break;
+            }
+        }
+        if (!inAnyWindow) {
+            return false;
+        }
+    }
+    return true;
+}
+
 }
 
 StateMachine::StateMachine(AdbController& adb,
@@ -154,9 +215,13 @@ MatchResult StateMachine::detectPattern(const cv::Mat& frame,
 const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
                                             const std::vector<StateDef>& candidates,
                                             double defaultThreshold,
+                                            int resetHour,
                                             cv::Rect& outMatchedBox) const {
     for (const auto& state : candidates) {
         if (state.detectTemplate.empty()) {
+            continue;
+        }
+        if (!matchesSchedule(state.ifDays, state.ifTimeBetween, resetHour)) {
             continue;
         }
         const double threshold = (state.threshold >= 0.0) ? state.threshold : defaultThreshold;
@@ -174,11 +239,14 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            const cv::Rect& stateBox,
                                                            double defaultThreshold,
                                                            double defaultOcrMinConf,
+                                                           int resetHour,
                                                            std::unordered_map<std::string, int>& actionRunCounts,
                                                            std::unordered_set<std::string>& flags,
                                                            const std::string& prevState,
                                                            RunStats& stats,
-                                                           std::string& outExecutedAction) {
+                                                           std::string& outExecutedAction,
+                                                           ActionExecMeta& outMeta) {
+    outMeta = ActionExecMeta{};
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
         const auto& act = state.actions[idx];
         const std::string actionKey = (act.perVisit ? "visit#" : "") + state.id + "#" + std::to_string(idx);
@@ -194,46 +262,11 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         if (!act.ifPrevState.empty() && act.ifPrevState != prevState) {
             continue;
         }
-        if (!act.dimRoi.empty() && detector_.isRegionDimmed(frame, act.dimRoi, act.dimMaxLuma)) {
+        if (!matchesSchedule(act.ifDays, act.ifTimeBetween, resetHour)) {
             continue;
         }
-        if (!act.ocrRoi.empty() &&
-            (!act.ocrContains.empty() || act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0)) {
-            if (ocrEngine_ == nullptr) {
-                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
-                                         "] ignorada: ocrEngine_ nao configurado.");
-                continue;
-            }
-            const OcrResult ocr = ocrEngine_->readText(frame, act.ocrRoi, act.ocrWhitelist);
-            if (!ocr.ok) {
-                continue;
-            }
-            const double minConf = (act.ocrMinConf >= 0.0) ? act.ocrMinConf : defaultOcrMinConf;
-            if (ocr.confidence < minConf) {
-                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
-                                         "] ignorada: OCR conf baixa (" +
-                                         std::to_string(ocr.confidence) + " < " +
-                                         std::to_string(minConf) + ", text='" + ocr.text + "').");
-                continue;
-            }
-            if (!act.ocrContains.empty() && ocr.text.find(act.ocrContains) == std::string::npos) {
-                continue;
-            }
-            if (act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0) {
-                const std::optional<int> parsedOpt = parseOcrNumber(ocr.text);
-                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
-                                         "] OCR text='" + ocr.text + "' parsed=" +
-                                         (parsedOpt.has_value() ? std::to_string(*parsedOpt) : std::string("none")));
-                if (!parsedOpt.has_value()) {
-                    continue;
-                }
-                if (act.ocrMinNumber >= 0 && *parsedOpt < act.ocrMinNumber) {
-                    continue;
-                }
-                if (act.ocrMaxNumber >= 0 && *parsedOpt > act.ocrMaxNumber) {
-                    continue;
-                }
-            }
+        if (!act.dimRoi.empty() && detector_.isRegionDimmed(frame, act.dimRoi, act.dimMaxLuma)) {
+            continue;
         }
 
         cv::Rect actionBox = stateBox;
@@ -279,6 +312,45 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             }
         }
 
+        if (!act.ocrRoi.empty() &&
+            (!act.ocrContains.empty() || act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0)) {
+            if (ocrEngine_ == nullptr) {
+                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] ignorada: ocrEngine_ nao configurado.");
+                continue;
+            }
+            const OcrResult ocr = ocrEngine_->readText(frame, act.ocrRoi, act.ocrWhitelist);
+            if (!ocr.ok) {
+                continue;
+            }
+            const double minConf = (act.ocrMinConf >= 0.0) ? act.ocrMinConf : defaultOcrMinConf;
+            if (ocr.confidence < minConf) {
+                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] ignorada: OCR conf baixa (" +
+                                         std::to_string(ocr.confidence) + " < " +
+                                         std::to_string(minConf) + ", text='" + ocr.text + "').");
+                continue;
+            }
+            if (!act.ocrContains.empty() && ocr.text.find(act.ocrContains) == std::string::npos) {
+                continue;
+            }
+            if (act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0) {
+                const std::optional<int> parsedOpt = parseOcrNumber(ocr.text);
+                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] OCR text='" + ocr.text + "' parsed=" +
+                                         (parsedOpt.has_value() ? std::to_string(*parsedOpt) : std::string("none")));
+                if (!parsedOpt.has_value()) {
+                    continue;
+                }
+                if (act.ocrMinNumber >= 0 && *parsedOpt < act.ocrMinNumber) {
+                    continue;
+                }
+                if (act.ocrMaxNumber >= 0 && *parsedOpt > act.ocrMaxNumber) {
+                    continue;
+                }
+            }
+        }
+
         if (act.type == ActionType::TapDetected && !act.targetTemplate.empty()) {
             const double th = (act.targetThreshold >= 0.0)
                 ? act.targetThreshold
@@ -294,6 +366,14 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         ++actionRunCounts[actionKey];
         ++stats.totalActions;
         ++stats.byState[state.id].actions;
+
+        outMeta.actionId = state.id + "#" + std::to_string(idx);
+        const bool isNonStagnantType =
+            (act.type == ActionType::Wait ||
+             act.type == ActionType::WaitUntil ||
+             act.type == ActionType::Finish ||
+             (act.type == ActionType::Swipe && act.maxRuns > 0));
+        outMeta.trackStagnation = !act.ignoreStagnation && !isNonStagnantType;
 
         const std::string actionTypeStr =
             (act.type == ActionType::TapDetected ? "tap" :
@@ -315,6 +395,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         auto lastTapAt = std::chrono::steady_clock::now();
 
         if (act.verifyEffect && supportsVerify) {
+            outMeta.verifyUsed = true;
             auto performInput = [&]() {
                 if (act.type == ActionType::TapDetected) {
                     const cv::Rect shiftedBox = actionBox + act.tapOffset;
@@ -373,6 +454,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             }
 
             if (!effectConfirmed) {
+                outMeta.verifyFailed = true;
                 ++stats.verifyFailures;
                 Logger::instance().warn(
                     "[" + state.id + "] action[" + std::to_string(idx) +
@@ -457,6 +539,15 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     auto& log = Logger::instance();
     log.info("Iniciando FSM para rotina: " + routine.name);
+    {
+        const ScheduleClock clk = getScheduleClock(routine.resetHour);
+        std::ostringstream clkMsg;
+        clkMsg << "Relogio logico: dia=" << dayIndexToName(clk.logicalWday)
+               << " (reset_hour=" << routine.resetHour << ") | hora_local="
+               << std::setw(2) << std::setfill('0') << clk.localHour << ":"
+               << std::setw(2) << std::setfill('0') << clk.localMin;
+        log.info(clkMsg.str());
+    }
 
     stopRequested_.store(false);
     int iteration = 0;
@@ -466,6 +557,10 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     std::string lastStateId = "NONE";
     std::string lastKnownStateId = "NONE";
     std::string lastActionDesc = "NONE";
+    std::string lastStagnantActionId;
+    cv::Mat lastActionFrame;
+    int stagnantStreak = 0;
+    int consecutiveVerifyFailuresInState = 0;
     auto lastProgressTime = std::chrono::steady_clock::now();
     auto stateEnteredTime = std::chrono::steady_clock::now();
     auto unknownSinceTime = std::chrono::steady_clock::now();
@@ -574,7 +669,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
-            log.info("Limite de iteracoes de teste atigindo (" + std::to_string(maxIterations) + ").");
+            log.info("Limite de iteracoes de teste atingido (" + std::to_string(maxIterations) + ").");
             endReason = "Success";
             return RunResult::Success;
         }
@@ -596,7 +691,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         cv::Rect matchedBox;
         bool matchedFromGlobal = false;
-        const StateDef* activeState = matchAnyState(frame, routine.globalHandlers, routine.defaultThreshold, matchedBox);
+        const StateDef* activeState = matchAnyState(frame, routine.globalHandlers, routine.defaultThreshold, routine.resetHour, matchedBox);
         if (activeState != nullptr) {
             matchedFromGlobal = true;
         } else {
@@ -609,6 +704,9 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 for (std::size_t idx : *testedFast) {
                     const auto& st = routine.states[idx];
                     if (st.detectTemplate.empty()) {
+                        continue;
+                    }
+                    if (!matchesSchedule(st.ifDays, st.ifTimeBetween, routine.resetHour)) {
                         continue;
                     }
                     const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
@@ -631,6 +729,9 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                     }
                     const auto& st = routine.states[idx];
                     if (st.detectTemplate.empty()) {
+                        continue;
+                    }
+                    if (!matchesSchedule(st.ifDays, st.ifTimeBetween, routine.resetHour)) {
                         continue;
                     }
                     const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
@@ -698,11 +799,11 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                     }
                     finalFrame = recheckFrame;
                     cv::Rect recheckBox;
-                    if (matchAnyState(recheckFrame, routine.globalHandlers, routine.defaultThreshold, recheckBox) != nullptr) {
+                    if (matchAnyState(recheckFrame, routine.globalHandlers, routine.defaultThreshold, routine.resetHour, recheckBox) != nullptr) {
                         persisted = false;
                         break;
                     }
-                    const StateDef* recheckState = matchAnyState(recheckFrame, routine.states, routine.defaultThreshold, recheckBox);
+                    const StateDef* recheckState = matchAnyState(recheckFrame, routine.states, routine.defaultThreshold, routine.resetHour, recheckBox);
                     if (recheckState != nullptr && !recheckState->haltOnDimmedNav) {
                         persisted = false;
                         break;
@@ -767,6 +868,10 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             lastStateId = currentStateId;
             lastProgressTime = now;
             recoveryAttempted = false;
+            stagnantStreak = 0;
+            lastStagnantActionId.clear();
+            lastActionFrame.release();
+            consecutiveVerifyFailuresInState = 0;
         }
 
         if (inUnknown && routine.anomalyUnknownTimeoutSec > 0) {
@@ -796,12 +901,77 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
 
             std::string executedAction;
+            ActionExecMeta execMeta;
             const ExecStatus status = executeStateActions(
                 frame, *activeState, matchedBox, routine.defaultThreshold, routine.ocrMinConf,
-                actionRunCounts, flags, prevState, stats, executedAction);
+                routine.resetHour, actionRunCounts, flags, prevState, stats, executedAction, execMeta);
 
             if (!executedAction.empty()) {
                 lastActionDesc = executedAction;
+            }
+
+            if (status == ExecStatus::ActionExecuted) {
+                // Gatilho C2 — falhas consecutivas de verify_effect no mesmo estado
+                if (execMeta.verifyUsed) {
+                    if (execMeta.verifyFailed) {
+                        ++consecutiveVerifyFailuresInState;
+                        if (routine.stagnationMaxVerifyFailures > 0 &&
+                            consecutiveVerifyFailuresInState >= routine.stagnationMaxVerifyFailures) {
+                            const double navLuma = !routine.anomalyNavDimRoi.empty()
+                                ? detector_.measureRegionLuma(frame, routine.anomalyNavDimRoi)
+                                : -1.0;
+                            const bool navDimmed = (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma);
+                            triggerAnomalyHalt(frame, routine, ringBuffer,
+                                               "Estagnacao C2: " + std::to_string(consecutiveVerifyFailuresInState) +
+                                               " falhas consecutivas de verify_effect em " + activeState->id +
+                                               " (" + execMeta.actionId + ")",
+                                               lastKnownStateId, lastActionDesc, navTrail, navDimmed, navLuma);
+                            endReason = "AnomalyHalt";
+                            return RunResult::AnomalyHalt;
+                        }
+                    } else {
+                        consecutiveVerifyFailuresInState = 0;
+                    }
+                }
+
+                // Gatilho C1 — loop na mesma acao com tela parada
+                if (execMeta.trackStagnation) {
+                    double frameDiff = -1.0;
+                    if (execMeta.actionId == lastStagnantActionId && !lastActionFrame.empty()) {
+                        frameDiff = computeFrameDiff(lastActionFrame, frame, cv::Rect());
+                        if (frameDiff >= 0.0 && frameDiff < routine.stagnationMinDiff) {
+                            ++stagnantStreak;
+                        } else {
+                            stagnantStreak = 1;
+                        }
+                    } else {
+                        lastStagnantActionId = execMeta.actionId;
+                        stagnantStreak = 1;
+                    }
+                    lastActionFrame = frame.clone();
+
+                    if (routine.stagnationMaxRepeats > 0 && stagnantStreak >= routine.stagnationMaxRepeats) {
+                        const double navLuma = !routine.anomalyNavDimRoi.empty()
+                            ? detector_.measureRegionLuma(frame, routine.anomalyNavDimRoi)
+                            : -1.0;
+                        const bool navDimmed = (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma);
+                        triggerAnomalyHalt(frame, routine, ringBuffer,
+                                           "Estagnacao C1: acao " + execMeta.actionId +
+                                           " repetida " + std::to_string(stagnantStreak) +
+                                           "x com tela parada (diff=" + std::to_string(frameDiff) + ")",
+                                           lastKnownStateId, lastActionDesc, navTrail, navDimmed, navLuma);
+                        endReason = "AnomalyHalt";
+                        return RunResult::AnomalyHalt;
+                    }
+                } else {
+                    stagnantStreak = 0;
+                    lastStagnantActionId.clear();
+                    lastActionFrame.release();
+                }
+            } else {
+                stagnantStreak = 0;
+                lastStagnantActionId.clear();
+                lastActionFrame.release();
             }
 
             if (activeState != nullptr && combatHandler_ != nullptr &&

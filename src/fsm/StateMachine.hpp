@@ -46,6 +46,7 @@ private:
     const StateDef* matchAnyState(const cv::Mat& frame,
                                   const std::vector<StateDef>& candidates,
                                   double defaultThreshold,
+                                  int resetHour,
                                   cv::Rect& outMatchedBox) const;
 
     MatchResult detectPattern(const cv::Mat& frame,
@@ -81,16 +82,25 @@ private:
         std::unordered_map<std::string, int> waitUntilTimeouts;
     };
 
+    struct ActionExecMeta {
+        std::string actionId;
+        bool trackStagnation = false;
+        bool verifyUsed = false;
+        bool verifyFailed = false;
+    };
+
     ExecStatus executeStateActions(const cv::Mat& frame,
                                    const StateDef& state,
                                    const cv::Rect& stateBox,
                                    double defaultThreshold,
                                    double defaultOcrMinConf,
+                                   int resetHour,
                                    std::unordered_map<std::string, int>& actionRunCounts,
                                    std::unordered_set<std::string>& flags,
                                    const std::string& prevState,
                                    RunStats& stats,
-                                   std::string& outExecutedAction);
+                                   std::string& outExecutedAction,
+                                   ActionExecMeta& outMeta);
 
     void dumpRingBuffer(const std::deque<FrameSnapshot>& ringBuffer,
                         const std::string& stateTag) const;

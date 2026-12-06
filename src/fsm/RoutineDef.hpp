@@ -19,6 +19,11 @@ enum class ActionType {
     Finish,
 };
 
+struct TimeWindow {
+    int startMin = 0;
+    int endMin = 0;
+};
+
 struct ActionDef {
     std::string ifTemplate;
     double threshold = -1.0;
@@ -75,6 +80,10 @@ struct ActionDef {
     double verifyMinDiff = 2.0;
     int verifyDelayMs = 400;
     int verifyRetries = 2;
+    bool ignoreStagnation = false;
+
+    std::vector<int> ifDays;
+    std::vector<TimeWindow> ifTimeBetween;
 };
 
 struct StateDef {
@@ -85,6 +94,8 @@ struct StateDef {
     bool haltOnDimmedNav = false;
     bool isRoot = false;
     std::vector<std::string> expectedNext;
+    std::vector<int> ifDays;
+    std::vector<TimeWindow> ifTimeBetween;
     std::vector<ActionDef> actions;
 };
 
@@ -94,6 +105,10 @@ struct RoutineDef {
     double ocrMinConf = 0.75;
     int loopIntervalMs = 600;
     int stuckTimeoutSec = 45;
+    int resetHour = 10;
+    int stagnationMaxRepeats = 4;
+    double stagnationMinDiff = 1.5;
+    int stagnationMaxVerifyFailures = 2;
     cv::Rect anomalyNavDimRoi;
     double anomalyNavDimMaxLuma = 45.0;
     int anomalyUnknownTimeoutSec = 0;

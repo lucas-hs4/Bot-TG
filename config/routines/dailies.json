@@ -1,11 +1,12 @@
 {
   "routine_name": "dailies",
+  "reset_hour": 10,
   "default_threshold": 0.82,
   "loop_interval_ms": 600,
   "stuck_timeout_sec": 90,
   "anomaly_nav_dim_roi": [25, 55, 40, 35],
   "anomaly_nav_dim_max_luma": 38.0,
-  "anomaly_unknown_timeout_sec": 60,
+  "anomaly_unknown_timeout_sec": 15,
   "global_handlers": [
     {
       "id": "LOADING_OVERLAY",
@@ -48,6 +49,7 @@
       "detect_template": "common/popup_combate_tempo_real.png",
       "threshold": 0.8,
       "roi": [340, 145, 600, 85],
+      "if_time_between": [["15:55", "18:05"], ["22:55", "01:05"]],
       "actions": [
         {"action": "tap_point", "point": [926, 224], "wait_ms": [800, 1200], "wait_stable": true}
       ]
@@ -570,15 +572,26 @@
       ]
     },
     {
+      "id": "DESCONSTRUCAO_SUCESSO_MODAL",
+      "detect_template": "events/desconstrucao_sucesso.png",
+      "threshold": 0.65,
+      "roi": [506, 149, 265, 72],
+      "expected_next": ["DESCONSTRUCAO_SCREEN"],
+      "actions": [
+        {"action": "tap_point", "point": [640, 620], "wait_ms": [800, 1200], "wait_stable": true}
+      ]
+    },
+    {
       "id": "DESCONSTRUCAO_SCREEN",
       "detect_template": "events/desconstrucao_title.png",
       "threshold": 0.85,
       "roi": [60, 30, 220, 75],
-      "expected_next": ["EXPLORACAO_SCREEN", "LOBBY"],
+      "expected_next": ["DESCONSTRUCAO_SUCESSO_MODAL", "EXPLORACAO_SCREEN", "LOBBY"],
       "actions": [
-        {"if_template": "events/desconstrucao_0_de_2.png", "threshold": 0.94, "roi": [730, 480, 90, 45], "action": "tap_point", "point": [44, 62], "wait_ms": [1400, 1900]},
-        {"if_template": "events/btn_desconstrucao_red.png", "threshold": 0.96, "roi": [455, 515, 370, 90], "action": "tap", "max_runs": 2, "wait_ms": [2600, 3200], "wait_stable": true},
-        {"action": "tap_point", "point": [640, 620], "once": true, "per_visit": true, "wait_ms": [900, 1300]},
+        {"ocr_roi": [1165, 158, 76, 24], "ocr_whitelist": "0123456789/", "ocr_min_number": 100, "ocr_min_conf": 0.6, "action": "tap_point", "point": [938, 188], "max_runs": 2, "wait_ms": [1000, 1400], "wait_stable": true, "dim_roi": [25, 55, 40, 35], "dim_max_luma": 38.0, "verify_effect": true, "verify_roi": [60, 30, 220, 75], "verify_min_diff": 4.0, "verify_delay_ms": 1000, "verify_retries": 1},
+        {"if_template": "events/desconstrucao_0_de_2.png", "threshold": 0.94, "roi": [730, 480, 90, 45], "action": "tap_point", "point": [44, 62], "wait_ms": [1400, 1900], "dim_roi": [25, 55, 40, 35], "dim_max_luma": 38.0},
+        {"if_template": "events/btn_desconstrucao_red.png", "threshold": 0.96, "roi": [455, 515, 370, 90], "action": "tap", "max_runs": 2, "wait_ms": [2600, 3200], "wait_stable": true, "dim_roi": [25, 55, 40, 35], "dim_max_luma": 38.0},
+        {"action": "tap_point", "point": [640, 620], "max_runs": 3, "per_visit": true, "wait_ms": [900, 1300], "wait_stable": true},
         {"action": "tap_point", "point": [44, 62], "wait_ms": [1400, 1900], "dim_roi": [25, 55, 40, 35], "dim_max_luma": 38.0}
       ]
     },

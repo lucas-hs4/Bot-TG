@@ -3,6 +3,7 @@
   "default_threshold": 0.82,
   "loop_interval_ms": 600,
   "stuck_timeout_sec": 90,
+  "reset_hour": 10,
   "anomaly_nav_dim_roi": [25, 55, 40, 35],
   "anomaly_nav_dim_max_luma": 38.0,
   "anomaly_unknown_timeout_sec": 15,
@@ -67,6 +68,7 @@
       "detect_template": "common/popup_combate_tempo_real.png",
       "threshold": 0.80,
       "roi": [340, 145, 600, 85],
+      "if_time_between": [["15:55", "18:05"], ["22:55", "01:05"]],
       "actions": [
         {"action": "tap_point", "point": [926, 224], "wait_ms": [800, 1200], "wait_stable": true}
       ]
@@ -365,21 +367,21 @@
       "threshold": 0.82,
       "roi": [60, 42, 205, 55],
       "actions": [
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [15, 180, 345, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [15, 180, 345, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [15, 180, 345, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [320, 180, 440, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [725, 180, 455, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [15, 180, 345, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [15, 180, 345, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [15, 180, 345, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [320, 180, 440, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [725, 180, 455, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
+        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
         {"action": "swipe", "from": [900, 350], "to": [450, 350], "duration_ms": 800, "max_runs": 4, "wait_ms": [1100, 1400]},
         {"action": "tap_point", "point": [44, 62], "wait_ms": [1800, 2400], "wait_stable": true}
       ]
@@ -448,7 +450,7 @@
         {"if_template": "combat/comissao_card_s_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [1100, 1600]},
         {"if_template": "combat/comissao_card_a_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [1100, 1600]},
         {"if_template": "combat/comissao_em_expedicao.png", "threshold": 0.82, "roi": [460, 160, 600, 380], "badge_template": "combat/comissao_paradeiro_coelhinho.png", "badge_threshold": 0.8, "badge_offset_roi": [-15, 20, 140, 110], "action": "wait_until", "until_template": "combat/comissao_badge_concluido.png", "until_threshold": 0.78, "until_roi": [460, 160, 600, 380], "timeout_ms": 6000, "poll_ms": 350, "wait_ms": [0, 0], "once": true, "per_visit": true},
-        {"action": "tap_point", "point": [44, 62], "dim_roi": [25, 45, 40, 35], "dim_max_luma": 22.0, "wait_ms": [1800, 2400], "wait_stable": true}
+        {"action": "tap_point", "point": [44, 62], "dim_roi": [25, 55, 40, 35], "dim_max_luma": 38.0, "wait_ms": [1800, 2400], "wait_stable": true}
       ]
     },
     {
