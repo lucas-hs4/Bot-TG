@@ -1034,9 +1034,8 @@
         {"if_template": "guild/btn_organizacao.png", "threshold": 0.85, "roi": [945, 335, 125, 70], "action": "tap", "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [522, 620, 46, 42], "action": "tap_point", "point": [502, 650], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
         {"if_template": "lobby/btn_missions_left.png", "threshold": 0.85, "roi": [8, 182, 120, 46], "action": "tap_point", "point": [120, 240], "once": true, "wait_ms": [1200, 1600], "wait_stable": true},
-        {"action": "wait", "once": true, "unless_flag": "lobby_pass2", "set_flag": "lobby_pass2", "wait_ms": [300, 500], "clear_flags": ["event_swiped"], "reset_action_counts_for_states": ["SHOP_SCREEN", "SHOP_LIMITED_PASS", "SHOP_CARNIVAL_PASS", "SHOP_TASK_PASS", "EVENT_SCREEN", "LAUNCH_CELEBRATION", "RETURN_EVENT", "CURRENT_BATTLE", "TWIN_BATTLE", "MISSIONS_SCREEN", "MISSIONS_WEEKLY_SCREEN"]},
+        {"action": "wait", "once": true, "unless_flag": "lobby_pass2", "set_flag": "lobby_pass2", "wait_ms": [300, 500], "reset_action_counts_for_states": ["SHOP_SCREEN", "SHOP_LIMITED_PASS", "SHOP_CARNIVAL_PASS", "SHOP_TASK_PASS", "LAUNCH_CELEBRATION", "RETURN_EVENT", "CURRENT_BATTLE", "TWIN_BATTLE"]},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [68, 530, 50, 46], "action": "tap_point", "point": [56, 580], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
-        {"if_template": "@red_alert", "threshold": 0.78, "roi": [166, 530, 50, 46], "action": "tap_point", "point": [154, 580], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [262, 530, 50, 46], "action": "tap_point", "point": [252, 580], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [356, 530, 54, 48], "action": "tap_point", "point": [356, 580], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [470, 350, 50, 50], "action": "tap_point", "point": [445, 420], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
@@ -1044,7 +1043,6 @@
         {"if_template": "@red_alert", "threshold": 0.8, "roi": [165, 338, 55, 55], "action": "tap_point", "point": [155, 405], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [305, 336, 55, 50], "action": "tap_point", "point": [322, 405], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
         {"if_template": "@red_alert", "threshold": 0.78, "roi": [1215, 455, 58, 70], "action": "tap_point", "point": [1215, 525], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
-        {"if_template": "lobby/btn_missions_left.png", "threshold": 0.85, "roi": [8, 182, 120, 46], "action": "tap_point", "point": [120, 240], "once": true, "wait_ms": [1200, 1600], "wait_stable": true, "if_flag": "lobby_pass2"},
         {"action": "wait", "once": true, "wait_ms": [400, 600]},
         {"action": "finish"}
       ]

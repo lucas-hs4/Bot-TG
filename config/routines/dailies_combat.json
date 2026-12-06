@@ -275,7 +275,7 @@
     },
     {
       "id": "BATTLE_ACTIVE",
-      "expected_next": ["WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "WORLD_BOSS_SCREEN"],
+      "expected_next": ["BATTLE_AUTO_REPEAT", "WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "WORLD_BOSS_SCREEN"],
       "detect_template": "battle/battle_turno.png",
       "threshold": 0.85,
       "roi": [1105, 635, 95, 45],
@@ -285,7 +285,7 @@
     },
     {
       "id": "BATTLE_AUTO_REPEAT",
-      "expected_next": ["EVENTO_INSTANCIA_RESULTADO", "WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "EVENTO_INSTANCIA_HUB"],
+      "expected_next": ["BATTLE_ACTIVE", "EVENTO_INSTANCIA_RESULTADO", "WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "EVENTO_INSTANCIA_HUB"],
       "detect_template": "battle/battle_pause.png",
       "threshold": 0.82,
       "roi": [10, 55, 90, 75],
@@ -461,7 +461,7 @@
     },
     {
       "id": "COMBAT_HUB",
-      "expected_next": ["COMISSAO_HUB", "DESAFIO_FORCA_HUB", "CERCO_SCREEN", "WORLD_BOSS_SCREEN", "LOBBY"],
+      "expected_next": ["COMISSAO_HUB", "DESAFIO_FORCA_HUB", "CERCO_BUFF_MODAL", "CERCO_SCREEN", "WORLD_BOSS_SCREEN", "LOBBY"],
       "detect_template": "combat/combat_title.png",
       "threshold": 0.82,
       "roi": [50, 35, 165, 65],
@@ -480,9 +480,9 @@
       "threshold": 0.84,
       "roi": [390, 85, 250, 65],
       "actions": [
-        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.50, "ocr_max_number": 2, "action": "tap_point", "point": [805, 258], "wait_ms": [250, 400]},
-        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.50, "ocr_min_number": 4, "action": "tap_point", "point": [602, 258], "wait_ms": [250, 400]},
-        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.50, "ocr_min_number": 3, "ocr_max_number": 3, "action": "tap_point", "point": [630, 592], "wait_ms": [800, 1200]},
+        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.65, "ocr_max_number": 2, "action": "tap_point", "point": [805, 258], "wait_ms": [650, 850]},
+        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.65, "ocr_min_number": 4, "action": "tap_point", "point": [602, 258], "wait_ms": [650, 850]},
+        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.65, "ocr_min_number": 3, "ocr_max_number": 3, "action": "tap_point", "point": [630, 592], "wait_ms": [800, 1200]},
         {"action": "wait", "wait_ms": [400, 600]}
       ]
     },
@@ -505,7 +505,7 @@
       "actions": [
         {"unless_template": "combat/evento_instancia_inferno_gift.png", "unless_threshold": 0.85, "unless_roi": [1045, 435, 170, 65], "action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "evento_instancia_done", "wait_ms": [1800, 2400], "wait_stable": true},
         {"if_template": "combat/evento_instancia_auto_off.png", "threshold": 0.88, "roi": [585, 605, 90, 70], "action": "tap_point", "point": [555, 610], "wait_ms": [700, 1000]},
-        {"if_template": "combat/evento_instancia_auto_on.png", "threshold": 0.88, "roi": [585, 605, 90, 70], "action": "tap", "target_template": "combat/evento_instancia_btn_iniciar.png", "target_threshold": 0.84, "target_roi": [860, 575, 345, 80], "verify_effect": true, "verify_roi": [50, 35, 280, 65], "verify_min_diff": 4.0, "verify_delay_ms": 900, "verify_retries": 1, "wait_ms": [1400, 2000], "wait_stable": true},
+        {"if_template": "combat/evento_instancia_auto_on.png", "threshold": 0.88, "roi": [585, 605, 90, 70], "action": "tap", "target_template": "combat/evento_instancia_btn_iniciar.png", "target_threshold": 0.84, "target_roi": [860, 575, 345, 80], "verify_effect": true, "verify_roi": [50, 35, 280, 65], "verify_min_diff": 4.0, "verify_delay_ms": 1600, "verify_retries": 1, "wait_ms": [1400, 2000], "wait_stable": true},
         {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "evento_instancia_done", "wait_ms": [1800, 2400], "wait_stable": true}
       ]
     },

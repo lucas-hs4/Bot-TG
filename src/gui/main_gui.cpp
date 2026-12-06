@@ -443,10 +443,13 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 appendLog(ui->hEditLog, L"[GUI] Ja existe um processo em execucao. Clique em Parar Bot antes.");
                 break;
             }
+            if (!std::filesystem::exists(L"config/routines/full_run.json")) {
+                appendLog(ui->hEditLog, L"[GUI] Arquivo config/routines/full_run.json nao encontrado. Rode: python tools/build_full_run.py");
+                break;
+            }
             ui->runQueue.clear();
-            ui->runQueue.emplace_back(L"Dailies", L"--routine dailies" + debugFlag);
-            ui->runQueue.emplace_back(L"Combate", L"--routine dailies_combat" + debugFlag);
-            ui->totalQueueSteps = ui->runQueue.size();
+            ui->runQueue.emplace_back(L"Completa", L"--routine full_run" + debugFlag);
+            ui->totalQueueSteps = 1;
             ui->currentQueueStep = 0;
             ui->stopRequested = false;
             startNextQueuedRun(hwnd, *ui);
