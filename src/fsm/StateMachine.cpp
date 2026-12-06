@@ -476,7 +476,6 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     std::deque<FrameSnapshot> ringBuffer;
     constexpr std::size_t kRingBufferCapacity = 10;
 
-    // Pre-computacao do grafo de vizinhos (expected_next) e pilha de navegacao
     std::unordered_map<std::string, std::size_t> stateIndexById;
     bool anyExplicitRoot = false;
     for (std::size_t i = 0; i < routine.states.size(); ++i) {
@@ -651,7 +650,6 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
         }
 
-        // Atualiza pilha de navegacao apenas em estados normais
         if (activeState != nullptr && !matchedFromGlobal) {
             const bool isRootState = activeState->isRoot || (!anyExplicitRoot && activeState->id == "LOBBY");
             if (isRootState) {
@@ -672,8 +670,10 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
 
         const std::string navTrail = formatNavStack(navStack);
 
-        // Gatilho A — Overlay desconhecido escurecendo a barra de navegacao
-        const bool shouldCheckNavDim = (activeState == nullptr) || activeState->haltOnDimmedNav;
+        const bool inBattleContext = !navStack.empty() &&
+            (navStack.back().rfind("BATTLE", 0) == 0 || navStack.back() == "FORMATION_SCREEN");
+        const bool shouldCheckNavDim = ((activeState == nullptr) && !inBattleContext) ||
+                                       (activeState != nullptr && activeState->haltOnDimmedNav);
         if (shouldCheckNavDim && !routine.anomalyNavDimRoi.empty()) {
             const double navLuma = detector_.measureRegionLuma(frame, routine.anomalyNavDimRoi);
             if (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma) {
@@ -769,7 +769,6 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             recoveryAttempted = false;
         }
 
-        // Gatilho B — UNKNOWN persistente
         if (inUnknown && routine.anomalyUnknownTimeoutSec > 0) {
             const auto unknownSec = std::chrono::duration_cast<std::chrono::seconds>(
                 std::chrono::steady_clock::now() - unknownSinceTime).count();
