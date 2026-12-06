@@ -185,6 +185,106 @@ bool matchesSchedule(const std::vector<int>& ifDays,
     return true;
 }
 
+std::string toLowerAscii(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (char ch : s) {
+        out.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+    }
+    return out;
+}
+
+cv::Rect computeTapBox(const ActionDef& act, const cv::Rect& actionBox, const cv::Rect& frameBounds) {
+    if (act.type == ActionType::TapDetected) {
+        const cv::Rect shiftedBox = actionBox + act.tapOffset;
+        cv::Rect clampedBox = shiftedBox & frameBounds;
+        if (clampedBox.empty()) {
+            const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frameBounds.width - 1);
+            const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frameBounds.height - 1);
+            clampedBox = cv::Rect(cx, cy, 1, 1);
+        }
+        return clampedBox;
+    }
+    const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
+    cv::Rect clamped = safeBox & frameBounds;
+    if (clamped.empty()) {
+        const int cx = std::clamp(act.tapPoint.x, 0, frameBounds.width - 1);
+        const int cy = std::clamp(act.tapPoint.y, 0, frameBounds.height - 1);
+        clamped = cv::Rect(cx, cy, 1, 1);
+    }
+    return clamped;
+}
+
+bool checkFinancialGuard(const cv::Mat& frame,
+                         const cv::Rect& tapBox,
+                         const RoutineDef& routine,
+                         const ScreenDetector& detector,
+                         IOcrEngine* ocrEngine,
+                         std::string& outReason,
+                         cv::Rect& outGuardRoi) {
+    outReason.clear();
+    outGuardRoi = cv::Rect();
+
+    if (frame.empty() || tapBox.empty()) {
+        return false;
+    }
+    if (routine.financialGuardTemplates.empty() && routine.financialGuardOcrKeywords.empty()) {
+        return false;
+    }
+
+    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+    const int margin = std::max(0, routine.financialGuardMarginPx);
+    outGuardRoi = cv::Rect(
+        tapBox.x - margin,
+        tapBox.y - margin,
+        tapBox.width + 2 * margin,
+        tapBox.height + 2 * margin
+    ) & frameBounds;
+
+    if (outGuardRoi.empty()) {
+        return false;
+    }
+
+    // Camada 1: Visual (templates de perigo)
+    for (const auto& tmpl : routine.financialGuardTemplates) {
+        if (tmpl.empty() || !detector.hasTemplate(tmpl)) {
+            continue;
+        }
+        const MatchResult res = detector.findTemplate(frame, tmpl, routine.financialGuardThreshold, outGuardRoi);
+        if (res.found) {
+            std::ostringstream oss;
+            oss << "template='" << tmpl << "' conf=" << std::fixed << std::setprecision(3) << res.confidence
+                << " roi=(" << outGuardRoi.x << "," << outGuardRoi.y << ","
+                << outGuardRoi.width << "," << outGuardRoi.height << ")";
+            outReason = oss.str();
+            return true;
+        }
+    }
+
+    // Camada 2: OCR opcional
+    if (!routine.financialGuardOcrKeywords.empty() && ocrEngine != nullptr) {
+        const OcrResult ocr = ocrEngine->readText(frame, outGuardRoi, "");
+        if (ocr.ok && ocr.confidence >= routine.financialGuardOcrMinConf) {
+            const std::string textLow = toLowerAscii(ocr.text);
+            for (const auto& kw : routine.financialGuardOcrKeywords) {
+                if (kw.empty()) {
+                    continue;
+                }
+                const std::string kwLow = toLowerAscii(kw);
+                if (textLow.find(kwLow) != std::string::npos) {
+                    std::ostringstream oss;
+                    oss << "ocr='" << ocr.text << "' keyword='" << kw
+                        << "' conf=" << std::fixed << std::setprecision(2) << ocr.confidence;
+                    outReason = oss.str();
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
 }
 
 StateMachine::StateMachine(AdbController& adb,
@@ -205,11 +305,12 @@ void StateMachine::requestStop() noexcept {
 MatchResult StateMachine::detectPattern(const cv::Mat& frame,
                                         const std::string& pattern,
                                         double threshold,
-                                        const cv::Rect& roi) const {
+                                        const cv::Rect& roi,
+                                        bool useEdges) const {
     if (pattern == "@red_alert") {
         return detector_.findRedAlert(frame, roi);
     }
-    return detector_.findTemplate(frame, pattern, threshold, roi);
+    return detector_.findTemplate(frame, pattern, threshold, roi, useEdges);
 }
 
 const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
@@ -225,7 +326,7 @@ const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
             continue;
         }
         const double threshold = (state.threshold >= 0.0) ? state.threshold : defaultThreshold;
-        const MatchResult res = detectPattern(frame, state.detectTemplate, threshold, state.roi);
+        const MatchResult res = detectPattern(frame, state.detectTemplate, threshold, state.roi, state.edgeMatch);
         if (res.found) {
             outMatchedBox = res.box;
             return &state;
@@ -235,17 +336,18 @@ const StateDef* StateMachine::matchAnyState(const cv::Mat& frame,
 }
 
 StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
+                                                           const RoutineDef& routine,
                                                            const StateDef& state,
                                                            const cv::Rect& stateBox,
-                                                           double defaultThreshold,
-                                                           double defaultOcrMinConf,
-                                                           int resetHour,
                                                            std::unordered_map<std::string, int>& actionRunCounts,
                                                            std::unordered_set<std::string>& flags,
                                                            const std::string& prevState,
                                                            RunStats& stats,
                                                            std::string& outExecutedAction,
                                                            ActionExecMeta& outMeta) {
+    const double defaultThreshold = routine.defaultThreshold;
+    const double defaultOcrMinConf = routine.ocrMinConf;
+    const int resetHour = routine.resetHour;
     outMeta = ActionExecMeta{};
     for (std::size_t idx = 0; idx < state.actions.size(); ++idx) {
         const auto& act = state.actions[idx];
@@ -273,7 +375,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 
         if (!act.ifTemplate.empty()) {
             const double th = (act.threshold >= 0.0) ? act.threshold : defaultThreshold;
-            const MatchResult cond = detectPattern(frame, act.ifTemplate, th, act.roi);
+            const MatchResult cond = detectPattern(frame, act.ifTemplate, th, act.roi, act.edgeMatch);
             if (!cond.found) {
                 continue;
             }
@@ -308,6 +410,19 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
             const MatchResult neg = detectPattern(frame, act.unlessTemplate, th, act.unlessRoi);
             if (neg.found) {
+                continue;
+            }
+        }
+
+        if (act.minSat >= 0.0 || act.maxSat >= 0.0) {
+            const cv::Rect& satArea = !act.satRoi.empty() ? act.satRoi : actionBox;
+            const double sat = detector_.measureRegionSaturation(frame, satArea);
+            Logger::instance().debug("RegionSat sat=" + std::to_string(sat) +
+                                     " (min=" + std::to_string(act.minSat) +
+                                     ", max=" + std::to_string(act.maxSat) + ")");
+            if (sat < 0.0 ||
+                (act.minSat >= 0.0 && sat < act.minSat) ||
+                (act.maxSat >= 0.0 && sat > act.maxSat)) {
                 continue;
             }
         }
@@ -356,11 +471,32 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 ? act.targetThreshold
                 : ((act.threshold >= 0.0) ? act.threshold : defaultThreshold);
             const cv::Rect& roi = !act.targetRoi.empty() ? act.targetRoi : act.roi;
-            const MatchResult target = detectPattern(frame, act.targetTemplate, th, roi);
+            const MatchResult target = detectPattern(frame, act.targetTemplate, th, roi, act.targetEdgeMatch);
             if (!target.found) {
                 continue;
             }
             actionBox = target.box;
+        }
+
+        const bool isTapAction =
+            (act.type == ActionType::TapDetected || act.type == ActionType::TapPoint);
+        const bool guardActive =
+            isTapAction && (state.financialGuard || act.financialGuard) && !act.bypassFinancialGuard;
+        const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+        const cv::Rect tapBox = isTapAction ? computeTapBox(act, actionBox, frameBounds) : cv::Rect();
+
+        if (guardActive) {
+            std::string blockReason;
+            cv::Rect guardRoi;
+            if (checkFinancialGuard(frame, tapBox, routine, detector_, ocrEngine_, blockReason, guardRoi)) {
+                outMeta.actionId = state.id + "#" + std::to_string(idx);
+                outMeta.blockReason = blockReason;
+                outMeta.blockedFrame = frame;
+                outMeta.blockedOnRetry = false;
+                Logger::instance().error("[" + state.id + "] action[" + std::to_string(idx) +
+                                         "] BLOQUEADA pelo Guardrail Financeiro: " + blockReason);
+                return ExecStatus::FinancialBlocked;
+            }
         }
 
         ++actionRunCounts[actionKey];
@@ -397,19 +533,8 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         if (act.verifyEffect && supportsVerify) {
             outMeta.verifyUsed = true;
             auto performInput = [&]() {
-                if (act.type == ActionType::TapDetected) {
-                    const cv::Rect shiftedBox = actionBox + act.tapOffset;
-                    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
-                    cv::Rect clampedBox = shiftedBox & frameBounds;
-                    if (clampedBox.empty()) {
-                        const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frame.cols - 1);
-                        const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frame.rows - 1);
-                        clampedBox = cv::Rect(cx, cy, 1, 1);
-                    }
-                    adb_.tapInBox(clampedBox, rng_);
-                } else if (act.type == ActionType::TapPoint) {
-                    const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
-                    adb_.tapInBox(safeBox, rng_);
+                if (act.type == ActionType::TapDetected || act.type == ActionType::TapPoint) {
+                    adb_.tapInBox(tapBox, rng_);
                 } else if (act.type == ActionType::Swipe) {
                     adb_.swipe(act.swipeFrom, act.swipeTo, act.swipeDurationMs);
                 }
@@ -418,8 +543,22 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             effectConfirmed = false;
             const int maxAttempts = 1 + std::max(0, act.verifyRetries);
             const int delayMs = std::max(0, act.verifyDelayMs);
+            cv::Mat latestFrame = frame;
 
             for (int attempt = 0; attempt < maxAttempts; ++attempt) {
+                if (attempt > 0 && guardActive) {
+                    std::string blockReason;
+                    cv::Rect guardRoi;
+                    if (checkFinancialGuard(latestFrame, tapBox, routine, detector_, ocrEngine_, blockReason, guardRoi)) {
+                        outMeta.blockReason = blockReason;
+                        outMeta.blockedFrame = latestFrame;
+                        outMeta.blockedOnRetry = true;
+                        Logger::instance().error("[" + state.id + "] action[" + std::to_string(idx) +
+                                                 "] BLOQUEADA pelo Guardrail Financeiro no retry: " + blockReason);
+                        return ExecStatus::FinancialBlocked;
+                    }
+                }
+
                 lastTapAt = std::chrono::steady_clock::now();
                 performInput();
 
@@ -434,6 +573,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 }
 
                 const cv::Mat afterFrame = adb_.captureScreen();
+                if (!afterFrame.empty()) {
+                    latestFrame = afterFrame;
+                }
                 const double diff = afterFrame.empty()
                     ? -1.0
                     : computeFrameDiff(frame, afterFrame, act.verifyRoi);
@@ -463,23 +605,10 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             }
         } else {
             switch (act.type) {
-                case ActionType::TapDetected: {
-                    const cv::Rect shiftedBox = actionBox + act.tapOffset;
-                    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
-                    cv::Rect clampedBox = shiftedBox & frameBounds;
-                    if (clampedBox.empty()) {
-                        const int cx = std::clamp(shiftedBox.x + shiftedBox.width / 2, 0, frame.cols - 1);
-                        const int cy = std::clamp(shiftedBox.y + shiftedBox.height / 2, 0, frame.rows - 1);
-                        clampedBox = cv::Rect(cx, cy, 1, 1);
-                    }
-                    adb_.tapInBox(clampedBox, rng_);
+                case ActionType::TapDetected:
+                case ActionType::TapPoint:
+                    adb_.tapInBox(tapBox, rng_);
                     break;
-                }
-                case ActionType::TapPoint: {
-                    const cv::Rect safeBox(act.tapPoint.x - 5, act.tapPoint.y - 5, 10, 10);
-                    adb_.tapInBox(safeBox, rng_);
-                    break;
-                }
                 case ActionType::Swipe:
                     adb_.swipe(act.swipeFrom, act.swipeTo, act.swipeDurationMs);
                     break;
@@ -502,6 +631,11 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                     adb_.keyEvent(4);
                     break;
                 case ActionType::Finish:
+                    for (const auto& flagName : act.clearFlags) {
+                        if (flags.erase(flagName) > 0) {
+                            Logger::instance().debug("Flag removida: " + flagName);
+                        }
+                    }
                     if (!act.setFlag.empty()) {
                         flags.insert(act.setFlag);
                     }
@@ -510,8 +644,31 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             }
         }
 
-        if (effectConfirmed && !act.setFlag.empty()) {
-            flags.insert(act.setFlag);
+        if (effectConfirmed) {
+            for (const auto& flagName : act.clearFlags) {
+                if (flags.erase(flagName) > 0) {
+                    Logger::instance().debug("Flag removida: " + flagName);
+                }
+            }
+            if (!act.setFlag.empty()) {
+                flags.insert(act.setFlag);
+            }
+            for (const auto& targetStateId : act.resetActionCountsForStates) {
+                const std::string directPrefix = targetStateId + "#";
+                const std::string visitPrefix = "visit#" + targetStateId + "#";
+                int erasedCount = 0;
+                for (auto it = actionRunCounts.begin(); it != actionRunCounts.end();) {
+                    if (it->first.rfind(directPrefix, 0) == 0 ||
+                        it->first.rfind(visitPrefix, 0) == 0) {
+                        it = actionRunCounts.erase(it);
+                        ++erasedCount;
+                    } else {
+                        ++it;
+                    }
+                }
+                Logger::instance().debug("Contadores zerados para estado '" + targetStateId +
+                                         "': " + std::to_string(erasedCount));
+            }
         }
 
         const auto targetWait = rng_.sleepDuration(act.waitMinMs, act.waitMaxMs);
@@ -548,6 +705,11 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                << std::setw(2) << std::setfill('0') << clk.localMin;
         log.info(clkMsg.str());
     }
+    for (const auto& tmpl : routine.financialGuardTemplates) {
+        if (!tmpl.empty() && !detector_.hasTemplate(tmpl)) {
+            log.warn("Guardrail Financeiro: template '" + tmpl + "' nao encontrado no cache (ignorado).");
+        }
+    }
 
     stopRequested_.store(false);
     int iteration = 0;
@@ -572,13 +734,34 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     constexpr std::size_t kRingBufferCapacity = 10;
 
     std::unordered_map<std::string, std::size_t> stateIndexById;
+    std::unordered_set<std::string> allStateIds;
     bool anyExplicitRoot = false;
+    for (const auto& gh : routine.globalHandlers) {
+        allStateIds.insert(gh.id);
+    }
     for (std::size_t i = 0; i < routine.states.size(); ++i) {
         stateIndexById[routine.states[i].id] = i;
+        allStateIds.insert(routine.states[i].id);
         if (routine.states[i].isRoot) {
             anyExplicitRoot = true;
         }
     }
+
+    auto validateResetTargets = [&](const std::vector<StateDef>& list) {
+        for (const auto& st : list) {
+            for (std::size_t idx = 0; idx < st.actions.size(); ++idx) {
+                for (const auto& targetId : st.actions[idx].resetActionCountsForStates) {
+                    if (!allStateIds.contains(targetId)) {
+                        log.warn("State '" + st.id + "' action[" + std::to_string(idx) +
+                                 "]: reset_action_counts_for_states '" + targetId +
+                                 "' nao existe na rotina (ignorado).");
+                    }
+                }
+            }
+        }
+    };
+    validateResetTargets(routine.globalHandlers);
+    validateResetTargets(routine.states);
 
     std::vector<std::vector<std::size_t>> fastCandidates(routine.states.size());
     for (std::size_t i = 0; i < routine.states.size(); ++i) {
@@ -710,7 +893,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                         continue;
                     }
                     const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
-                    const MatchResult res = detectPattern(frame, st.detectTemplate, th, st.roi);
+                    const MatchResult res = detectPattern(frame, st.detectTemplate, th, st.roi, st.edgeMatch);
                     if (res.found) {
                         matchedBox = res.box;
                         activeState = &st;
@@ -735,7 +918,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                         continue;
                     }
                     const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
-                    const MatchResult res = detectPattern(frame, st.detectTemplate, th, st.roi);
+                    const MatchResult res = detectPattern(frame, st.detectTemplate, th, st.roi, st.edgeMatch);
                     if (res.found) {
                         matchedBox = res.box;
                         activeState = &st;
@@ -903,11 +1086,32 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             std::string executedAction;
             ActionExecMeta execMeta;
             const ExecStatus status = executeStateActions(
-                frame, *activeState, matchedBox, routine.defaultThreshold, routine.ocrMinConf,
-                routine.resetHour, actionRunCounts, flags, prevState, stats, executedAction, execMeta);
+                frame, routine, *activeState, matchedBox,
+                actionRunCounts, flags, prevState, stats, executedAction, execMeta);
 
             if (!executedAction.empty()) {
                 lastActionDesc = executedAction;
+            }
+
+            if (status == ExecStatus::FinancialBlocked) {
+                const cv::Mat& haltFrame = !execMeta.blockedFrame.empty() ? execMeta.blockedFrame : frame;
+                if (execMeta.blockedOnRetry && !execMeta.blockedFrame.empty()) {
+                    if (ringBuffer.size() >= kRingBufferCapacity) {
+                        ringBuffer.pop_front();
+                    }
+                    ringBuffer.push_back(FrameSnapshot{
+                        execMeta.blockedFrame.clone(), formatLocalTimestamp(),
+                        "FINANCIAL_BLOCK_RETRY", lastActionDesc, navTrail});
+                }
+                const double navLuma = !routine.anomalyNavDimRoi.empty()
+                    ? detector_.measureRegionLuma(haltFrame, routine.anomalyNavDimRoi)
+                    : -1.0;
+                const bool navDimmed = (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma);
+                triggerAnomalyHalt(haltFrame, routine, ringBuffer,
+                                   "Guardrail Financeiro Ativo: " + execMeta.blockReason,
+                                   lastKnownStateId, lastActionDesc, navTrail, navDimmed, navLuma);
+                endReason = "AnomalyHalt";
+                return RunResult::AnomalyHalt;
             }
 
             if (status == ExecStatus::ActionExecuted) {
@@ -1084,7 +1288,7 @@ void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
             if (st.detectTemplate.empty() || st.detectTemplate == "@red_alert") {
                 continue;
             }
-            const MatchResult r = detector_.findTemplate(frame, st.detectTemplate, 2.0, st.roi);
+            const MatchResult r = detector_.findTemplate(frame, st.detectTemplate, 2.0, st.roi, st.edgeMatch);
             scores.push_back(CandidateScore{st.id + " (" + st.detectTemplate + ")", r.confidence});
         }
     };
@@ -1174,6 +1378,322 @@ bool StateMachine::waitUntilPattern(const std::string& pattern,
     Logger::instance().debug("wait_until atingiu timeout (" + std::to_string(timeoutMs) +
                              " ms) para '" + pattern + "'.");
     return false;
+}
+
+bool StateMachine::inspectImage(const cv::Mat& frame,
+                                const RoutineDef& routine,
+                                const ScreenDetector& detector,
+                                IOcrEngine* ocrEngine,
+                                const std::filesystem::path& outPath,
+                                const std::string& forcedStateId) {
+    auto& log = Logger::instance();
+    if (frame.empty()) {
+        log.error("inspectImage: frame vazio.");
+        return false;
+    }
+
+    auto runDetect = [&](const std::string& pattern, double th, const cv::Rect& roi, bool useEdges) -> MatchResult {
+        if (pattern == "@red_alert") {
+            return detector.findRedAlert(frame, roi);
+        }
+        return detector.findTemplate(frame, pattern, th, roi, useEdges);
+    };
+
+    const ScheduleClock clk = getScheduleClock(routine.resetHour);
+    std::ostringstream hdr;
+    hdr << "=== INSPECT (" << routine.name << ") | frame=" << frame.cols << "x" << frame.rows
+        << " | dia=" << dayIndexToName(clk.logicalWday) << " (reset_hour=" << routine.resetHour
+        << ") | hora_local=" << std::setw(2) << std::setfill('0') << clk.localHour << ":"
+        << std::setw(2) << std::setfill('0') << clk.localMin << " ===";
+    log.info(hdr.str());
+
+    cv::Mat annotated = frame.clone();
+    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+
+    if (!routine.anomalyNavDimRoi.empty()) {
+        const double navLuma = detector.measureRegionLuma(frame, routine.anomalyNavDimRoi);
+        const bool dimmed = (navLuma >= 0.0 && navLuma <= routine.anomalyNavDimMaxLuma);
+        std::ostringstream lumaMsg;
+        lumaMsg << "anomaly_nav_dim_roi: luma=" << std::fixed << std::setprecision(2) << navLuma
+                << " (max=" << routine.anomalyNavDimMaxLuma << ") -> " << (dimmed ? "DIMMED" : "OK");
+        log.info(lumaMsg.str());
+
+        const cv::Rect safeNav = routine.anomalyNavDimRoi & frameBounds;
+        if (!safeNav.empty()) {
+            cv::rectangle(annotated, safeNav, cv::Scalar(0, 255, 255), 2);
+            cv::putText(annotated, "nav_luma=" + std::to_string(static_cast<int>(navLuma)),
+                        cv::Point(safeNav.x, std::max(14, safeNav.y - 4)),
+                        cv::FONT_HERSHEY_SIMPLEX, 0.45, cv::Scalar(0, 255, 255), 1, cv::LINE_AA);
+        }
+    }
+
+    struct StateEval {
+        const StateDef* state = nullptr;
+        bool isGlobal = false;
+        bool scheduleOk = true;
+        double threshold = 0.85;
+        MatchResult res;
+    };
+
+    std::vector<StateEval> evals;
+    const StateDef* winner = nullptr;
+    cv::Rect winnerBox;
+    double winnerConf = 0.0;
+
+    auto evalList = [&](const std::vector<StateDef>& list, bool isGlobal) {
+        for (const auto& st : list) {
+            if (st.detectTemplate.empty()) {
+                continue;
+            }
+            const bool schedOk = matchesSchedule(st.ifDays, st.ifTimeBetween, routine.resetHour);
+            const double th = (st.threshold >= 0.0) ? st.threshold : routine.defaultThreshold;
+            const MatchResult res = runDetect(st.detectTemplate, th, st.roi, st.edgeMatch);
+            if (winner == nullptr && schedOk && res.found) {
+                winner = &st;
+                winnerBox = res.box;
+                winnerConf = res.confidence;
+            }
+            evals.push_back(StateEval{&st, isGlobal, schedOk, th, res});
+        }
+    };
+
+    evalList(routine.globalHandlers, true);
+    evalList(routine.states, false);
+
+    if (winner != nullptr) {
+        std::ostringstream wMsg;
+        wMsg << "Estado vencedor: " << winner->id << " (conf=" << std::fixed << std::setprecision(4)
+             << winnerConf << ", tpl='" << winner->detectTemplate << "'"
+             << (winner->edgeMatch ? " [edges]" : "") << ")";
+        log.info(wMsg.str());
+
+        if (!winner->roi.empty()) {
+            cv::rectangle(annotated, winner->roi & frameBounds, cv::Scalar(120, 255, 120), 1);
+        }
+        cv::rectangle(annotated, winnerBox & frameBounds, cv::Scalar(0, 255, 0), 2);
+        std::ostringstream wLbl;
+        wLbl << winner->id << " " << std::fixed << std::setprecision(3) << winnerConf;
+        cv::putText(annotated, wLbl.str(),
+                    cv::Point(winnerBox.x, std::max(16, winnerBox.y - 5)),
+                    cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 255, 0), 1, cv::LINE_AA);
+    } else {
+        log.info("Estado vencedor: NONE");
+    }
+
+    std::sort(evals.begin(), evals.end(), [](const StateEval& a, const StateEval& b) {
+        return a.res.confidence > b.res.confidence;
+    });
+    log.info("Top-5 estados por conf:");
+    const std::size_t topN = std::min<std::size_t>(5, evals.size());
+    for (std::size_t i = 0; i < topN; ++i) {
+        const auto& e = evals[i];
+        std::ostringstream line;
+        line << "  " << (i + 1) << ". " << (e.isGlobal ? "[G] " : "") << e.state->id
+             << " | tpl='" << e.state->detectTemplate << "'"
+             << " | conf=" << std::fixed << std::setprecision(4) << e.res.confidence
+             << " (th=" << std::setprecision(2) << e.threshold << ")"
+             << (e.state->edgeMatch ? " [edges]" : "")
+             << (!e.scheduleOk ? " [schedule_skip]" : "");
+        log.info(line.str());
+    }
+
+    const StateDef* targetState = winner;
+    cv::Rect targetStateBox = winnerBox;
+    if (!forcedStateId.empty()) {
+        targetState = nullptr;
+        for (const auto& e : evals) {
+            if (e.state->id == forcedStateId) {
+                targetState = e.state;
+                targetStateBox = e.res.found ? e.res.box : cv::Rect();
+                break;
+            }
+        }
+        if (targetState == nullptr) {
+            log.error("inspectImage: --state '" + forcedStateId + "' nao encontrado na rotina.");
+            return false;
+        }
+        log.info("Inspecionando acoes do estado forcado: " + targetState->id);
+    }
+
+    if (targetState != nullptr) {
+        log.info("Acoes de " + targetState->id + " (" + std::to_string(targetState->actions.size()) + "):");
+        bool firstEligibleFound = false;
+
+        for (std::size_t idx = 0; idx < targetState->actions.size(); ++idx) {
+            const auto& act = targetState->actions[idx];
+            std::ostringstream desc;
+            desc << "  action[" << idx << "] ";
+            std::string skipReason;
+
+            if (!matchesSchedule(act.ifDays, act.ifTimeBetween, routine.resetHour)) {
+                skipReason = "schedule_skip";
+            }
+
+            if (skipReason.empty() && !act.dimRoi.empty()) {
+                const double luma = detector.measureRegionLuma(frame, act.dimRoi);
+                desc << "dim_luma=" << std::fixed << std::setprecision(1) << luma << " ";
+                if (luma >= 0.0 && luma <= act.dimMaxLuma) {
+                    skipReason = "dimmed";
+                }
+            }
+
+            cv::Rect actionBox = targetStateBox;
+            if (!act.ifTemplate.empty()) {
+                const double th = (act.threshold >= 0.0) ? act.threshold : routine.defaultThreshold;
+                const MatchResult cond = runDetect(act.ifTemplate, th, act.roi, act.edgeMatch);
+                desc << "if='" << act.ifTemplate << "'(" << std::fixed << std::setprecision(3)
+                     << cond.confidence << "/" << std::setprecision(2) << th
+                     << (act.edgeMatch ? ",edges" : "") << ") ";
+                if (cond.found) {
+                    actionBox = cond.box;
+                } else if (skipReason.empty()) {
+                    skipReason = "if_template_miss";
+                }
+            }
+
+            if (skipReason.empty() && !act.badgeTemplate.empty()) {
+                const cv::Rect badgeRoi = cv::Rect(
+                    actionBox.x + act.badgeOffsetRoi.x,
+                    actionBox.y + act.badgeOffsetRoi.y,
+                    act.badgeOffsetRoi.width,
+                    act.badgeOffsetRoi.height
+                ) & frameBounds;
+                const double th = (act.badgeThreshold >= 0.0)
+                    ? act.badgeThreshold
+                    : ((act.threshold >= 0.0) ? act.threshold : routine.defaultThreshold);
+                const MatchResult badge = badgeRoi.empty()
+                    ? MatchResult{}
+                    : runDetect(act.badgeTemplate, th, badgeRoi, false);
+                desc << "badge='" << act.badgeTemplate << "'(" << std::fixed << std::setprecision(3)
+                     << badge.confidence << ") ";
+                if (!badge.found) {
+                    skipReason = "badge_miss";
+                }
+            }
+
+            if (skipReason.empty() && !act.unlessTemplate.empty()) {
+                const double th = (act.unlessThreshold >= 0.0)
+                    ? act.unlessThreshold
+                    : ((act.threshold >= 0.0) ? act.threshold : routine.defaultThreshold);
+                const MatchResult neg = runDetect(act.unlessTemplate, th, act.unlessRoi, false);
+                desc << "unless='" << act.unlessTemplate << "'(" << std::fixed << std::setprecision(3)
+                     << neg.confidence << ") ";
+                if (neg.found) {
+                    skipReason = "unless_hit";
+                }
+            }
+
+            if (skipReason.empty() && (act.minSat >= 0.0 || act.maxSat >= 0.0)) {
+                const cv::Rect& satArea = !act.satRoi.empty() ? act.satRoi : actionBox;
+                const double sat = detector.measureRegionSaturation(frame, satArea);
+                desc << "sat=" << std::fixed << std::setprecision(1) << sat << " ";
+                if (sat < 0.0 ||
+                    (act.minSat >= 0.0 && sat < act.minSat) ||
+                    (act.maxSat >= 0.0 && sat > act.maxSat)) {
+                    skipReason = "sat_out_of_range";
+                }
+            }
+
+            if (!act.ocrRoi.empty() &&
+                (!act.ocrContains.empty() || act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0)) {
+                const cv::Rect safeOcr = act.ocrRoi & frameBounds;
+                if (ocrEngine == nullptr) {
+                    desc << "ocr=DISABLED ";
+                    if (skipReason.empty()) skipReason = "ocr_disabled";
+                } else {
+                    const OcrResult ocr = ocrEngine->readText(frame, act.ocrRoi, act.ocrWhitelist);
+                    const std::optional<int> parsedOpt = parseOcrNumber(ocr.text);
+                    const double minConf = (act.ocrMinConf >= 0.0) ? act.ocrMinConf : routine.ocrMinConf;
+                    desc << "ocr='" << ocr.text << "'(conf=" << std::fixed << std::setprecision(2)
+                         << ocr.confidence << ",parsed="
+                         << (parsedOpt ? std::to_string(*parsedOpt) : std::string("none")) << ") ";
+                    if (!safeOcr.empty()) {
+                        cv::rectangle(annotated, safeOcr, cv::Scalar(255, 0, 255), 2);
+                        cv::putText(annotated, ocr.text + " (" + std::to_string(static_cast<int>(ocr.confidence * 100)) + "%)",
+                                    cv::Point(safeOcr.x, std::max(14, safeOcr.y - 4)),
+                                    cv::FONT_HERSHEY_SIMPLEX, 0.42, cv::Scalar(255, 0, 255), 1, cv::LINE_AA);
+                    }
+                    if (skipReason.empty()) {
+                        if (!ocr.ok) skipReason = "ocr_empty";
+                        else if (ocr.confidence < minConf) skipReason = "ocr_low_conf";
+                        else if (!act.ocrContains.empty() && ocr.text.find(act.ocrContains) == std::string::npos) skipReason = "ocr_contains_miss";
+                        else if ((act.ocrMinNumber >= 0 || act.ocrMaxNumber >= 0) &&
+                                 (!parsedOpt.has_value() ||
+                                  (act.ocrMinNumber >= 0 && *parsedOpt < act.ocrMinNumber) ||
+                                  (act.ocrMaxNumber >= 0 && *parsedOpt > act.ocrMaxNumber))) {
+                            skipReason = "ocr_number_out_of_range";
+                        }
+                    }
+                }
+            }
+
+            if (skipReason.empty() && act.type == ActionType::TapDetected && !act.targetTemplate.empty()) {
+                const double th = (act.targetThreshold >= 0.0)
+                    ? act.targetThreshold
+                    : ((act.threshold >= 0.0) ? act.threshold : routine.defaultThreshold);
+                const cv::Rect& roi = !act.targetRoi.empty() ? act.targetRoi : act.roi;
+                const MatchResult target = runDetect(act.targetTemplate, th, roi, act.targetEdgeMatch);
+                desc << "target='" << act.targetTemplate << "'(" << std::fixed << std::setprecision(3)
+                     << target.confidence << (act.targetEdgeMatch ? ",edges" : "") << ") ";
+                if (target.found) {
+                    actionBox = target.box;
+                } else {
+                    skipReason = "target_miss";
+                }
+            }
+
+            const bool eligible = skipReason.empty();
+            const bool isFirstEligible = eligible && !firstEligibleFound;
+            if (isFirstEligible) {
+                firstEligibleFound = true;
+            }
+
+            desc << "=> " << (isFirstEligible ? "ELIGIBLE (1st)" : (eligible ? "eligible" : ("SKIP: " + skipReason)));
+            log.info(desc.str());
+
+            const cv::Scalar color = isFirstEligible ? cv::Scalar(0, 255, 0) : cv::Scalar(0, 140, 255);
+            if (!act.roi.empty()) {
+                cv::rectangle(annotated, act.roi & frameBounds, color, isFirstEligible ? 2 : 1);
+            }
+            if (isFirstEligible) {
+                const bool isTapAct = (act.type == ActionType::TapDetected || act.type == ActionType::TapPoint);
+                const bool guardActive =
+                    isTapAct && (targetState->financialGuard || act.financialGuard) && !act.bypassFinancialGuard;
+                if (act.type == ActionType::TapDetected && !actionBox.empty()) {
+                    const cv::Rect shifted = (actionBox + act.tapOffset) & frameBounds;
+                    if (!shifted.empty()) {
+                        cv::rectangle(annotated, shifted, cv::Scalar(0, 255, 0), 2);
+                        cv::circle(annotated, cv::Point(shifted.x + shifted.width / 2, shifted.y + shifted.height / 2),
+                                   5, cv::Scalar(0, 255, 0), -1);
+                    }
+                } else if (act.type == ActionType::TapPoint) {
+                    cv::circle(annotated, act.tapPoint, 6, cv::Scalar(0, 255, 0), 2);
+                }
+                if (guardActive) {
+                    const cv::Rect tBox = computeTapBox(act, actionBox, frameBounds);
+                    std::string blockReason;
+                    cv::Rect guardRoi;
+                    const bool blocked = checkFinancialGuard(frame, tBox, routine, detector, ocrEngine, blockReason, guardRoi);
+                    if (blocked) {
+                        log.info("  -> GUARDRAIL: BLOCKED (" + blockReason + ")");
+                    } else {
+                        log.info("  -> GUARDRAIL: OK");
+                    }
+                    if (!guardRoi.empty()) {
+                        const cv::Scalar gColor = blocked ? cv::Scalar(0, 0, 255) : cv::Scalar(255, 255, 0);
+                        cv::rectangle(annotated, guardRoi, gColor, 2);
+                    }
+                }
+            }
+        }
+    }
+
+    if (!cv::imwrite(outPath.string(), annotated)) {
+        log.error("inspectImage: falha ao salvar imagem anotada em " + outPath.generic_string());
+        return false;
+    }
+    log.info("Imagem anotada salva em: " + outPath.generic_string());
+    return true;
 }
 
 }

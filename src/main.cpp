@@ -48,6 +48,42 @@ int main(int argc, char* argv[]) {
         cfgOpt->deviceId = cliOpt->deviceOverride;
     }
 
+    if (!cliOpt->inspectImage.empty()) {
+        const auto routineOpt = tgbot::loadRoutineFromFile(cliOpt->routinePath);
+        if (!routineOpt.has_value()) {
+            return 1;
+        }
+
+        const cv::Mat frame = cv::imread(cliOpt->inspectImage, cv::IMREAD_COLOR);
+        if (frame.empty()) {
+            log.error("Falha ao abrir imagem para --inspect: " + cliOpt->inspectImage);
+            return 1;
+        }
+
+        tgbot::ScreenDetector detector;
+        detector.loadTemplatesFromDir(cfgOpt->templatesDir);
+
+        tgbot::TesseractOcrEngine ocrEngine;
+        const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+
+        std::filesystem::path outPath;
+        if (!cliOpt->inspectOut.empty()) {
+            outPath = std::filesystem::path(cliOpt->inspectOut);
+        } else {
+            const std::filesystem::path inPath(cliOpt->inspectImage);
+            outPath = std::filesystem::path("debug") / ("inspect_" + inPath.stem().string() + ".png");
+        }
+        if (outPath.has_parent_path()) {
+            std::error_code ec;
+            std::filesystem::create_directories(outPath.parent_path(), ec);
+        }
+
+        const bool ok = tgbot::StateMachine::inspectImage(
+            frame, *routineOpt, detector, ocrReady ? &ocrEngine : nullptr,
+            outPath, cliOpt->inspectState);
+        return ok ? 0 : 1;
+    }
+
     tgbot::AdbController adb(cfgOpt->adbPath, cfgOpt->deviceId);
     if (!adb.checkConnection()) {
         log.error("Emulador nao conectado: " + cfgOpt->deviceId);

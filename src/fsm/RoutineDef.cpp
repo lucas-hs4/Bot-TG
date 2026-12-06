@@ -28,6 +28,30 @@ cv::Point parsePoint(const nlohmann::json& j, const char* key) {
     return cv::Point(p[0].get<int>(), p[1].get<int>());
 }
 
+std::vector<std::string> parseNonEmptyStringList(const nlohmann::json& j, const char* key) {
+    std::vector<std::string> out;
+    if (!j.contains(key)) {
+        return out;
+    }
+    if (!j[key].is_array()) {
+        Logger::instance().warn("Campo '" + std::string(key) + "' deve ser um array de strings (ignorado).");
+        return out;
+    }
+    for (const auto& item : j[key]) {
+        if (!item.is_string()) {
+            Logger::instance().warn("Elemento nao-string em '" + std::string(key) + "' (ignorado).");
+            continue;
+        }
+        const std::string val = item.get<std::string>();
+        if (val.empty()) {
+            Logger::instance().warn("String vazia em '" + std::string(key) + "' (ignorada).");
+            continue;
+        }
+        out.push_back(val);
+    }
+    return out;
+}
+
 std::optional<int> parseDayToken(const std::string& raw) {
     std::string s;
     s.reserve(raw.size());
@@ -131,6 +155,7 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.ifTemplate = j.value("if_template", "");
     act.threshold = j.value("threshold", -1.0);
     act.roi = parseRoi(j);
+    act.edgeMatch = j.value("edge_match", false);
     act.unlessTemplate = j.value("unless_template", "");
     act.unlessThreshold = j.value("unless_threshold", -1.0);
     act.unlessRoi = parseRoi(j, "unless_roi");
@@ -140,11 +165,14 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.ifFlag = j.value("if_flag", "");
     act.unlessFlag = j.value("unless_flag", "");
     act.setFlag = j.value("set_flag", "");
+    act.clearFlags = parseNonEmptyStringList(j, "clear_flags");
+    act.resetActionCountsForStates = parseNonEmptyStringList(j, "reset_action_counts_for_states");
     act.ifPrevState = j.value("if_prev_state", "");
     act.type = parseActionType(j.value("action", "tap"));
     act.targetTemplate = j.value("target_template", "");
     act.targetThreshold = j.value("target_threshold", -1.0);
     act.targetRoi = parseRoi(j, "target_roi");
+    act.targetEdgeMatch = j.value("target_edge_match", false);
     act.tapPoint = parsePoint(j, "point");
     act.tapOffset = parsePoint(j, "tap_offset");
     act.swipeFrom = parsePoint(j, "from");
@@ -170,6 +198,9 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.pollMs = j.value("poll_ms", 200);
     act.dimRoi = parseRoi(j, "dim_roi");
     act.dimMaxLuma = j.value("dim_max_luma", 45.0);
+    act.satRoi = parseRoi(j, "sat_roi");
+    act.minSat = j.value("min_sat", -1.0);
+    act.maxSat = j.value("max_sat", -1.0);
     act.ocrRoi = parseRoi(j, "ocr_roi");
     act.ocrContains = j.value("ocr_contains", "");
     act.ocrWhitelist = j.value("ocr_whitelist", "");
@@ -182,6 +213,8 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.verifyDelayMs = std::max(0, j.value("verify_delay_ms", 400));
     act.verifyRetries = std::max(0, j.value("verify_retries", 2));
     act.ignoreStagnation = j.value("ignore_stagnation", false);
+    act.financialGuard = j.value("financial_guard", false);
+    act.bypassFinancialGuard = j.value("bypass_financial_guard", false);
     act.ifDays = parseIfDays(j);
     act.ifTimeBetween = parseIfTimeBetween(j);
     return act;
@@ -193,8 +226,10 @@ StateDef parseState(const nlohmann::json& j) {
     st.detectTemplate = j.at("detect_template").get<std::string>();
     st.threshold = j.value("threshold", -1.0);
     st.roi = parseRoi(j);
+    st.edgeMatch = j.value("edge_match", false);
     st.haltOnDimmedNav = j.value("halt_on_dimmed_nav", false);
     st.isRoot = j.value("is_root", false);
+    st.financialGuard = j.value("financial_guard", false);
     if (j.contains("expected_next") && j["expected_next"].is_array()) {
         for (const auto& item : j["expected_next"]) {
             if (item.is_string()) {
@@ -233,6 +268,23 @@ std::optional<RoutineDef> loadRoutineFromFile(const std::filesystem::path& path)
         routine.stagnationMaxRepeats = j.value("stagnation_max_repeats", 4);
         routine.stagnationMinDiff = j.value("stagnation_min_diff", 1.5);
         routine.stagnationMaxVerifyFailures = j.value("stagnation_max_verify_failures", 2);
+        if (j.contains("financial_guard_templates") && j["financial_guard_templates"].is_array()) {
+            for (const auto& item : j["financial_guard_templates"]) {
+                if (item.is_string()) {
+                    routine.financialGuardTemplates.push_back(item.get<std::string>());
+                }
+            }
+        }
+        routine.financialGuardThreshold = j.value("financial_guard_threshold", 0.85);
+        routine.financialGuardMarginPx = std::max(0, j.value("financial_guard_margin_px", 40));
+        if (j.contains("financial_guard_ocr_keywords") && j["financial_guard_ocr_keywords"].is_array()) {
+            for (const auto& item : j["financial_guard_ocr_keywords"]) {
+                if (item.is_string()) {
+                    routine.financialGuardOcrKeywords.push_back(item.get<std::string>());
+                }
+            }
+        }
+        routine.financialGuardOcrMinConf = j.value("financial_guard_ocr_min_conf", 0.65);
         routine.anomalyNavDimRoi = parseRoi(j, "anomaly_nav_dim_roi");
         routine.anomalyNavDimMaxLuma = j.value("anomaly_nav_dim_max_luma", 45.0);
         routine.anomalyUnknownTimeoutSec = j.value("anomaly_unknown_timeout_sec", 0);

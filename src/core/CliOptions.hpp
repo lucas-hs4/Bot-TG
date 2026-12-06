@@ -10,6 +10,9 @@ struct CliOptions {
     std::string routinePath = "config/routines/dailies.json";
     std::string deviceOverride;
     std::string screenshotOut;
+    std::string inspectImage;
+    std::string inspectOut;
+    std::string inspectState;
     bool debug = false;
     bool showHelp = false;
 };

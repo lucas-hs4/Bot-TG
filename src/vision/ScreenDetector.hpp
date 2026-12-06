@@ -23,13 +23,17 @@ public:
     MatchResult findTemplate(const cv::Mat& frame,
                              const std::string& templateName,
                              double threshold = 0.85,
-                             const cv::Rect& roi = cv::Rect()) const;
+                             const cv::Rect& roi = cv::Rect(),
+                             bool useEdges = false) const;
 
     MatchResult findRedAlert(const cv::Mat& frame,
                              const cv::Rect& roi = cv::Rect()) const;
 
     double measureRegionLuma(const cv::Mat& frame,
                              const cv::Rect& roi) const;
+
+    double measureRegionSaturation(const cv::Mat& frame,
+                                   const cv::Rect& roi) const;
 
     bool isRegionDimmed(const cv::Mat& frame,
                         const cv::Rect& roi,
@@ -38,6 +42,7 @@ private:
     struct TemplateEntry {
         cv::Mat bgr;
         cv::Mat mask;
+        cv::Mat edges;
     };
 
     std::unordered_map<std::string, TemplateEntry> templates_;

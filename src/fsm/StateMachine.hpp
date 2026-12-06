@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <deque>
+#include <filesystem>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -34,13 +35,21 @@ public:
 
     RunResult run(const RoutineDef& routine, int maxIterations = 0);
     void requestStop() noexcept;
+
+    static bool inspectImage(const cv::Mat& frame,
+                             const RoutineDef& routine,
+                             const ScreenDetector& detector,
+                             IOcrEngine* ocrEngine,
+                             const std::filesystem::path& outPath,
+                             const std::string& forcedStateId = "");
     
 
 private:
     enum class ExecStatus {
         NoAction,
         ActionExecuted,
-        Finished
+        Finished,
+        FinancialBlocked
     };
 
     const StateDef* matchAnyState(const cv::Mat& frame,
@@ -52,7 +61,8 @@ private:
     MatchResult detectPattern(const cv::Mat& frame,
                               const std::string& pattern,
                               double threshold,
-                              const cv::Rect& roi) const;
+                              const cv::Rect& roi,
+                              bool useEdges = false) const;
     
     struct FrameSnapshot {
         cv::Mat frame;
@@ -84,17 +94,18 @@ private:
 
     struct ActionExecMeta {
         std::string actionId;
+        std::string blockReason;
+        cv::Mat blockedFrame;
+        bool blockedOnRetry = false;
         bool trackStagnation = false;
         bool verifyUsed = false;
         bool verifyFailed = false;
     };
 
     ExecStatus executeStateActions(const cv::Mat& frame,
+                                   const RoutineDef& routine,
                                    const StateDef& state,
                                    const cv::Rect& stateBox,
-                                   double defaultThreshold,
-                                   double defaultOcrMinConf,
-                                   int resetHour,
                                    std::unordered_map<std::string, int>& actionRunCounts,
                                    std::unordered_set<std::string>& flags,
                                    const std::string& prevState,

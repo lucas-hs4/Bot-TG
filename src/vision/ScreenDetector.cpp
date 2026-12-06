@@ -11,6 +11,20 @@
 
 namespace tgbot {
 
+namespace {
+
+cv::Mat extractEdges(const cv::Mat& bgr) {
+    cv::Mat gray;
+    cv::cvtColor(bgr, gray, cv::COLOR_BGR2GRAY);
+    cv::Mat blurred;
+    cv::GaussianBlur(gray, blurred, cv::Size(3, 3), 0.0);
+    cv::Mat edges;
+    cv::Canny(blurred, edges, 60.0, 150.0);
+    return edges;
+}
+
+}
+
 bool ScreenDetector::loadTemplatesFromDir(const std::filesystem::path& rootDir) {
     templates_.clear();
 
@@ -53,6 +67,11 @@ bool ScreenDetector::loadTemplatesFromDir(const std::filesystem::path& rootDir) 
             templEntry.bgr = std::move(img);
         }
 
+        cv::Mat edges = extractEdges(templEntry.bgr);
+        if (cv::countNonZero(edges) > 0) {
+            templEntry.edges = std::move(edges);
+        }
+
         const std::string key = std::filesystem::relative(entry.path(), rootDir).generic_string();
         templates_.emplace(key, std::move(templEntry));
     }
@@ -68,7 +87,8 @@ bool ScreenDetector::hasTemplate(const std::string& name) const {
 MatchResult ScreenDetector::findTemplate(const cv::Mat& frame,
                                          const std::string& templateName,
                                          double threshold,
-                                         const cv::Rect& roi) const {
+                                         const cv::Rect& roi,
+                                         bool useEdges) const {
     if (frame.empty()) {
         return {};
     }
@@ -81,6 +101,9 @@ MatchResult ScreenDetector::findTemplate(const cv::Mat& frame,
 
     const TemplateEntry& entry = it->second;
     const cv::Mat& templ = entry.bgr;
+    if (useEdges && entry.edges.empty()) {
+        return {};
+    }
     const bool useMask = !entry.mask.empty();
     const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
     const cv::Rect safeRoi = (roi.width > 0 && roi.height > 0)
@@ -93,7 +116,15 @@ MatchResult ScreenDetector::findTemplate(const cv::Mat& frame,
     const cv::Mat searchArea = frame(safeRoi);
 
     cv::Mat result;
-    if (useMask) {
+    if (useEdges) {
+        const cv::Mat searchEdges = extractEdges(searchArea);
+        if (useMask) {
+            cv::matchTemplate(searchEdges, entry.edges, result, cv::TM_CCOEFF_NORMED, entry.mask);
+        } else {
+            cv::matchTemplate(searchEdges, entry.edges, result, cv::TM_CCOEFF_NORMED);
+        }
+        cv::patchNaNs(result, 0.0);
+    } else if (useMask) {
         cv::matchTemplate(searchArea, templ, result, cv::TM_CCOEFF_NORMED, entry.mask);
         cv::patchNaNs(result, 0.0);
     } else {
@@ -114,6 +145,7 @@ MatchResult ScreenDetector::findTemplate(const cv::Mat& frame,
 
     Logger::instance().debug("Match '" + templateName + "'" +
                              (useMask ? " [mask]" : "") +
+                             (useEdges ? " [edges]" : "") +
                              " -> conf=" + std::to_string(match.confidence) +
                              " (th=" + std::to_string(threshold) + ")");
     return match;
@@ -220,6 +252,25 @@ double ScreenDetector::measureRegionLuma(const cv::Mat& frame,
 
     const cv::Scalar m = cv::mean(frame(safeRoi));
     return 0.114 * m[0] + 0.587 * m[1] + 0.299 * m[2];
+}
+
+double ScreenDetector::measureRegionSaturation(const cv::Mat& frame,
+                                               const cv::Rect& roi) const {
+    if (frame.empty()) {
+        return -1.0;
+    }
+
+    const cv::Rect frameBounds(0, 0, frame.cols, frame.rows);
+    const cv::Rect safeRoi = (roi.width > 0 && roi.height > 0)
+                                 ? (roi & frameBounds)
+                                 : frameBounds;
+    if (safeRoi.empty()) {
+        return -1.0;
+    }
+
+    cv::Mat hsv;
+    cv::cvtColor(frame(safeRoi), hsv, cv::COLOR_BGR2HSV);
+    return cv::mean(hsv)[1];
 }
 
 bool ScreenDetector::isRegionDimmed(const cv::Mat& frame,

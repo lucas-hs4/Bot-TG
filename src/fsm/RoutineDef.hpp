@@ -28,6 +28,7 @@ struct ActionDef {
     std::string ifTemplate;
     double threshold = -1.0;
     cv::Rect roi;
+    bool edgeMatch = false;
 
     std::string unlessTemplate;
     double unlessThreshold = -1.0;
@@ -40,12 +41,15 @@ struct ActionDef {
     std::string ifFlag;
     std::string unlessFlag;
     std::string setFlag;
+    std::vector<std::string> clearFlags;
+    std::vector<std::string> resetActionCountsForStates;
     std::string ifPrevState;
 
     ActionType type = ActionType::TapDetected;
     std::string targetTemplate;
     double targetThreshold = -1.0;
     cv::Rect targetRoi;
+    bool targetEdgeMatch = false;
     cv::Point tapPoint;
     cv::Point tapOffset;
     cv::Point swipeFrom;
@@ -68,6 +72,10 @@ struct ActionDef {
     cv::Rect dimRoi;
     double dimMaxLuma = 45.0;
 
+    cv::Rect satRoi;
+    double minSat = -1.0;
+    double maxSat = -1.0;
+
     cv::Rect ocrRoi;
     std::string ocrContains;
     std::string ocrWhitelist;
@@ -81,6 +89,8 @@ struct ActionDef {
     int verifyDelayMs = 400;
     int verifyRetries = 2;
     bool ignoreStagnation = false;
+    bool financialGuard = false;
+    bool bypassFinancialGuard = false;
 
     std::vector<int> ifDays;
     std::vector<TimeWindow> ifTimeBetween;
@@ -91,8 +101,10 @@ struct StateDef {
     std::string detectTemplate;
     double threshold = -1.0;
     cv::Rect roi;
+    bool edgeMatch = false;
     bool haltOnDimmedNav = false;
     bool isRoot = false;
+    bool financialGuard = false;
     std::vector<std::string> expectedNext;
     std::vector<int> ifDays;
     std::vector<TimeWindow> ifTimeBetween;
@@ -109,6 +121,11 @@ struct RoutineDef {
     int stagnationMaxRepeats = 4;
     double stagnationMinDiff = 1.5;
     int stagnationMaxVerifyFailures = 2;
+    std::vector<std::string> financialGuardTemplates;
+    double financialGuardThreshold = 0.85;
+    int financialGuardMarginPx = 40;
+    std::vector<std::string> financialGuardOcrKeywords;
+    double financialGuardOcrMinConf = 0.65;
     cv::Rect anomalyNavDimRoi;
     double anomalyNavDimMaxLuma = 45.0;
     int anomalyUnknownTimeoutSec = 0;

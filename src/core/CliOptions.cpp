@@ -27,7 +27,10 @@ void printCliHelp() {
               << " --config <caminho>         Caminho do device.json (padrao: config/device.json)\n"
               << " --debug                    Ativa logs em nivel DEBUG\n"
               << " -h, --help                 Exibe esta ajuda\n"
-              << " --screenshot <arquivo.png> Salva 1 captura 1280x720 e encerra\n";
+              << " --screenshot <arquivo.png> Salva 1 captura 1280x720 e encerra\n"
+              << " --inspect <imagem.png>     Inspeciona 1 imagem offline (sem ADB) contra a rotina\n"
+              << " --inspect-out <saida.png>  Caminho da imagem anotada (padrao: debug/inspect_<stem>.png)\n"
+              << " --state <STATE_ID>         Forca inspecao das acoes de um estado especifico\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -73,6 +76,18 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
             opts.screenshotOut = std::string(*val);
+        } else if (arg == "--inspect") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.inspectImage = std::string(*val);
+        } else if (arg == "--inspect-out") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.inspectOut = std::string(*val);
+        } else if (arg == "--state") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.inspectState = std::string(*val);
         } else {
             Logger::instance().error("Argumento desconhecido: " + std::string(arg));
             return std::nullopt;
