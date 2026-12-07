@@ -17,6 +17,7 @@
 #include "core/AdbController.hpp"
 #include "core/Logger.hpp"
 #include "core/Randomizer.hpp"
+#include "core/StatusTracker.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "fsm/ICombatHandler.hpp"
 
@@ -291,12 +292,14 @@ StateMachine::StateMachine(AdbController& adb,
                            ScreenDetector& detector,
                            Randomizer& rng,
                            ICombatHandler* combatHandler,
-                           IOcrEngine* ocrEngine)
+                           IOcrEngine* ocrEngine,
+                           StatusTracker* statusTracker)
     : adb_(adb),
       detector_(detector),
       rng_(rng),
       combatHandler_(combatHandler),
-      ocrEngine_(ocrEngine) {}
+      ocrEngine_(ocrEngine),
+      statusTracker_(statusTracker) {}
 
 void StateMachine::requestStop() noexcept {
     stopRequested_.store(true);
@@ -504,6 +507,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         ++stats.byState[state.id].actions;
 
         outMeta.actionId = state.id + "#" + std::to_string(idx);
+        outMeta.actionLabel = act.label;
         const bool isNonStagnantType =
             (act.type == ActionType::Wait ||
              act.type == ActionType::WaitUntil ||
@@ -645,6 +649,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
         }
 
         if (effectConfirmed) {
+            outMeta.effectConfirmed = true;
             for (const auto& flagName : act.clearFlags) {
                 if (flags.erase(flagName) > 0) {
                     Logger::instance().debug("Flag removida: " + flagName);
@@ -704,6 +709,9 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                << std::setw(2) << std::setfill('0') << clk.localHour << ":"
                << std::setw(2) << std::setfill('0') << clk.localMin;
         log.info(clkMsg.str());
+        if (statusTracker_ != nullptr) {
+            statusTracker_->onRunStarted(routine.name, dayIndexToName(clk.logicalWday));
+        }
     }
     for (const auto& tmpl : routine.financialGuardTemplates) {
         if (!tmpl.empty() && !detector_.hasTemplate(tmpl)) {
@@ -798,6 +806,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
         std::string& endReason;
         std::string& lastStateId;
         std::chrono::steady_clock::time_point& stateEnteredTime;
+        StatusTracker* statusTracker;
         ~SummaryGuard() {
             const auto now = std::chrono::steady_clock::now();
             if (lastStateId != "NONE") {
@@ -847,8 +856,19 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                     << " (" << std::fixed << std::setprecision(1) << fastPct << "%)";
             out.info(detLine.str());
             out.info("===============================");
+
+            if (statusTracker != nullptr) {
+                int totalStableTo = 0;
+                for (const auto& [k, v] : stats.waitStableTimeouts) totalStableTo += v;
+                int totalUntilTo = 0;
+                for (const auto& [k, v] : stats.waitUntilTimeouts) totalUntilTo += v;
+                statusTracker->onRunFinished(
+                    endReason, totalRunSec, stats.iterations, stats.totalActions,
+                    fastPct, stats.verifyRetries, stats.verifyFailures,
+                    totalStableTo, totalUntilTo);
+            }
         }
-    } summaryGuard{stats, endReason, lastStateId, stateEnteredTime};
+    } summaryGuard{stats, endReason, lastStateId, stateEnteredTime, statusTracker_};
 
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
@@ -953,6 +973,14 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
         }
 
         const std::string navTrail = formatNavStack(navStack);
+        if (statusTracker_ != nullptr) {
+            if (activeState != nullptr && !activeState->silentTelemetry) {
+                statusTracker_->onStateChanged(
+                    activeState->id, activeState->displayName, navTrail,
+                    stats.iterations, stats.totalActions);
+            }
+            statusTracker_->tickHeartbeat(navTrail, stats.iterations, stats.totalActions);
+        }
 
         const bool inBattleContext = !navStack.empty() &&
             (navStack.back().rfind("BATTLE", 0) == 0 || navStack.back() == "FORMATION_SCREEN");
@@ -1115,6 +1143,11 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
 
             if (status == ExecStatus::ActionExecuted) {
+                if (statusTracker_ != nullptr && execMeta.effectConfirmed && !execMeta.actionLabel.empty()) {
+                    statusTracker_->onActionExecuted(
+                        activeState->id, activeState->displayName, execMeta.actionLabel,
+                        navTrail, stats.iterations, stats.totalActions);
+                }
                 // Gatilho C2 — falhas consecutivas de verify_effect no mesmo estado
                 if (execMeta.verifyUsed) {
                     if (execMeta.verifyFailed) {
@@ -1274,6 +1307,19 @@ void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
         anomalyDir / (formatLocalTimestamp() + "_" + lastKnownState + ".png");
     if (cv::imwrite(anomalyPath.string(), frame)) {
         log.warn("ANOMALY_HALT: frame intacto salvo em " + anomalyPath.generic_string());
+    }
+
+    if (statusTracker_ != nullptr) {
+        std::string displayName;
+        for (const auto& st : routine.states) {
+            if (st.id == lastKnownState) {
+                displayName = st.displayName;
+                break;
+            }
+        }
+        statusTracker_->onAnomalyHalt(
+            reason, lastKnownState, displayName, navTrail,
+            navDimmed, navLuma, lastAction, anomalyPath.generic_string());
     }
 
     dumpRingBuffer(ringBuffer, lastKnownState);

@@ -169,6 +169,7 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.resetActionCountsForStates = parseNonEmptyStringList(j, "reset_action_counts_for_states");
     act.ifPrevState = j.value("if_prev_state", "");
     act.type = parseActionType(j.value("action", "tap"));
+    act.label = j.value("label", "");
     act.targetTemplate = j.value("target_template", "");
     act.targetThreshold = j.value("target_threshold", -1.0);
     act.targetRoi = parseRoi(j, "target_roi");
@@ -223,6 +224,8 @@ ActionDef parseAction(const nlohmann::json& j) {
 StateDef parseState(const nlohmann::json& j) {
     StateDef st;
     st.id = j.at("id").get<std::string>();
+    st.displayName = j.value("display_name", "");
+    st.silentTelemetry = j.value("silent_telemetry", false);
     st.detectTemplate = j.at("detect_template").get<std::string>();
     st.threshold = j.value("threshold", -1.0);
     st.roi = parseRoi(j);

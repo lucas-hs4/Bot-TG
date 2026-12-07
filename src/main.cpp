@@ -8,6 +8,7 @@
 #include "core/ConfigLoader.hpp"
 #include "core/Logger.hpp"
 #include "core/Randomizer.hpp"
+#include "core/StatusTracker.hpp"
 #include "fsm/RoutineDef.hpp"
 #include "fsm/StateMachine.hpp"
 #include "fsm/AutoCombatHandler.hpp"
@@ -123,13 +124,18 @@ int main(int argc, char* argv[]) {
     tgbot::AutoCombatHandler autoCombat("battle/auto_off.png");
     tgbot::TesseractOcrEngine ocrEngine;
     const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
-    tgbot::StateMachine fsm(adb, detector, rng, &autoCombat, ocrReady ? &ocrEngine : nullptr);
+    tgbot::StatusTracker statusTracker(
+        cfgOpt->telemetryUrl, cfgOpt->telemetryToken, cfgOpt->telemetryHeartbeatSec);
+    tgbot::StateMachine fsm(
+        adb, detector, rng, &autoCombat, ocrReady ? &ocrEngine : nullptr,
+        statusTracker.isEnabled() ? &statusTracker : nullptr);
 
     g_activeFsm = &fsm;
     std::signal(SIGINT, handleSignal);
 
     const tgbot::RunResult result = fsm.run(*routineOpt, 0);
     g_activeFsm = nullptr;
+    statusTracker.shutdown();
 
     return static_cast<int>(result);
 

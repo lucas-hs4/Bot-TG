@@ -4,12 +4,21 @@
   "loop_interval_ms": 600,
   "stuck_timeout_sec": 90,
   "reset_hour": 10,
-  "financial_guard_templates": ["common/guard_diamond_icon.png"],
+  "financial_guard_templates": [
+    "common/guard_diamond_icon.png"
+  ],
   "financial_guard_threshold": 0.76,
   "financial_guard_margin_px": 40,
-  "financial_guard_ocr_keywords": ["R$"],
+  "financial_guard_ocr_keywords": [
+    "R$"
+  ],
   "financial_guard_ocr_min_conf": 0.65,
-  "anomaly_nav_dim_roi": [25, 55, 40, 35],
+  "anomaly_nav_dim_roi": [
+    25,
+    55,
+    40,
+    35
+  ],
   "anomaly_nav_dim_max_luma": 38.0,
   "anomaly_unknown_timeout_sec": 15,
   "global_handlers": [
@@ -17,535 +26,2905 @@
       "id": "LOADING_OVERLAY",
       "detect_template": "common/loading_mask.png",
       "threshold": 0.78,
-      "roi": [590, 280, 100, 105],
+      "roi": [
+        590,
+        280,
+        100,
+        105
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [1200, 1800]}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            1200,
+            1800
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "LOADING_SCENE_SCREEN",
       "detect_template": "common/loading_scene_text.png",
       "threshold": 0.78,
-      "roi": [995, 600, 195, 52],
+      "roi": [
+        995,
+        600,
+        195,
+        52
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [800, 1200], "wait_stable": true}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "AUTO_REPEAT_NEXT_BATTLE",
       "detect_template": "battle/auto_repeat_next_battle.png",
       "threshold": 0.72,
-      "roi": [500, 460, 280, 70],
+      "roi": [
+        500,
+        460,
+        280,
+        70
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [1200, 1600]}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            1200,
+            1600
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "AUTO_REPEAT_VICTORY_OVERLAY",
       "detect_template": "battle/auto_repeat_victory_overlay.png",
       "threshold": 0.82,
-      "roi": [485, 210, 310, 70],
+      "roi": [
+        485,
+        210,
+        310,
+        70
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [1200, 1600]}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            1200,
+            1600
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_CELULA_RECOMENDADA",
       "detect_template": "common/popup_celula_recomendada.png",
       "threshold": 0.85,
-      "roi": [690, 558, 268, 94],
+      "roi": [
+        690,
+        558,
+        268,
+        94
+      ],
       "actions": [
-        {"action": "tap_point", "point": [814, 612], "wait_ms": [600, 900], "wait_stable": true}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            814,
+            612
+          ],
+          "wait_ms": [
+            600,
+            900
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_REWARD",
       "detect_template": "common/popup_rewards_obtained.png",
       "threshold": 0.78,
-      "roi": [60, 220, 340, 130],
+      "roi": [
+        60,
+        220,
+        340,
+        130
+      ],
       "actions": [
-        {"if_template": "combat/urgente_title.png", "threshold": 0.84, "roi": [55, 40, 230, 70], "action": "tap_point", "point": [640, 520], "wait_ms": [1300, 1700], "wait_stable": true},
-        {"action": "tap_point", "point": [640, 660], "wait_ms": [700, 1200]}
-      ]
+        {
+          "if_template": "combat/urgente_title.png",
+          "threshold": 0.84,
+          "roi": [
+            55,
+            40,
+            230,
+            70
+          ],
+          "action": "tap_point",
+          "point": [
+            640,
+            520
+          ],
+          "wait_ms": [
+            1300,
+            1700
+          ],
+          "wait_stable": true
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            660
+          ],
+          "wait_ms": [
+            700,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_TITULO_OBTIDO",
       "detect_template": "common/popup_titulo_obtido.png",
       "threshold": 0.8,
-      "roi": [420, 185, 440, 120],
+      "roi": [
+        420,
+        185,
+        440,
+        120
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 620], "wait_ms": [800, 1200], "wait_stable": true}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_COMBATE_TEMPO_REAL",
       "detect_template": "common/popup_combate_tempo_real.png",
-      "threshold": 0.80,
-      "roi": [340, 145, 600, 85],
-      "if_time_between": [["15:55", "18:05"], ["22:55", "01:05"]],
+      "threshold": 0.8,
+      "roi": [
+        340,
+        145,
+        600,
+        85
+      ],
+      "if_time_between": [
+        [
+          "15:55",
+          "18:05"
+        ],
+        [
+          "22:55",
+          "01:05"
+        ]
+      ],
       "actions": [
-        {"action": "tap_point", "point": [926, 224], "wait_ms": [800, 1200], "wait_stable": true}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            926,
+            224
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_IR_PARA_EVENTO",
       "detect_template": "common/btn_ir_para_evento.png",
       "threshold": 0.85,
-      "roi": [495, 520, 290, 95],
+      "roi": [
+        495,
+        520,
+        290,
+        95
+      ],
       "actions": [
-        {"action": "tap_point", "point": [1076, 146], "wait_ms": [800, 1200], "wait_stable": true}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            1076,
+            146
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "URGENTE_EMERGENCIA_CONCLUIDA",
       "detect_template": "combat/urgente_emergencia_concluida.png",
       "threshold": 0.82,
-      "roi": [10, 105, 500, 75],
+      "roi": [
+        10,
+        105,
+        500,
+        75
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 620], "wait_ms": [1000, 1500]}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "wait_ms": [
+            1000,
+            1500
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "LOGIN_BEGINNER",
       "detect_template": "common/login_beginner_title.png",
       "threshold": 0.8,
-      "roi": [350, 160, 490, 130],
+      "roi": [
+        350,
+        160,
+        490,
+        130
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 660], "wait_ms": [700, 1200]}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            660
+          ],
+          "wait_ms": [
+            700,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "LOGIN_7DAYS",
       "detect_template": "common/login_7days_title.png",
       "threshold": 0.8,
-      "roi": [730, 205, 365, 90],
+      "roi": [
+        730,
+        205,
+        365,
+        90
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 660], "wait_ms": [700, 1200]}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            660
+          ],
+          "wait_ms": [
+            700,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "AFK_REWARD_MODAL",
       "detect_template": "battle/afk_rewards_title.png",
       "threshold": 0.8,
-      "roi": [300, 175, 230, 85],
+      "roi": [
+        300,
+        175,
+        230,
+        85
+      ],
       "actions": [
-        {"action": "tap", "target_template": "battle/btn_afk_claim.png", "threshold": 0.8, "roi": [685, 540, 215, 80], "wait_ms": [1000, 1500]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "battle/btn_afk_claim.png",
+          "threshold": 0.8,
+          "roi": [
+            685,
+            540,
+            215,
+            80
+          ],
+          "wait_ms": [
+            1000,
+            1500
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_LIMITED_OFFER",
       "detect_template": "common/popup_offer_disclaimer.png",
       "threshold": 0.78,
-      "roi": [350, 640, 340, 42],
+      "roi": [
+        350,
+        640,
+        340,
+        42
+      ],
       "actions": [
-        {"action": "tap", "target_template": "common/btn_close_red_x.png", "threshold": 0.78, "roi": [1040, 80, 190, 160], "wait_ms": [900, 1400]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "common/btn_close_red_x.png",
+          "threshold": 0.78,
+          "roi": [
+            1040,
+            80,
+            190,
+            160
+          ],
+          "wait_ms": [
+            900,
+            1400
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "COMISSAO_VARREDURA_CONFIRM",
       "detect_template": "combat/comissao_varredura_confirm_msg.png",
       "threshold": 0.84,
-      "roi": [410, 295, 410, 80],
+      "roi": [
+        410,
+        295,
+        410,
+        80
+      ],
       "actions": [
-        {"action": "tap", "target_template": "combat/comissao_varredura_btn_ok.png", "threshold": 0.85, "roi": [644, 442, 206, 76], "wait_ms": [1500, 2200]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "combat/comissao_varredura_btn_ok.png",
+          "threshold": 0.85,
+          "roi": [
+            644,
+            442,
+            206,
+            76
+          ],
+          "wait_ms": [
+            1500,
+            2200
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "COMISSAO_ATUALIZAR_CANCEL",
       "detect_template": "combat/comissao_atualizar_msg.png",
       "threshold": 0.84,
-      "roi": [470, 340, 300, 70],
+      "roi": [
+        470,
+        340,
+        300,
+        70
+      ],
       "actions": [
-        {"action": "tap", "target_template": "combat/comissao_atualizar_btn_cancelar.png", "threshold": 0.84, "roi": [390, 440, 220, 85], "wait_ms": [800, 1200]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "combat/comissao_atualizar_btn_cancelar.png",
+          "threshold": 0.84,
+          "roi": [
+            390,
+            440,
+            220,
+            85
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": false,
+      "display_name": "Comissões (Bloqueio Atualizar)"
     },
     {
       "id": "POPUP_DICA",
       "detect_template": "common/modal_dica_title.png",
       "threshold": 0.8,
-      "roi": [350, 190, 120, 55],
+      "roi": [
+        350,
+        190,
+        120,
+        55
+      ],
       "actions": [
-        {"action": "tap", "target_template": "common/btn_modal_red_x.png", "threshold": 0.78, "roi": [860, 190, 70, 55], "wait_ms": [800, 1200]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "common/btn_modal_red_x.png",
+          "threshold": 0.78,
+          "roi": [
+            860,
+            190,
+            70,
+            55
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "GOLD_SELL_MODAL",
       "detect_template": "gold/ouro_insuficiente_title.png",
       "threshold": 0.85,
-      "roi": [125, 125, 270, 60],
+      "roi": [
+        125,
+        125,
+        270,
+        60
+      ],
       "actions": [
-        {"if_template": "gold/btn_max.png", "threshold": 0.82, "roi": [695, 245, 105, 60], "action": "tap", "once": true, "wait_ms": [350, 600]},
-        {"if_template": "gold/btn_max.png", "threshold": 0.82, "roi": [695, 340, 110, 80], "action": "tap", "once": true, "wait_ms": [350, 600]},
-        {"if_template": "gold/btn_max.png", "threshold": 0.82, "roi": [695, 325, 110, 105], "action": "swipe", "from": [500, 410], "to": [500, 290], "duration_ms": 450, "once": true, "wait_ms": [600, 900]},
-        {"if_template": "gold/btn_max.png", "threshold": 0.82, "roi": [695, 325, 110, 105], "action": "tap", "once": true, "wait_ms": [350, 600]},
-        {"if_template": "gold/btn_max.png", "threshold": 0.82, "roi": [695, 325, 110, 105], "action": "swipe", "from": [500, 410], "to": [500, 290], "duration_ms": 450, "once": true, "wait_ms": [600, 900]},
-        {"if_template": "gold/btn_max.png", "threshold": 0.82, "roi": [695, 325, 110, 105], "action": "tap", "once": true, "wait_ms": [350, 600]},
-        {"if_template": "gold/btn_vender.png", "threshold": 0.82, "roi": [380, 510, 210, 75], "action": "tap", "once": true, "wait_ms": [900, 1300]},
-        {"action": "tap", "target_template": "gold/btn_close_x.png", "threshold": 0.8, "roi": [770, 125, 70, 60], "wait_ms": [800, 1200]}
-      ]
+        {
+          "if_template": "gold/btn_max.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            245,
+            105,
+            60
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            350,
+            600
+          ]
+        },
+        {
+          "if_template": "gold/btn_max.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            340,
+            110,
+            80
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            350,
+            600
+          ]
+        },
+        {
+          "if_template": "gold/btn_max.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            325,
+            110,
+            105
+          ],
+          "action": "swipe",
+          "from": [
+            500,
+            410
+          ],
+          "to": [
+            500,
+            290
+          ],
+          "duration_ms": 450,
+          "once": true,
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "gold/btn_max.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            325,
+            110,
+            105
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            350,
+            600
+          ]
+        },
+        {
+          "if_template": "gold/btn_max.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            325,
+            110,
+            105
+          ],
+          "action": "swipe",
+          "from": [
+            500,
+            410
+          ],
+          "to": [
+            500,
+            290
+          ],
+          "duration_ms": 450,
+          "once": true,
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "gold/btn_max.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            325,
+            110,
+            105
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            350,
+            600
+          ]
+        },
+        {
+          "if_template": "gold/btn_vender.png",
+          "threshold": 0.82,
+          "roi": [
+            380,
+            510,
+            210,
+            75
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "label": "Vendendo por ouro"
+        },
+        {
+          "action": "tap",
+          "target_template": "gold/btn_close_x.png",
+          "threshold": 0.8,
+          "roi": [
+            770,
+            125,
+            70,
+            60
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": false,
+      "display_name": "Venda de Itens por Ouro"
     },
     {
       "id": "ENERGY_REFILL_MODAL",
       "detect_template": "common/energy_refill_title.png",
       "threshold": 0.85,
-      "roi": [225, 120, 345, 70],
+      "roi": [
+        225,
+        120,
+        345,
+        70
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 532], "once": true, "per_visit": true, "wait_ms": [900, 1300]},
-        {"action": "tap_point", "point": [975, 128], "wait_ms": [900, 1300]}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            532
+          ],
+          "once": true,
+          "per_visit": true,
+          "wait_ms": [
+            900,
+            1300
+          ]
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            975,
+            128
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_NOVOS_LEILOES",
       "detect_template": "common/popup_novos_leiloes_title.png",
       "threshold": 0.82,
-      "roi": [390, 125, 495, 95],
+      "roi": [
+        390,
+        125,
+        495,
+        95
+      ],
       "actions": [
-        {"action": "tap", "target_template": "common/btn_novos_leiloes_cancelar.png", "threshold": 0.8, "roi": [415, 565, 215, 85], "wait_ms": [900, 1300]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "common/btn_novos_leiloes_cancelar.png",
+          "threshold": 0.8,
+          "roi": [
+            415,
+            565,
+            215,
+            85
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_CONVITE_SUSPENDER",
       "detect_template": "common/btn_convite_suspender.png",
       "threshold": 0.85,
-      "roi": [815, 495, 220, 85],
+      "roi": [
+        815,
+        495,
+        220,
+        85
+      ],
       "actions": [
-        {"action": "tap", "wait_ms": [800, 1200], "wait_stable": true}
-      ]
+        {
+          "action": "tap",
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_PACOTE_CORRENTE",
       "detect_template": "common/popup_pacote_corrente_title.png",
       "threshold": 0.85,
-      "roi": [325, 160, 630, 85],
+      "roi": [
+        325,
+        160,
+        630,
+        85
+      ],
       "actions": [
-        {"action": "tap", "target_template": "common/btn_pacote_corrente_x.png", "threshold": 0.82, "roi": [955, 135, 75, 65], "wait_ms": [900, 1300]},
-        {"action": "tap_point", "point": [992, 166], "wait_ms": [900, 1300]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "common/btn_pacote_corrente_x.png",
+          "threshold": 0.82,
+          "roi": [
+            955,
+            135,
+            75,
+            65
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ]
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            992,
+            166
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ]
+        }
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "MODAL_RED_X_EXIT",
       "detect_template": "common/btn_modal_red_x.png",
       "threshold": 0.88,
-      "roi": [835, 180, 105, 100],
+      "roi": [
+        835,
+        180,
+        105,
+        100
+      ],
       "actions": [
-        {"action": "tap", "wait_ms": [800, 1200]}
-      ]
+        {
+          "action": "tap",
+          "wait_ms": [
+            800,
+            1200
+          ]
+        }
+      ],
+      "silent_telemetry": true
     }
   ],
   "states": [
     {
       "id": "LDPLAYER_HOME",
-      "expected_next": ["BOOT_LOADING_SCREEN", "TITLE_SCREEN", "LOBBY"],
+      "expected_next": [
+        "BOOT_LOADING_SCREEN",
+        "TITLE_SCREEN",
+        "LOBBY"
+      ],
       "detect_template": "common/ldplayer_tg_icon.png",
-      "roi": [560, 110, 160, 140],
+      "roi": [
+        560,
+        110,
+        160,
+        140
+      ],
       "actions": [
-        {"action": "tap", "wait_ms": [4500, 5500]}
-      ]
+        {
+          "action": "tap",
+          "wait_ms": [
+            4500,
+            5500
+          ],
+          "label": "Abrindo jogo"
+        }
+      ],
+      "display_name": "Inicialização"
     },
     {
       "id": "BOOT_LOADING_SCREEN",
-      "expected_next": ["TITLE_SCREEN", "LOBBY"],
+      "expected_next": [
+        "TITLE_SCREEN",
+        "LOBBY"
+      ],
       "detect_template": "common/boot_kaneki_splash.png",
       "threshold": 0.85,
-      "roi": [750, 120, 250, 230],
+      "roi": [
+        750,
+        120,
+        250,
+        230
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [1500, 2000]}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            1500,
+            2000
+          ]
+        }
+      ],
+      "display_name": "Inicialização"
     },
     {
       "id": "TITLE_SCREEN",
-      "expected_next": ["LOBBY"],
+      "expected_next": [
+        "LOBBY"
+      ],
       "detect_template": "common/title_tap_to_start.png",
       "threshold": 0.85,
-      "roi": [450, 540, 380, 90],
+      "roi": [
+        450,
+        540,
+        380,
+        90
+      ],
       "actions": [
-        {"action": "tap", "wait_ms": [3000, 4500]}
-      ]
+        {
+          "action": "tap",
+          "wait_ms": [
+            3000,
+            4500
+          ],
+          "label": "Entrando no servidor"
+        }
+      ],
+      "display_name": "Inicialização"
     },
     {
       "id": "WORLD_BOSS_VICTORY",
-      "expected_next": ["WORLD_BOSS_SCREEN", "LOBBY"],
+      "expected_next": [
+        "WORLD_BOSS_SCREEN",
+        "LOBBY"
+      ],
       "detect_template": "battle/desafio_completo_title.png",
       "threshold": 0.82,
-      "roi": [50, 105, 250, 130],
+      "roi": [
+        50,
+        105,
+        250,
+        130
+      ],
       "actions": [
-        {"action": "tap", "target_template": "battle/btn_certificar.png", "threshold": 0.82, "roi": [950, 555, 230, 95], "wait_ms": [1800, 2400]}
-      ]
+        {
+          "action": "tap",
+          "target_template": "battle/btn_certificar.png",
+          "threshold": 0.82,
+          "roi": [
+            950,
+            555,
+            230,
+            95
+          ],
+          "wait_ms": [
+            1800,
+            2400
+          ]
+        }
+      ],
+      "display_name": "Chefe Mundial"
     },
     {
       "id": "BATTLE_RESULT_SCREEN",
-      "expected_next": ["WORLD_BOSS_SCREEN", "CERCO_SCREEN", "COMBAT_HUB", "LOBBY"],
+      "expected_next": [
+        "WORLD_BOSS_SCREEN",
+        "CERCO_SCREEN",
+        "COMBAT_HUB",
+        "LOBBY"
+      ],
       "detect_template": "battle/result_click_continue.png",
       "threshold": 0.82,
-      "roi": [520, 608, 240, 60],
+      "roi": [
+        520,
+        608,
+        240,
+        60
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 635], "wait_ms": [1800, 2400]}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            635
+          ],
+          "wait_ms": [
+            1800,
+            2400
+          ]
+        }
+      ],
+      "display_name": "Combate"
     },
     {
       "id": "BATTLE_ACTIVE",
-      "expected_next": ["BATTLE_AUTO_REPEAT", "WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "WORLD_BOSS_SCREEN"],
+      "expected_next": [
+        "BATTLE_AUTO_REPEAT",
+        "WORLD_BOSS_VICTORY",
+        "BATTLE_RESULT_SCREEN",
+        "WORLD_BOSS_SCREEN"
+      ],
       "detect_template": "battle/battle_turno.png",
       "threshold": 0.85,
-      "roi": [1105, 635, 95, 45],
+      "roi": [
+        1105,
+        635,
+        95,
+        45
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [2000, 3000]}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            2000,
+            3000
+          ]
+        }
+      ],
+      "display_name": "Combate"
     },
     {
       "id": "BATTLE_AUTO_REPEAT",
-      "expected_next": ["BATTLE_ACTIVE", "EVENTO_INSTANCIA_RESULTADO", "WORLD_BOSS_VICTORY", "BATTLE_RESULT_SCREEN", "EVENTO_INSTANCIA_HUB"],
+      "expected_next": [
+        "BATTLE_ACTIVE",
+        "EVENTO_INSTANCIA_RESULTADO",
+        "WORLD_BOSS_VICTORY",
+        "BATTLE_RESULT_SCREEN",
+        "EVENTO_INSTANCIA_HUB"
+      ],
       "detect_template": "battle/battle_pause.png",
       "threshold": 0.82,
-      "roi": [10, 55, 90, 75],
+      "roi": [
+        10,
+        55,
+        90,
+        75
+      ],
       "actions": [
-        {"action": "wait", "wait_ms": [2000, 3000]}
-      ]
+        {
+          "action": "wait",
+          "wait_ms": [
+            2000,
+            3000
+          ]
+        }
+      ],
+      "display_name": "Combate (Auto-Repetição)"
     },
     {
       "id": "FORMATION_SCREEN",
-      "expected_next": ["BATTLE_ACTIVE", "BATTLE_AUTO_REPEAT", "WORLD_BOSS_SCREEN", "EVENTO_INSTANCIA_HUB"],
+      "expected_next": [
+        "BATTLE_ACTIVE",
+        "BATTLE_AUTO_REPEAT",
+        "WORLD_BOSS_SCREEN",
+        "EVENTO_INSTANCIA_HUB"
+      ],
       "detect_template": "battle/escalacao_title.png",
       "threshold": 0.82,
-      "roi": [60, 42, 160, 60],
+      "roi": [
+        60,
+        42,
+        160,
+        60
+      ],
       "actions": [
-        {"if_template": "battle/btn_iniciar_batalha.png", "threshold": 0.82, "roi": [960, 520, 260, 175], "action": "tap", "wait_ms": [3000, 4000]},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [2200, 2800]}
-      ]
+        {
+          "if_template": "battle/btn_iniciar_batalha.png",
+          "threshold": 0.82,
+          "roi": [
+            960,
+            520,
+            260,
+            175
+          ],
+          "action": "tap",
+          "wait_ms": [
+            3000,
+            4000
+          ],
+          "label": "Iniciando batalha"
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            240,
+            40,
+            110,
+            65
+          ],
+          "wait_ms": [
+            2200,
+            2800
+          ]
+        }
+      ],
+      "display_name": "Combate"
     },
     {
       "id": "WORLD_BOSS_SCREEN",
-      "expected_next": ["FORMATION_SCREEN", "BATTLE_ACTIVE", "LOBBY", "COMBAT_HUB"],
+      "expected_next": [
+        "FORMATION_SCREEN",
+        "BATTLE_ACTIVE",
+        "LOBBY",
+        "COMBAT_HUB"
+      ],
       "detect_template": "combat/world_boss_title.png",
       "threshold": 0.82,
-      "roi": [60, 42, 205, 60],
+      "roi": [
+        60,
+        42,
+        205,
+        60
+      ],
       "actions": [
-        {"if_template": "combat/world_boss_glow_top.png", "threshold": 0.82, "roi": [920, 188, 100, 34], "action": "tap_point", "point": [970, 238], "once": true, "wait_ms": [900, 1400]},
-        {"if_template": "combat/world_boss_glow_top.png", "threshold": 0.82, "roi": [1002, 188, 100, 34], "action": "tap_point", "point": [1052, 238], "once": true, "wait_ms": [900, 1400]},
-        {"if_template": "combat/world_boss_glow_top.png", "threshold": 0.82, "roi": [1084, 188, 100, 34], "action": "tap_point", "point": [1134, 238], "once": true, "wait_ms": [900, 1400]},
-        {"if_template": "combat/world_boss_glow_top.png", "threshold": 0.82, "roi": [1165, 188, 100, 34], "action": "tap_point", "point": [1214, 238], "once": true, "wait_ms": [900, 1400]},
-        {"if_template": "combat/btn_desafiar.png", "threshold": 0.82, "roi": [960, 575, 225, 75], "action": "tap", "once": true, "wait_ms": [2000, 2600]},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "wait_ms": [2200, 2800], "wait_stable": true}
-      ]
+        {
+          "if_template": "combat/world_boss_glow_top.png",
+          "threshold": 0.82,
+          "roi": [
+            920,
+            188,
+            100,
+            34
+          ],
+          "action": "tap_point",
+          "point": [
+            970,
+            238
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1400
+          ],
+          "label": "Resgatando dano"
+        },
+        {
+          "if_template": "combat/world_boss_glow_top.png",
+          "threshold": 0.82,
+          "roi": [
+            1002,
+            188,
+            100,
+            34
+          ],
+          "action": "tap_point",
+          "point": [
+            1052,
+            238
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1400
+          ],
+          "label": "Resgatando dano"
+        },
+        {
+          "if_template": "combat/world_boss_glow_top.png",
+          "threshold": 0.82,
+          "roi": [
+            1084,
+            188,
+            100,
+            34
+          ],
+          "action": "tap_point",
+          "point": [
+            1134,
+            238
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1400
+          ],
+          "label": "Resgatando dano"
+        },
+        {
+          "if_template": "combat/world_boss_glow_top.png",
+          "threshold": 0.82,
+          "roi": [
+            1165,
+            188,
+            100,
+            34
+          ],
+          "action": "tap_point",
+          "point": [
+            1214,
+            238
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1400
+          ],
+          "label": "Resgatando dano"
+        },
+        {
+          "if_template": "combat/btn_desafiar.png",
+          "threshold": 0.82,
+          "roi": [
+            960,
+            575,
+            225,
+            75
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            2000,
+            2600
+          ],
+          "label": "Desafiando chefe"
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            240,
+            40,
+            110,
+            65
+          ],
+          "wait_ms": [
+            2200,
+            2800
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Chefe Mundial"
     },
     {
       "id": "CERCO_BUFF_MODAL",
-      "expected_next": ["CERCO_SCREEN", "CERCO_STAGE_MODAL"],
+      "expected_next": [
+        "CERCO_SCREEN",
+        "CERCO_STAGE_MODAL"
+      ],
       "detect_template": "combat/cerco_buff_title.png",
       "threshold": 0.82,
-      "roi": [175, 98, 270, 60],
+      "roi": [
+        175,
+        98,
+        270,
+        60
+      ],
       "actions": [
-        {"action": "tap", "target_template": "combat/btn_cerco_buff_confirmar.png", "threshold": 0.82, "roi": [529, 509, 222, 83], "once": true, "wait_ms": [1200, 1800], "verify_effect": true, "verify_roi": [175, 98, 270, 60], "verify_min_diff": 4.0, "verify_delay_ms": 600}
-      ]
+        {
+          "action": "tap",
+          "target_template": "combat/btn_cerco_buff_confirmar.png",
+          "threshold": 0.82,
+          "roi": [
+            529,
+            509,
+            222,
+            83
+          ],
+          "once": true,
+          "wait_ms": [
+            1200,
+            1800
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            175,
+            98,
+            270,
+            60
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600
+        }
+      ],
+      "display_name": "Cerco Rompido"
     },
     {
       "id": "CERCO_STAGE_MODAL",
-      "expected_next": ["CERCO_SCREEN", "CERCO_BUFF_MODAL"],
+      "expected_next": [
+        "CERCO_SCREEN",
+        "CERCO_BUFF_MODAL"
+      ],
       "detect_template": "combat/cerco_stage_title.png",
       "threshold": 0.82,
-      "roi": [265, 115, 330, 70],
+      "roi": [
+        265,
+        115,
+        330,
+        70
+      ],
       "actions": [
-        {"if_template": "combat/btn_varredura.png", "threshold": 0.82, "roi": [420, 485, 210, 75], "action": "tap", "wait_ms": [1200, 1800], "verify_effect": true, "verify_roi": [420, 485, 210, 75], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
-        {"action": "tap", "target_template": "combat/btn_cerco_stage_x.png", "threshold": 0.8, "roi": [940, 115, 80, 70], "set_flag": "cerco_done", "wait_ms": [900, 1300]}
-      ]
+        {
+          "if_template": "combat/btn_varredura.png",
+          "threshold": 0.82,
+          "roi": [
+            420,
+            485,
+            210,
+            75
+          ],
+          "action": "tap",
+          "wait_ms": [
+            1200,
+            1800
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            420,
+            485,
+            210,
+            75
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "verify_retries": 1,
+          "label": "Varredura"
+        },
+        {
+          "action": "tap",
+          "target_template": "combat/btn_cerco_stage_x.png",
+          "threshold": 0.8,
+          "roi": [
+            940,
+            115,
+            80,
+            70
+          ],
+          "set_flag": "cerco_done",
+          "wait_ms": [
+            900,
+            1300
+          ]
+        }
+      ],
+      "display_name": "Cerco Rompido"
     },
     {
       "id": "CERCO_SCREEN",
-      "expected_next": ["CERCO_STAGE_MODAL", "CERCO_BUFF_MODAL", "COMBAT_HUB"],
+      "expected_next": [
+        "CERCO_STAGE_MODAL",
+        "CERCO_BUFF_MODAL",
+        "COMBAT_HUB"
+      ],
       "detect_template": "combat/cerco_title.png",
       "threshold": 0.82,
-      "roi": [60, 45, 190, 55],
+      "roi": [
+        60,
+        45,
+        190,
+        55
+      ],
       "actions": [
-        {"if_flag": "cerco_done", "action": "tap_point", "point": [44, 62], "wait_ms": [900, 1300], "wait_stable": true},
-        {"if_template": "combat/cerco_active_arrow.png", "threshold": 0.78, "roi": [15, 85, 1240, 380], "action": "tap", "tap_offset": [0, 68], "wait_ms": [1100, 1600]},
-        {"action": "swipe", "from": [900, 350], "to": [480, 350], "duration_ms": 680, "max_runs": 7, "wait_ms": [800, 1000]},
-        {"action": "tap_point", "point": [44, 62], "wait_ms": [900, 1300], "wait_stable": true}
-      ]
+        {
+          "if_flag": "cerco_done",
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "combat/cerco_active_arrow.png",
+          "threshold": 0.78,
+          "roi": [
+            15,
+            85,
+            1240,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            0,
+            68
+          ],
+          "wait_ms": [
+            1100,
+            1600
+          ]
+        },
+        {
+          "action": "swipe",
+          "from": [
+            900,
+            350
+          ],
+          "to": [
+            480,
+            350
+          ],
+          "duration_ms": 680,
+          "max_runs": 7,
+          "wait_ms": [
+            800,
+            1000
+          ]
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Cerco Rompido"
     },
     {
       "id": "DESAFIO_FORCA_STAGE",
-      "expected_next": ["DESAFIO_FORCA_HUB"],
+      "expected_next": [
+        "DESAFIO_FORCA_HUB"
+      ],
       "detect_template": "combat/forca_stage_pc_total.png",
       "threshold": 0.82,
-      "roi": [315, 555, 155, 70],
+      "roi": [
+        315,
+        555,
+        155,
+        70
+      ],
       "actions": [
-        {"if_template": "combat/forca_stage_claimed_check.png", "threshold": 0.85, "roi": [360, 285, 90, 65], "action": "tap_point", "point": [44, 62], "wait_ms": [1200, 1700]},
-        {"if_template": "combat/forca_btn_varredura.png", "threshold": 0.84, "roi": [1060, 555, 210, 80], "action": "tap", "max_runs": 12, "wait_ms": [1500, 2200]},
-        {"action": "tap_point", "point": [44, 62], "wait_ms": [1200, 1700]}
-      ]
+        {
+          "if_template": "combat/forca_stage_claimed_check.png",
+          "threshold": 0.85,
+          "roi": [
+            360,
+            285,
+            90,
+            65
+          ],
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            1200,
+            1700
+          ]
+        },
+        {
+          "if_template": "combat/forca_btn_varredura.png",
+          "threshold": 0.84,
+          "roi": [
+            1060,
+            555,
+            210,
+            80
+          ],
+          "action": "tap",
+          "max_runs": 12,
+          "wait_ms": [
+            1500,
+            2200
+          ],
+          "label": "Varredura"
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            1200,
+            1700
+          ]
+        }
+      ],
+      "display_name": "Desafio de Força"
     },
     {
       "id": "DESAFIO_FORCA_HUB",
-      "expected_next": ["DESAFIO_FORCA_STAGE", "COMBAT_HUB"],
+      "expected_next": [
+        "DESAFIO_FORCA_STAGE",
+        "COMBAT_HUB"
+      ],
       "detect_template": "combat/forca_title.png",
       "threshold": 0.82,
-      "roi": [60, 42, 205, 55],
+      "roi": [
+        60,
+        42,
+        205,
+        55
+      ],
       "actions": [
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [15, 180, 345, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [15, 180, 345, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [15, 180, 345, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [320, 180, 440, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg_ex.png", "threshold": 0.88, "roi": [320, 180, 440, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri.png", "threshold": 0.85, "roi": [725, 180, 455, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_anteiku_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["mon", "thu", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_aogiri_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["tue", "fri", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"if_template": "combat/forca_gift_unclaimed.png", "target_template": "combat/forca_tab_ccg_ex.png", "threshold": 0.88, "roi": [725, 180, 455, 395], "if_days": ["wed", "sat", "sun"], "action": "tap", "once": true, "wait_ms": [1400, 1900]},
-        {"action": "swipe", "from": [900, 350], "to": [450, 350], "duration_ms": 800, "max_runs": 4, "wait_ms": [1100, 1400]},
-        {"action": "tap_point", "point": [44, 62], "wait_ms": [900, 1300], "wait_stable": true}
-      ]
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_anteiku.png",
+          "threshold": 0.88,
+          "roi": [
+            15,
+            180,
+            345,
+            395
+          ],
+          "if_days": [
+            "mon",
+            "thu",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_aogiri.png",
+          "threshold": 0.85,
+          "roi": [
+            15,
+            180,
+            345,
+            395
+          ],
+          "if_days": [
+            "tue",
+            "fri",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_ccg.png",
+          "threshold": 0.88,
+          "roi": [
+            15,
+            180,
+            345,
+            395
+          ],
+          "if_days": [
+            "wed",
+            "sat",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_anteiku.png",
+          "threshold": 0.88,
+          "roi": [
+            320,
+            180,
+            440,
+            395
+          ],
+          "if_days": [
+            "mon",
+            "thu",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_aogiri.png",
+          "threshold": 0.85,
+          "roi": [
+            320,
+            180,
+            440,
+            395
+          ],
+          "if_days": [
+            "tue",
+            "fri",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_ccg.png",
+          "threshold": 0.88,
+          "roi": [
+            320,
+            180,
+            440,
+            395
+          ],
+          "if_days": [
+            "wed",
+            "sat",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_anteiku_ex.png",
+          "threshold": 0.88,
+          "roi": [
+            320,
+            180,
+            440,
+            395
+          ],
+          "if_days": [
+            "mon",
+            "thu",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_aogiri_ex.png",
+          "threshold": 0.88,
+          "roi": [
+            320,
+            180,
+            440,
+            395
+          ],
+          "if_days": [
+            "tue",
+            "fri",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_ccg_ex.png",
+          "threshold": 0.88,
+          "roi": [
+            320,
+            180,
+            440,
+            395
+          ],
+          "if_days": [
+            "wed",
+            "sat",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_anteiku.png",
+          "threshold": 0.88,
+          "roi": [
+            725,
+            180,
+            455,
+            395
+          ],
+          "if_days": [
+            "mon",
+            "thu",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_aogiri.png",
+          "threshold": 0.85,
+          "roi": [
+            725,
+            180,
+            455,
+            395
+          ],
+          "if_days": [
+            "tue",
+            "fri",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_ccg.png",
+          "threshold": 0.88,
+          "roi": [
+            725,
+            180,
+            455,
+            395
+          ],
+          "if_days": [
+            "wed",
+            "sat",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_anteiku_ex.png",
+          "threshold": 0.88,
+          "roi": [
+            725,
+            180,
+            455,
+            395
+          ],
+          "if_days": [
+            "mon",
+            "thu",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_aogiri_ex.png",
+          "threshold": 0.88,
+          "roi": [
+            725,
+            180,
+            455,
+            395
+          ],
+          "if_days": [
+            "tue",
+            "fri",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "if_template": "combat/forca_gift_unclaimed.png",
+          "target_template": "combat/forca_tab_ccg_ex.png",
+          "threshold": 0.88,
+          "roi": [
+            725,
+            180,
+            455,
+            395
+          ],
+          "if_days": [
+            "wed",
+            "sat",
+            "sun"
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1400,
+            1900
+          ]
+        },
+        {
+          "action": "swipe",
+          "from": [
+            900,
+            350
+          ],
+          "to": [
+            450,
+            350
+          ],
+          "duration_ms": 800,
+          "max_runs": 4,
+          "wait_ms": [
+            1100,
+            1400
+          ]
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Desafio de Força"
     },
     {
       "id": "COMISSAO_CONCLUIDA_SCREEN",
-      "expected_next": ["COMISSAO_HUB"],
+      "expected_next": [
+        "COMISSAO_HUB"
+      ],
       "detect_template": "combat/comissao_concluida_title.png",
       "threshold": 0.84,
-      "roi": [50, 115, 245, 115],
+      "roi": [
+        50,
+        115,
+        245,
+        115
+      ],
       "actions": [
-        {"action": "tap_point", "point": [920, 645], "wait_ms": [1200, 1700]}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            920,
+            645
+          ],
+          "wait_ms": [
+            1200,
+            1700
+          ]
+        }
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMISSAO_ENVIO_SCREEN",
-      "expected_next": ["COMISSAO_HUB", "COMISSAO_CONCLUIDA_SCREEN"],
+      "expected_next": [
+        "COMISSAO_HUB",
+        "COMISSAO_CONCLUIDA_SCREEN"
+      ],
       "detect_template": "combat/comissao_envio_title.png",
       "threshold": 0.84,
-      "roi": [55, 40, 230, 60],
+      "roi": [
+        55,
+        40,
+        230,
+        60
+      ],
       "financial_guard": true,
       "actions": [
-        {"if_template": "combat/comissao_btn_conclusao_rapida.png", "threshold": 0.85, "roi": [60, 580, 230, 80], "action": "tap_point", "point": [44, 62], "bypass_financial_guard": true, "wait_ms": [1200, 1700]},
-        {"if_template": "combat/comissao_btn_varredura.png", "threshold": 0.85, "roi": [58, 582, 208, 74], "action": "tap", "wait_ms": [1000, 1500], "verify_effect": true, "verify_roi": [58, 582, 208, 74], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
-        {"if_template": "combat/comissao_btn_auto.png", "threshold": 0.85, "roi": [58, 582, 208, 74], "action": "tap", "once": true, "per_visit": true, "wait_ms": [450, 750], "verify_effect": true, "verify_roi": [250, 582, 206, 74], "verify_min_diff": 3.5, "verify_delay_ms": 400},
-        {"if_template": "combat/comissao_btn_enviar_red.png", "threshold": 0.72, "roi": [250, 582, 206, 74], "action": "tap", "once": true, "per_visit": true, "wait_ms": [2000, 2600], "verify_effect": true, "verify_roi": [250, 582, 206, 74], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
-        {"action": "tap_point", "point": [44, 62], "bypass_financial_guard": true, "wait_ms": [1200, 1700]}
-      ]
+        {
+          "if_template": "combat/comissao_btn_conclusao_rapida.png",
+          "threshold": 0.85,
+          "roi": [
+            60,
+            580,
+            230,
+            80
+          ],
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "bypass_financial_guard": true,
+          "wait_ms": [
+            1200,
+            1700
+          ]
+        },
+        {
+          "if_template": "combat/comissao_btn_varredura.png",
+          "threshold": 0.85,
+          "roi": [
+            58,
+            582,
+            208,
+            74
+          ],
+          "action": "tap",
+          "wait_ms": [
+            1000,
+            1500
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            58,
+            582,
+            208,
+            74
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "verify_retries": 1,
+          "label": "Varredura"
+        },
+        {
+          "if_template": "combat/comissao_btn_auto.png",
+          "threshold": 0.85,
+          "roi": [
+            58,
+            582,
+            208,
+            74
+          ],
+          "action": "tap",
+          "once": true,
+          "per_visit": true,
+          "wait_ms": [
+            450,
+            750
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            250,
+            582,
+            206,
+            74
+          ],
+          "verify_min_diff": 3.5,
+          "verify_delay_ms": 400
+        },
+        {
+          "if_template": "combat/comissao_btn_enviar_red.png",
+          "threshold": 0.72,
+          "roi": [
+            250,
+            582,
+            206,
+            74
+          ],
+          "action": "tap",
+          "once": true,
+          "per_visit": true,
+          "wait_ms": [
+            2000,
+            2600
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            250,
+            582,
+            206,
+            74
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "verify_retries": 1,
+          "label": "Enviando missão"
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "bypass_financial_guard": true,
+          "wait_ms": [
+            1200,
+            1700
+          ]
+        }
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMISSAO_PREVIEW_MODAL",
-      "expected_next": ["COMISSAO_ENVIO_SCREEN", "COMISSAO_HUB"],
+      "expected_next": [
+        "COMISSAO_ENVIO_SCREEN",
+        "COMISSAO_HUB"
+      ],
       "detect_template": "combat/comissao_btn_receber_tarefa.png",
       "threshold": 0.84,
-      "roi": [480, 530, 320, 130],
+      "roi": [
+        480,
+        530,
+        320,
+        130
+      ],
       "actions": [
-        {"action": "tap", "wait_ms": [600, 900]}
-      ]
+        {
+          "action": "tap",
+          "wait_ms": [
+            600,
+            900
+          ]
+        }
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "TAREFA_URGENTE_SCREEN",
-      "expected_next": ["COMISSAO_HUB"],
+      "expected_next": [
+        "COMISSAO_HUB"
+      ],
       "detect_template": "combat/urgente_title.png",
       "threshold": 0.84,
-      "roi": [55, 40, 230, 70],
+      "roi": [
+        55,
+        40,
+        230,
+        70
+      ],
       "actions": [
-        {"if_template": "combat/btn_varredura.png", "threshold": 0.82, "roi": [820, 580, 230, 85], "action": "tap", "once": true, "per_visit": true, "wait_ms": [1400, 2000], "verify_effect": true, "verify_roi": [820, 580, 230, 85], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
-        {"action": "tap_point", "point": [44, 62], "wait_ms": [1400, 2000]}
-      ]
+        {
+          "if_template": "combat/btn_varredura.png",
+          "threshold": 0.82,
+          "roi": [
+            820,
+            580,
+            230,
+            85
+          ],
+          "action": "tap",
+          "once": true,
+          "per_visit": true,
+          "wait_ms": [
+            1400,
+            2000
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            820,
+            580,
+            230,
+            85
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "verify_retries": 1
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            1400,
+            2000
+          ]
+        }
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMISSAO_HUB",
-      "expected_next": ["COMISSAO_PREVIEW_MODAL", "COMISSAO_CONCLUIDA_SCREEN", "COMISSAO_ENVIO_SCREEN", "TAREFA_URGENTE_SCREEN", "COMBAT_HUB"],
+      "expected_next": [
+        "COMISSAO_PREVIEW_MODAL",
+        "COMISSAO_CONCLUIDA_SCREEN",
+        "COMISSAO_ENVIO_SCREEN",
+        "TAREFA_URGENTE_SCREEN",
+        "COMBAT_HUB"
+      ],
       "detect_template": "combat/comissao_title.png",
       "threshold": 0.84,
-      "roi": [55, 40, 155, 60],
+      "roi": [
+        55,
+        40,
+        155,
+        60
+      ],
       "actions": [
-        {"if_template": "combat/comissao_atencao_overlay.png", "threshold": 0.78, "roi": [410, 290, 470, 140], "action": "wait_until", "until_template": "combat/comissao_urgente_perigo.png", "until_threshold": 0.96, "until_roi": [255, 220, 175, 95], "timeout_ms": 6000, "poll_ms": 300, "wait_ms": [0, 0]},
-        {"if_template": "combat/comissao_urgente_perigo.png", "threshold": 0.88, "roi": [255, 220, 175, 95], "action": "tap", "wait_ms": [1200, 1800]},
-        {"if_template": "combat/comissao_btn_resgatar_tudo.png", "threshold": 0.84, "roi": [665, 540, 195, 65], "action": "tap", "wait_ms": [1200, 1800], "verify_effect": true, "verify_roi": [665, 540, 195, 65], "verify_min_diff": 4.0, "verify_delay_ms": 600, "verify_retries": 1},
-        {"if_template": "combat/comissao_badge_concluido.png", "threshold": 0.78, "roi": [460, 160, 600, 380], "action": "tap", "wait_ms": [1100, 1600]},
-        {"if_template": "combat/comissao_card_sss_espadas.png", "threshold": 0.85, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_card_sss_avail.png", "threshold": 0.9, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_badge_boss.png", "threshold": 0.85, "roi": [460, 160, 600, 380], "action": "tap", "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_badge_especial_dourado.png", "threshold": 0.85, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [35, 65], "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_badge_especial_cinza.png", "threshold": 0.85, "roi": [460, 160, 600, 380], "action": "tap", "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_card_ss_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_card_s_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_card_a_avail.png", "threshold": 0.92, "roi": [460, 160, 600, 380], "action": "tap", "tap_offset": [-10, 32], "wait_ms": [600, 900]},
-        {"if_template": "combat/comissao_em_expedicao.png", "threshold": 0.82, "roi": [460, 160, 600, 380], "badge_template": "combat/comissao_paradeiro_coelhinho.png", "badge_threshold": 0.8, "badge_offset_roi": [-15, 20, 140, 110], "action": "wait_until", "until_template": "combat/comissao_badge_concluido.png", "until_threshold": 0.78, "until_roi": [460, 160, 600, 380], "timeout_ms": 6000, "poll_ms": 350, "wait_ms": [0, 0], "once": true, "per_visit": true},
-        {"action": "tap_point", "point": [44, 62], "dim_roi": [25, 55, 40, 35], "dim_max_luma": 38.0, "wait_ms": [900, 1300], "wait_stable": true}
-      ]
+        {
+          "if_template": "combat/comissao_atencao_overlay.png",
+          "threshold": 0.78,
+          "roi": [
+            410,
+            290,
+            470,
+            140
+          ],
+          "action": "wait_until",
+          "until_template": "combat/comissao_urgente_perigo.png",
+          "until_threshold": 0.96,
+          "until_roi": [
+            255,
+            220,
+            175,
+            95
+          ],
+          "timeout_ms": 6000,
+          "poll_ms": 300,
+          "wait_ms": [
+            0,
+            0
+          ]
+        },
+        {
+          "if_template": "combat/comissao_urgente_perigo.png",
+          "threshold": 0.88,
+          "roi": [
+            255,
+            220,
+            175,
+            95
+          ],
+          "action": "tap",
+          "wait_ms": [
+            1200,
+            1800
+          ]
+        },
+        {
+          "if_template": "combat/comissao_btn_resgatar_tudo.png",
+          "threshold": 0.84,
+          "roi": [
+            665,
+            540,
+            195,
+            65
+          ],
+          "action": "tap",
+          "wait_ms": [
+            1200,
+            1800
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            665,
+            540,
+            195,
+            65
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "verify_retries": 1
+        },
+        {
+          "if_template": "combat/comissao_badge_concluido.png",
+          "threshold": 0.78,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "wait_ms": [
+            1100,
+            1600
+          ]
+        },
+        {
+          "if_template": "combat/comissao_card_sss_espadas.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -10,
+            32
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_card_sss_avail.png",
+          "threshold": 0.9,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -10,
+            32
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_badge_boss.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_badge_especial_dourado.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            35,
+            65
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_badge_especial_cinza.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_card_ss_avail.png",
+          "threshold": 0.92,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -10,
+            32
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_card_s_avail.png",
+          "threshold": 0.92,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -10,
+            32
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_card_a_avail.png",
+          "threshold": 0.92,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -10,
+            32
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_em_expedicao.png",
+          "threshold": 0.82,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "badge_template": "combat/comissao_paradeiro_coelhinho.png",
+          "badge_threshold": 0.8,
+          "badge_offset_roi": [
+            -15,
+            20,
+            140,
+            110
+          ],
+          "action": "wait_until",
+          "until_template": "combat/comissao_badge_concluido.png",
+          "until_threshold": 0.78,
+          "until_roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "timeout_ms": 6000,
+          "poll_ms": 350,
+          "wait_ms": [
+            0,
+            0
+          ],
+          "once": true,
+          "per_visit": true
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMBAT_HUB",
-      "expected_next": ["COMISSAO_HUB", "DESAFIO_FORCA_HUB", "CERCO_BUFF_MODAL", "CERCO_SCREEN", "WORLD_BOSS_SCREEN", "LOBBY"],
+      "expected_next": [
+        "COMISSAO_HUB",
+        "DESAFIO_FORCA_HUB",
+        "CERCO_BUFF_MODAL",
+        "CERCO_SCREEN",
+        "WORLD_BOSS_SCREEN",
+        "LOBBY"
+      ],
       "detect_template": "combat/combat_title.png",
       "threshold": 0.82,
-      "roi": [50, 35, 165, 65],
+      "roi": [
+        50,
+        35,
+        165,
+        65
+      ],
       "actions": [
-        {"if_template": "combat/btn_missao.png", "threshold": 0.82, "roi": [120, 240, 175, 65], "action": "tap", "once": true, "wait_ms": [1000, 1400], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 35, 165, 65], "verify_min_diff": 4.0, "verify_delay_ms": 600},
-        {"if_flag": "comissao_recheck", "if_template": "combat/comissao_concluido_badge.png", "threshold": 0.80, "roi": [30, 195, 240, 65], "action": "tap", "target_template": "combat/btn_missao.png", "target_threshold": 0.82, "target_roi": [120, 240, 175, 65], "max_runs": 2, "clear_flags": ["comissao_recheck"], "wait_ms": [1000, 1400], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 35, 165, 65], "verify_min_diff": 4.0, "verify_delay_ms": 600},
-        {"if_template": "combat/btn_desafio_forca.png", "threshold": 0.82, "roi": [880, 550, 205, 65], "action": "tap", "once": true, "wait_ms": [1000, 1400], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 35, 165, 65], "verify_min_diff": 4.0, "verify_delay_ms": 600},
-        {"if_template": "combat/btn_cerco_rompido.png", "threshold": 0.82, "roi": [840, 310, 230, 75], "action": "tap", "once": true, "wait_ms": [1000, 1400], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 35, 165, 65], "verify_min_diff": 4.0, "verify_delay_ms": 600},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "combat_done", "clear_flags": ["comissao_recheck"], "wait_ms": [1200, 1600], "wait_stable": true}
-      ]
+        {
+          "if_template": "combat/btn_missao.png",
+          "threshold": 0.82,
+          "roi": [
+            120,
+            240,
+            175,
+            65
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            35,
+            165,
+            65
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600
+        },
+        {
+          "if_flag": "comissao_recheck",
+          "if_template": "combat/comissao_concluido_badge.png",
+          "threshold": 0.8,
+          "roi": [
+            30,
+            195,
+            240,
+            65
+          ],
+          "action": "tap",
+          "target_template": "combat/btn_missao.png",
+          "target_threshold": 0.82,
+          "target_roi": [
+            120,
+            240,
+            175,
+            65
+          ],
+          "max_runs": 2,
+          "clear_flags": [
+            "comissao_recheck"
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            35,
+            165,
+            65
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600
+        },
+        {
+          "if_template": "combat/btn_desafio_forca.png",
+          "threshold": 0.82,
+          "roi": [
+            880,
+            550,
+            205,
+            65
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            35,
+            165,
+            65
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600
+        },
+        {
+          "if_template": "combat/btn_cerco_rompido.png",
+          "threshold": 0.82,
+          "roi": [
+            840,
+            310,
+            230,
+            75
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            35,
+            165,
+            65
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            240,
+            40,
+            110,
+            65
+          ],
+          "set_flag": "combat_done",
+          "clear_flags": [
+            "comissao_recheck"
+          ],
+          "wait_ms": [
+            1200,
+            1600
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Hub de Combate"
     },
     {
       "id": "EVENTO_INSTANCIA_CONFIG",
-      "expected_next": ["EVENTO_INSTANCIA_HUB"],
+      "expected_next": [
+        "EVENTO_INSTANCIA_HUB"
+      ],
       "detect_template": "combat/evento_instancia_config_title.png",
       "threshold": 0.84,
-      "roi": [390, 85, 250, 65],
+      "roi": [
+        390,
+        85,
+        250,
+        65
+      ],
       "actions": [
-        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.65, "ocr_max_number": 2, "action": "tap_point", "point": [805, 258], "wait_ms": [650, 850]},
-        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.65, "ocr_min_number": 4, "action": "tap_point", "point": [602, 258], "wait_ms": [650, 850]},
-        {"ocr_roi": [625, 240, 155, 36], "ocr_whitelist": "0123456789", "ocr_min_conf": 0.65, "ocr_min_number": 3, "ocr_max_number": 3, "action": "tap_point", "point": [630, 592], "wait_ms": [800, 1200]},
-        {"action": "wait", "wait_ms": [400, 600]}
-      ]
+        {
+          "ocr_roi": [
+            625,
+            240,
+            155,
+            36
+          ],
+          "ocr_whitelist": "0123456789",
+          "ocr_min_conf": 0.65,
+          "ocr_max_number": 2,
+          "action": "tap_point",
+          "point": [
+            805,
+            258
+          ],
+          "wait_ms": [
+            650,
+            850
+          ]
+        },
+        {
+          "ocr_roi": [
+            625,
+            240,
+            155,
+            36
+          ],
+          "ocr_whitelist": "0123456789",
+          "ocr_min_conf": 0.65,
+          "ocr_min_number": 4,
+          "action": "tap_point",
+          "point": [
+            602,
+            258
+          ],
+          "wait_ms": [
+            650,
+            850
+          ]
+        },
+        {
+          "ocr_roi": [
+            625,
+            240,
+            155,
+            36
+          ],
+          "ocr_whitelist": "0123456789",
+          "ocr_min_conf": 0.65,
+          "ocr_min_number": 3,
+          "ocr_max_number": 3,
+          "action": "tap_point",
+          "point": [
+            630,
+            592
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ]
+        },
+        {
+          "action": "wait",
+          "wait_ms": [
+            400,
+            600
+          ]
+        }
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "EVENTO_INSTANCIA_RESULTADO",
-      "expected_next": ["EVENTO_INSTANCIA_HUB"],
+      "expected_next": [
+        "EVENTO_INSTANCIA_HUB"
+      ],
       "detect_template": "combat/evento_instancia_resultado_title.png",
       "threshold": 0.84,
-      "roi": [20, 105, 530, 75],
+      "roi": [
+        20,
+        105,
+        530,
+        75
+      ],
       "actions": [
-        {"action": "tap_point", "point": [640, 660], "wait_ms": [1000, 1400], "wait_stable": true}
-      ]
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            660
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "EVENTO_INSTANCIA_HUB",
-      "expected_next": ["EVENTO_INSTANCIA_CONFIG", "FORMATION_SCREEN", "LOBBY"],
+      "expected_next": [
+        "EVENTO_INSTANCIA_CONFIG",
+        "FORMATION_SCREEN",
+        "LOBBY"
+      ],
       "detect_template": "combat/evento_instancia_title.png",
       "threshold": 0.84,
-      "roi": [55, 45, 230, 60],
+      "roi": [
+        55,
+        45,
+        230,
+        60
+      ],
       "actions": [
-        {"unless_template": "combat/evento_instancia_inferno_gift.png", "unless_threshold": 0.85, "unless_roi": [1045, 435, 170, 65], "action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "evento_instancia_done", "wait_ms": [1800, 2400], "wait_stable": true},
-        {"if_template": "combat/evento_instancia_auto_off.png", "threshold": 0.88, "roi": [585, 605, 90, 70], "action": "tap_point", "point": [555, 610], "wait_ms": [700, 1000]},
-        {"if_template": "combat/evento_instancia_auto_on.png", "threshold": 0.88, "roi": [585, 605, 90, 70], "action": "tap", "target_template": "combat/evento_instancia_btn_iniciar.png", "target_threshold": 0.84, "target_roi": [860, 575, 345, 80], "verify_effect": true, "verify_roi": [50, 35, 280, 65], "verify_min_diff": 4.0, "verify_delay_ms": 1600, "verify_retries": 1, "wait_ms": [1400, 2000], "wait_stable": true},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "evento_instancia_done", "wait_ms": [1800, 2400], "wait_stable": true}
-      ]
+        {
+          "unless_template": "combat/evento_instancia_inferno_gift.png",
+          "unless_threshold": 0.85,
+          "unless_roi": [
+            1045,
+            435,
+            170,
+            65
+          ],
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            240,
+            40,
+            110,
+            65
+          ],
+          "set_flag": "evento_instancia_done",
+          "wait_ms": [
+            1800,
+            2400
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "combat/evento_instancia_auto_off.png",
+          "threshold": 0.88,
+          "roi": [
+            585,
+            605,
+            90,
+            70
+          ],
+          "action": "tap_point",
+          "point": [
+            555,
+            610
+          ],
+          "wait_ms": [
+            700,
+            1000
+          ]
+        },
+        {
+          "if_template": "combat/evento_instancia_auto_on.png",
+          "threshold": 0.88,
+          "roi": [
+            585,
+            605,
+            90,
+            70
+          ],
+          "action": "tap",
+          "target_template": "combat/evento_instancia_btn_iniciar.png",
+          "target_threshold": 0.84,
+          "target_roi": [
+            860,
+            575,
+            345,
+            80
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            35,
+            280,
+            65
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 1600,
+          "verify_retries": 1,
+          "wait_ms": [
+            1400,
+            2000
+          ],
+          "wait_stable": true
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            240,
+            40,
+            110,
+            65
+          ],
+          "set_flag": "evento_instancia_done",
+          "wait_ms": [
+            1800,
+            2400
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "EVENTO_TEMPO_LIMITADO_HUB",
-      "expected_next": ["EVENTO_INSTANCIA_HUB", "LOBBY"],
+      "expected_next": [
+        "EVENTO_INSTANCIA_HUB",
+        "LOBBY"
+      ],
       "detect_template": "combat/evento_tempo_limitado_title.png",
       "threshold": 0.84,
-      "roi": [55, 40, 220, 65],
+      "roi": [
+        55,
+        40,
+        220,
+        65
+      ],
       "actions": [
-        {"if_template": "combat/evento_instancia_gift_badge.png", "threshold": 0.82, "roi": [1110, 235, 95, 85], "action": "tap_point", "point": [840, 380], "wait_ms": [1400, 2000], "wait_stable": true},
-        {"action": "tap", "target_template": "common/btn_home.png", "roi": [240, 40, 110, 65], "set_flag": "evento_instancia_done", "wait_ms": [1800, 2400], "wait_stable": true}
-      ]
+        {
+          "if_template": "combat/evento_instancia_gift_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            1110,
+            235,
+            95,
+            85
+          ],
+          "action": "tap_point",
+          "point": [
+            840,
+            380
+          ],
+          "wait_ms": [
+            1400,
+            2000
+          ],
+          "wait_stable": true
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            240,
+            40,
+            110,
+            65
+          ],
+          "set_flag": "evento_instancia_done",
+          "wait_ms": [
+            1800,
+            2400
+          ],
+          "wait_stable": true
+        }
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "LOBBY",
       "is_root": true,
-      "expected_next": ["COMBAT_HUB", "WORLD_BOSS_SCREEN", "EVENTO_TEMPO_LIMITADO_HUB"],
+      "expected_next": [
+        "COMBAT_HUB",
+        "WORLD_BOSS_SCREEN",
+        "EVENTO_TEMPO_LIMITADO_HUB"
+      ],
       "detect_template": "lobby/lobby_anchor.png",
       "threshold": 0.8,
-      "roi": [280, 95, 130, 55],
+      "roi": [
+        280,
+        95,
+        130,
+        55
+      ],
       "halt_on_dimmed_nav": true,
       "actions": [
-        {"if_template": "common/red_alert_badge.png", "threshold": 0.82, "roi": [918, 102, 52, 50], "action": "tap_point", "point": [900, 150], "once": true, "wait_ms": [2000, 2600]},
-        {"if_template": "lobby/banner_desafiavel.png", "threshold": 0.85, "roi": [1070, 115, 150, 55], "action": "tap", "unless_flag": "evento_instancia_done", "verify_effect": true, "verify_roi": [50, 38, 220, 70], "verify_min_diff": 4.0, "verify_delay_ms": 600, "wait_ms": [1800, 2400], "wait_stable": true},
-        {"if_template": "lobby/btn_combate.png", "threshold": 0.85, "roi": [835, 225, 165, 80], "action": "tap", "unless_flag": "combat_done", "wait_ms": [1800, 2400], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 38, 220, 70], "verify_min_diff": 4.0, "verify_delay_ms": 600},
-        {"if_flag": "combat_done", "if_template": "combat/lobby_combate_concluido.png", "threshold": 0.85, "roi": [835, 205, 130, 50], "action": "tap", "target_template": "lobby/btn_combate.png", "target_threshold": 0.85, "target_roi": [835, 225, 165, 80], "max_runs": 2, "set_flag": "comissao_recheck", "reset_action_counts_for_states": ["COMISSAO_HUB", "COMISSAO_ENVIO_SCREEN", "TAREFA_URGENTE_SCREEN"], "wait_ms": [1800, 2400], "wait_stable": true, "verify_effect": true, "verify_roi": [50, 38, 220, 70], "verify_min_diff": 4.0, "verify_delay_ms": 600},
-        {"action": "wait", "once": true, "wait_ms": [400, 600]},
-        {"action": "finish"}
-      ]
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            918,
+            102,
+            52,
+            50
+          ],
+          "action": "tap_point",
+          "point": [
+            900,
+            150
+          ],
+          "once": true,
+          "wait_ms": [
+            2000,
+            2600
+          ]
+        },
+        {
+          "if_template": "lobby/banner_desafiavel.png",
+          "threshold": 0.85,
+          "roi": [
+            1070,
+            115,
+            150,
+            55
+          ],
+          "action": "tap",
+          "unless_flag": "evento_instancia_done",
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            38,
+            220,
+            70
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "wait_ms": [
+            1800,
+            2400
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "lobby/btn_combate.png",
+          "threshold": 0.85,
+          "roi": [
+            835,
+            225,
+            165,
+            80
+          ],
+          "action": "tap",
+          "unless_flag": "combat_done",
+          "wait_ms": [
+            1800,
+            2400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            38,
+            220,
+            70
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600
+        },
+        {
+          "if_flag": "combat_done",
+          "if_template": "combat/lobby_combate_concluido.png",
+          "threshold": 0.85,
+          "roi": [
+            835,
+            205,
+            130,
+            50
+          ],
+          "action": "tap",
+          "target_template": "lobby/btn_combate.png",
+          "target_threshold": 0.85,
+          "target_roi": [
+            835,
+            225,
+            165,
+            80
+          ],
+          "max_runs": 2,
+          "set_flag": "comissao_recheck",
+          "reset_action_counts_for_states": [
+            "COMISSAO_HUB",
+            "COMISSAO_ENVIO_SCREEN",
+            "TAREFA_URGENTE_SCREEN"
+          ],
+          "wait_ms": [
+            1800,
+            2400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            38,
+            220,
+            70
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "label": "Reentrando em Comissões"
+        },
+        {
+          "action": "wait",
+          "once": true,
+          "wait_ms": [
+            400,
+            600
+          ]
+        },
+        {
+          "action": "finish"
+        }
+      ],
+      "display_name": "Lobby"
     }
   ]
 }

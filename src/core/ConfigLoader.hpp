@@ -14,6 +14,9 @@ struct DeviceConfig {
     int expectedWidth = 1280;
     int expectedHeight = 720;
     std::string templatesDir = "assets/templates";
+    std::string telemetryUrl;
+    std::string telemetryToken;
+    int telemetryHeartbeatSec = 5;
 };
 
 class ConfigLoader {

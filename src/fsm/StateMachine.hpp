@@ -18,6 +18,7 @@ namespace tgbot {
 
 class AdbController;
 class Randomizer;
+class StatusTracker;
 
 enum class RunResult {
     Success = 0,
@@ -31,7 +32,8 @@ public:
                  ScreenDetector& detector,
                  Randomizer& rng,
                  ICombatHandler* combatHandler = nullptr,
-                 IOcrEngine* ocrEngine = nullptr);
+                 IOcrEngine* ocrEngine = nullptr,
+                 StatusTracker* statusTracker = nullptr);
 
     RunResult run(const RoutineDef& routine, int maxIterations = 0);
     void requestStop() noexcept;
@@ -94,9 +96,11 @@ private:
 
     struct ActionExecMeta {
         std::string actionId;
+        std::string actionLabel;
         std::string blockReason;
         cv::Mat blockedFrame;
         bool blockedOnRetry = false;
+        bool effectConfirmed = false;
         bool trackStagnation = false;
         bool verifyUsed = false;
         bool verifyFailed = false;
@@ -142,6 +146,7 @@ private:
     Randomizer& rng_;
     ICombatHandler* combatHandler_ = nullptr;
     IOcrEngine* ocrEngine_ = nullptr;
+    StatusTracker* statusTracker_ = nullptr;
     std::atomic<bool> stopRequested_{false};
 };
 

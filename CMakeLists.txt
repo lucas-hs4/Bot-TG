@@ -17,6 +17,7 @@ add_executable(tgbot
     src/core/AdbController.cpp
     src/core/ConfigLoader.cpp
     src/core/CliOptions.cpp
+    src/core/StatusTracker.cpp
     src/vision/ScreenDetector.cpp
     src/vision/TesseractOcrEngine.cpp
     src/fsm/RoutineDef.cpp
@@ -35,6 +36,7 @@ target_link_libraries(tgbot PRIVATE
     opencv_highgui
     nlohmann_json::nlohmann_json
     Tesseract::libtesseract
+    winhttp
 )
 
 if(MSVC)

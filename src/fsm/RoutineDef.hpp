@@ -46,6 +46,7 @@ struct ActionDef {
     std::string ifPrevState;
 
     ActionType type = ActionType::TapDetected;
+    std::string label;
     std::string targetTemplate;
     double targetThreshold = -1.0;
     cv::Rect targetRoi;
@@ -98,6 +99,8 @@ struct ActionDef {
 
 struct StateDef {
     std::string id;
+    std::string displayName;
+    bool silentTelemetry = false;
     std::string detectTemplate;
     double threshold = -1.0;
     cv::Rect roi;

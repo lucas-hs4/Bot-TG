@@ -1,5 +1,6 @@
 #include "core/ConfigLoader.hpp"
 
+#include <algorithm>
 #include <fstream>
 
 #include "core/Logger.hpp"
@@ -37,6 +38,9 @@ std::optional<DeviceConfig> ConfigLoader::loadDeviceConfig(const std::filesystem
         cfg.expectedWidth = j.value("expected_width", 1280);
         cfg.expectedHeight = j.value("expected_height", 720);
         cfg.templatesDir = j.value("templates_dir", "assets/templates");
+        cfg.telemetryUrl = j.value("telemetry_url", "");
+        cfg.telemetryToken = j.value("telemetry_token", "");
+        cfg.telemetryHeartbeatSec = std::max(1, j.value("telemetry_heartbeat_sec", 5));
         return cfg;
     } catch (const nlohmann::json::exception& e) {
         Logger::instance().error("Campos invalidos em device.json: " + std::string(e.what()));

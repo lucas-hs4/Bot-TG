@@ -40,7 +40,8 @@
             1800
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "LOADING_SCENE_SCREEN",
@@ -61,7 +62,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "AUTO_REPEAT_NEXT_BATTLE",
@@ -81,7 +83,8 @@
             1600
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "AUTO_REPEAT_VICTORY_OVERLAY",
@@ -101,7 +104,8 @@
             1600
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_CELULA_RECOMENDADA",
@@ -126,7 +130,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_REWARD",
@@ -171,7 +176,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_TITULO_OBTIDO",
@@ -196,7 +202,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_COMBATE_TEMPO_REAL",
@@ -231,7 +238,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_IR_PARA_EVENTO",
@@ -256,7 +264,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "URGENTE_EMERGENCIA_CONCLUIDA",
@@ -280,7 +289,8 @@
             1500
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "LOGIN_BEGINNER",
@@ -304,7 +314,8 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "LOGIN_7DAYS",
@@ -328,7 +339,8 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "RECRUIT_SKIP",
@@ -348,7 +360,8 @@
             1500
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "AFK_REWARD_MODAL",
@@ -376,7 +389,8 @@
             1500
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_LIMITED_OFFER",
@@ -404,7 +418,8 @@
             1400
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "COMISSAO_VARREDURA_CONFIRM",
@@ -432,7 +447,8 @@
             2200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "COMISSAO_ATUALIZAR_CANCEL",
@@ -460,7 +476,9 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": false,
+      "display_name": "Comissões (Bloqueio Atualizar)"
     },
     {
       "id": "DECOMPOR_CONFIRM_MODAL",
@@ -488,7 +506,8 @@
             1900
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_RECRUIT_DIAMANTES",
@@ -511,9 +530,12 @@
             800,
             1200
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Cancelando gasto de diamantes"
         }
-      ]
+      ],
+      "silent_telemetry": false,
+      "display_name": "Recrutamento (Bloqueio Diamantes)"
     },
     {
       "id": "POPUP_RECRUIT_BILHETE",
@@ -537,7 +559,8 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_DICA",
@@ -565,7 +588,8 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "FONTE_CONFIRM_MODAL",
@@ -616,7 +640,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "GOLD_SELL_MODAL",
@@ -757,7 +782,8 @@
           "wait_ms": [
             900,
             1300
-          ]
+          ],
+          "label": "Vendendo por ouro"
         },
         {
           "action": "tap",
@@ -774,7 +800,9 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": false,
+      "display_name": "Venda de Itens por Ouro"
     },
     {
       "id": "ENERGY_REFILL_MODAL",
@@ -811,7 +839,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_NOVOS_LEILOES",
@@ -839,7 +868,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_CONVITE_SUSPENDER",
@@ -860,7 +890,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_PACOTE_CORRENTE",
@@ -899,7 +930,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     },
     {
       "id": "POPUP_ASSISTENCIA_EQUIPE",
@@ -940,7 +972,9 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": false,
+      "display_name": "Assistência de Equipe"
     },
     {
       "id": "POPUP_SUPERACAO_BATALHA",
@@ -965,7 +999,9 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "silent_telemetry": false,
+      "display_name": "Superação de Batalha"
     },
     {
       "id": "MODAL_RED_X_EXIT",
@@ -985,7 +1021,8 @@
             1200
           ]
         }
-      ]
+      ],
+      "silent_telemetry": true
     }
   ],
   "states": [
@@ -1009,9 +1046,11 @@
           "wait_ms": [
             4500,
             5500
-          ]
+          ],
+          "label": "Abrindo jogo"
         }
-      ]
+      ],
+      "display_name": "Inicialização"
     },
     {
       "id": "BOOT_LOADING_SCREEN",
@@ -1035,7 +1074,8 @@
             2000
           ]
         }
-      ]
+      ],
+      "display_name": "Inicialização"
     },
     {
       "id": "TITLE_SCREEN",
@@ -1056,9 +1096,11 @@
           "wait_ms": [
             3000,
             4500
-          ]
+          ],
+          "label": "Entrando no servidor"
         }
-      ]
+      ],
+      "display_name": "Inicialização"
     },
     {
       "id": "WORLD_BOSS_VICTORY",
@@ -1090,7 +1132,8 @@
             2400
           ]
         }
-      ]
+      ],
+      "display_name": "Chefe Mundial"
     },
     {
       "id": "BATTLE_RESULT_SCREEN",
@@ -1120,7 +1163,8 @@
             2400
           ]
         }
-      ]
+      ],
+      "display_name": "Combate"
     },
     {
       "id": "BATTLE_ACTIVE",
@@ -1146,7 +1190,8 @@
             3000
           ]
         }
-      ]
+      ],
+      "display_name": "Combate"
     },
     {
       "id": "BATTLE_AUTO_REPEAT",
@@ -1173,7 +1218,8 @@
             3000
           ]
         }
-      ]
+      ],
+      "display_name": "Combate (Auto-Repetição)"
     },
     {
       "id": "FORMATION_SCREEN",
@@ -1205,7 +1251,8 @@
           "wait_ms": [
             3000,
             4000
-          ]
+          ],
+          "label": "Iniciando batalha"
         },
         {
           "action": "tap",
@@ -1221,7 +1268,8 @@
             2800
           ]
         }
-      ]
+      ],
+      "display_name": "Combate"
     },
     {
       "id": "WORLD_BOSS_SCREEN",
@@ -1258,7 +1306,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando dano"
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1278,7 +1327,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando dano"
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1298,7 +1348,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando dano"
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1318,7 +1369,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando dano"
         },
         {
           "if_template": "combat/btn_desafiar.png",
@@ -1334,7 +1386,8 @@
           "wait_ms": [
             2000,
             2600
-          ]
+          ],
+          "label": "Desafiando chefe"
         },
         {
           "action": "tap",
@@ -1351,7 +1404,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Chefe Mundial"
     },
     {
       "id": "CERCO_BUFF_MODAL",
@@ -1393,7 +1447,8 @@
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600
         }
-      ]
+      ],
+      "display_name": "Cerco Rompido"
     },
     {
       "id": "CERCO_STAGE_MODAL",
@@ -1433,7 +1488,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Varredura"
         },
         {
           "action": "tap",
@@ -1451,7 +1507,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "display_name": "Cerco Rompido"
     },
     {
       "id": "CERCO_SCREEN",
@@ -1530,7 +1587,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Cerco Rompido"
     },
     {
       "id": "DESAFIO_FORCA_STAGE",
@@ -1579,7 +1637,8 @@
           "wait_ms": [
             1500,
             2200
-          ]
+          ],
+          "label": "Varredura"
         },
         {
           "action": "tap_point",
@@ -1592,7 +1651,8 @@
             1700
           ]
         }
-      ]
+      ],
+      "display_name": "Desafio de Força"
     },
     {
       "id": "DESAFIO_FORCA_HUB",
@@ -1968,7 +2028,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Desafio de Força"
     },
     {
       "id": "COMISSAO_CONCLUIDA_SCREEN",
@@ -1995,7 +2056,8 @@
             1700
           ]
         }
-      ]
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMISSAO_ENVIO_SCREEN",
@@ -2056,7 +2118,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Varredura"
         },
         {
           "if_template": "combat/comissao_btn_auto.png",
@@ -2109,7 +2172,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Enviando missão"
         },
         {
           "action": "tap_point",
@@ -2123,7 +2187,8 @@
             1700
           ]
         }
-      ]
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMISSAO_PREVIEW_MODAL",
@@ -2147,7 +2212,8 @@
             900
           ]
         }
-      ]
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "TAREFA_URGENTE_SCREEN",
@@ -2201,7 +2267,8 @@
             2000
           ]
         }
-      ]
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMISSAO_HUB",
@@ -2499,7 +2566,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Comissões"
     },
     {
       "id": "COMBAT_HUB",
@@ -2655,7 +2723,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Hub de Combate"
     },
     {
       "id": "EVENTO_INSTANCIA_CONFIG",
@@ -2739,7 +2808,8 @@
             600
           ]
         }
-      ]
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "EVENTO_INSTANCIA_RESULTADO",
@@ -2767,7 +2837,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "EVENTO_INSTANCIA_HUB",
@@ -2878,7 +2949,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Evento de Instância"
     },
     {
       "id": "RETURN_EVENT",
@@ -2948,7 +3020,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "@red_alert",
@@ -2985,7 +3058,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "@red_alert",
@@ -3022,7 +3096,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "@red_alert",
@@ -3059,7 +3134,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensa"
         },
         {
           "action": "tap",
@@ -3076,7 +3152,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Eventos Especiais"
     },
     {
       "id": "CURRENT_BATTLE",
@@ -3107,7 +3184,8 @@
             600,
             900
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Abrindo baú"
         },
         {
           "if_template": "battle/btn_idle_chest_collect.png",
@@ -3123,7 +3201,8 @@
           "wait_ms": [
             1000,
             1500
-          ]
+          ],
+          "label": "Abrindo baú"
         },
         {
           "if_template": "battle/tab_idle_gain_alert.png",
@@ -3181,7 +3260,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Batalha Corrente"
     },
     {
       "id": "TWIN_BATTLE",
@@ -3230,7 +3310,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Batalha Corrente"
     },
     {
       "id": "LAUNCH_CELEBRATION",
@@ -3300,7 +3381,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "@red_alert",
@@ -3356,7 +3438,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "@red_alert",
@@ -3393,7 +3476,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Eventos Especiais"
     },
     {
       "id": "SHOP_PACKAGE_MODAL",
@@ -3424,7 +3508,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando pacote grátis"
         },
         {
           "action": "tap",
@@ -3443,7 +3528,8 @@
           "bypass_financial_guard": true
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Loja"
     },
     {
       "id": "SHOP_LIMITED_PASS",
@@ -3477,7 +3563,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3514,7 +3601,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3551,7 +3639,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3588,7 +3677,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3624,7 +3714,8 @@
           "wait_ms": [
             1400,
             1900
-          ]
+          ],
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3688,7 +3779,8 @@
           ],
           "dim_max_luma": 70.0
         }
-      ]
+      ],
+      "display_name": "Loja — Passes"
     },
     {
       "id": "SHOP_CARNIVAL_PASS",
@@ -3722,7 +3814,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3759,7 +3852,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3796,7 +3890,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3833,7 +3928,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3869,7 +3965,8 @@
           "wait_ms": [
             1400,
             1900
-          ]
+          ],
+          "label": "Resgatando recompensas do passe"
         },
         {
           "action": "tap_point",
@@ -3913,7 +4010,8 @@
           ],
           "dim_max_luma": 70.0
         }
-      ]
+      ],
+      "display_name": "Loja — Passes"
     },
     {
       "id": "SHOP_TASK_PASS",
@@ -3947,7 +4045,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -3984,7 +4083,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -4021,7 +4121,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -4058,7 +4159,8 @@
             1000,
             1300
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -4094,7 +4196,8 @@
           "wait_ms": [
             1400,
             1900
-          ]
+          ],
+          "label": "Resgatando recompensas do passe"
         },
         {
           "if_template": "@red_alert",
@@ -4138,7 +4241,8 @@
           ],
           "dim_max_luma": 70.0
         }
-      ]
+      ],
+      "display_name": "Loja — Passes"
     },
     {
       "id": "SHOP_SCREEN",
@@ -4172,7 +4276,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando pacote grátis"
         },
         {
           "if_template": "shop/btn_evento_gratuito.png",
@@ -4188,7 +4293,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando pacote grátis"
         },
         {
           "if_template": "shop/btn_gratis_purple.png",
@@ -4204,7 +4310,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando pacote grátis"
         },
         {
           "if_template": "shop/vip_available_today.png",
@@ -4446,7 +4553,8 @@
           "bypass_financial_guard": true
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Loja"
     },
     {
       "id": "EVENT_MISSIONS_MODAL",
@@ -4477,7 +4585,8 @@
           "wait_ms": [
             800,
             1200
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "events/tab_missao_conq.png",
@@ -4509,7 +4618,8 @@
           "wait_ms": [
             800,
             1200
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "action": "tap",
@@ -4526,7 +4636,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "display_name": "Eventos"
     },
     {
       "id": "EVENT_GRANDES_OFERTAS",
@@ -4575,7 +4686,8 @@
           ]
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Eventos"
     },
     {
       "id": "TREASURE_KEY_EXCHANGE_MODAL",
@@ -4611,7 +4723,8 @@
             900,
             1400
           ],
-          "bypass_financial_guard": true
+          "bypass_financial_guard": true,
+          "label": "Trocando chaves grátis"
         },
         {
           "action": "tap",
@@ -4629,7 +4742,8 @@
           ]
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Eventos"
     },
     {
       "id": "EVENT_CARDS_SCREEN",
@@ -4716,7 +4830,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Eventos"
     },
     {
       "id": "AGITE_MISSOES_MODAL",
@@ -4747,7 +4862,8 @@
           "wait_ms": [
             900,
             1300
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "@red_alert",
@@ -4784,7 +4900,8 @@
           "wait_ms": [
             900,
             1300
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "action": "tap_point",
@@ -4798,7 +4915,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Eventos"
     },
     {
       "id": "PACOTE_CRIACAO_MODAL",
@@ -4847,7 +4965,8 @@
           "bypass_financial_guard": true
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Eventos"
     },
     {
       "id": "EVENT_SCREEN",
@@ -4936,7 +5055,8 @@
           "wait_ms": [
             1000,
             1500
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "events/btn_chain_resgatar_glow.png",
@@ -4952,7 +5072,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "events/btn_roda_girar_gratuito.png",
@@ -4968,7 +5089,8 @@
           "wait_ms": [
             2500,
             3200
-          ]
+          ],
+          "label": "Giro grátis"
         },
         {
           "if_template": "@red_alert",
@@ -5436,7 +5558,8 @@
           "bypass_financial_guard": true
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Eventos"
     },
     {
       "id": "CHAR_DAILY_PLAN_SCREEN",
@@ -5467,7 +5590,8 @@
           "wait_ms": [
             1000,
             1400
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "action": "swipe",
@@ -5501,7 +5625,8 @@
           "wait_ms": [
             1000,
             1400
-          ]
+          ],
+          "label": "Resgatando recompensa"
         },
         {
           "if_template": "events/plano_glow_top.png",
@@ -5814,7 +5939,8 @@
             1900
           ]
         }
-      ]
+      ],
+      "display_name": "Eventos Especiais"
     },
     {
       "id": "CHAR_EVENT_SCREEN",
@@ -5866,7 +5992,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Eventos Especiais"
     },
     {
       "id": "MISSOES_FASE_SCREEN",
@@ -5897,7 +6024,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando missões"
         },
         {
           "action": "tap_point",
@@ -5910,7 +6038,8 @@
             1900
           ]
         }
-      ]
+      ],
+      "display_name": "Exploração / Desconstrução"
     },
     {
       "id": "DESCONSTRUCAO_SUCESSO_MODAL",
@@ -5938,7 +6067,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Exploração / Desconstrução"
     },
     {
       "id": "DESCONSTRUCAO_SCREEN",
@@ -5993,7 +6123,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 1000,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando baú da sorte"
         },
         {
           "if_template": "events/desconstrucao_0_de_2.png",
@@ -6019,7 +6150,8 @@
             40,
             35
           ],
-          "dim_max_luma": 38.0
+          "dim_max_luma": 38.0,
+          "label": "Desconstrução"
         },
         {
           "if_template": "events/btn_desconstrucao_red.png",
@@ -6043,7 +6175,8 @@
             40,
             35
           ],
-          "dim_max_luma": 38.0
+          "dim_max_luma": 38.0,
+          "label": "Desconstrução"
         },
         {
           "action": "tap_point",
@@ -6077,7 +6210,8 @@
           ],
           "dim_max_luma": 38.0
         }
-      ]
+      ],
+      "display_name": "Exploração / Desconstrução"
     },
     {
       "id": "EXPLORACAO_VARREDURA_MODAL",
@@ -6108,7 +6242,8 @@
           "wait_ms": [
             2000,
             2400
-          ]
+          ],
+          "label": "Varredura"
         },
         {
           "action": "tap_point",
@@ -6121,7 +6256,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "display_name": "Exploração / Desconstrução"
     },
     {
       "id": "EXPLORACAO_SCREEN",
@@ -6214,7 +6350,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Exploração / Desconstrução"
     },
     {
       "id": "INCENTIVE_EVENT",
@@ -6345,7 +6482,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Eventos Especiais"
     },
     {
       "id": "GUILD_BOSS_SELECT_PLAYER_MODAL",
@@ -6409,7 +6547,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_BOSS_INFO_MODAL",
@@ -6493,7 +6632,8 @@
             1300
           ]
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_BOSS_DEFEATED",
@@ -6522,7 +6662,8 @@
             1700
           ]
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_BOSS_POINTS",
@@ -6550,7 +6691,8 @@
             1900
           ]
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_BOSS_REWARD_MAP_PAGE2",
@@ -6736,7 +6878,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_BOSS_REWARD_MAP",
@@ -6906,7 +7049,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_SUPPLIES_SCREEN",
@@ -6950,7 +7094,8 @@
             1900
           ]
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_FORTALEZA_MODAL",
@@ -6982,7 +7127,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_FORTALEZA_REWARD_MODAL",
@@ -7037,7 +7183,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "GUILD_SCREEN",
@@ -7113,7 +7260,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Organização"
     },
     {
       "id": "MAIL_SCREEN",
@@ -7152,7 +7300,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando correio"
         },
         {
           "if_template": "@red_alert",
@@ -7219,7 +7368,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando correio"
         },
         {
           "action": "tap",
@@ -7236,7 +7386,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Correio"
     },
     {
       "id": "ANTEIKU_SCREEN",
@@ -7283,7 +7434,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Anteiku"
     },
     {
       "id": "ANTEIKU_CAIXA",
@@ -7323,7 +7475,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Recebendo caixa"
         },
         {
           "action": "tap",
@@ -7340,7 +7493,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Anteiku"
     },
     {
       "id": "MISSIONS_WEEKLY_SCREEN",
@@ -7381,7 +7535,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando missões"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7401,7 +7556,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7421,7 +7577,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7441,7 +7598,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7461,7 +7619,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7481,7 +7640,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7501,7 +7661,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "if_template": "missions/weekly_glow_top.png",
@@ -7521,7 +7682,8 @@
           "wait_ms": [
             900,
             1400
-          ]
+          ],
+          "label": "Resgatando baú semanal"
         },
         {
           "action": "tap",
@@ -7538,7 +7700,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Missões"
     },
     {
       "id": "MISSIONS_SCREEN",
@@ -7598,7 +7761,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando missões"
         },
         {
           "if_template": "@red_alert",
@@ -7635,7 +7799,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Missões"
     },
     {
       "id": "FRIENDS_SCREEN",
@@ -7661,7 +7826,8 @@
           "wait_ms": [
             1000,
             1200
-          ]
+          ],
+          "label": "Enviando corações"
         },
         {
           "if_template": "friends/icon_heart_send_red.png",
@@ -7682,7 +7848,8 @@
             200,
             600
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Enviando corações"
         },
         {
           "action": "tap_point",
@@ -7695,7 +7862,8 @@
             200,
             600
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "label": "Resgatando corações"
         },
         {
           "action": "tap",
@@ -7712,7 +7880,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Amigos"
     },
     {
       "id": "ASSISTANT_RESULTS_MODAL",
@@ -7743,9 +7912,11 @@
           "wait_ms": [
             1200,
             1800
-          ]
+          ],
+          "label": "Concluindo assistente"
         }
-      ]
+      ],
+      "display_name": "Assistente"
     },
     {
       "id": "ASSISTANT_DAILY_TAB",
@@ -7787,7 +7958,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Executando assistente"
         },
         {
           "action": "tap",
@@ -7805,7 +7977,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Assistente"
     },
     {
       "id": "ASSISTANT_SCREEN",
@@ -7851,7 +8024,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Assistente"
     },
     {
       "id": "RECRUIT_RESULT_SCREEN",
@@ -7876,7 +8050,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Recrutamento"
     },
     {
       "id": "RECRUIT_SCREEN",
@@ -7911,7 +8086,8 @@
           "wait_ms": [
             600,
             900
-          ]
+          ],
+          "label": "Recrutamento grátis"
         },
         {
           "if_template": "recruit/btn_recrutar_x10_bilhete.png",
@@ -7939,7 +8115,8 @@
           "wait_ms": [
             800,
             1200
-          ]
+          ],
+          "label": "Recrutamento x10 (bilhete)"
         },
         {
           "if_template": "recruit/badge_gratis_x1.png",
@@ -7959,7 +8136,8 @@
           "wait_ms": [
             1000,
             1500
-          ]
+          ],
+          "label": "Recrutamento grátis"
         },
         {
           "if_template": "@red_alert",
@@ -7998,7 +8176,8 @@
           "bypass_financial_guard": true
         }
       ],
-      "financial_guard": true
+      "financial_guard": true,
+      "display_name": "Recrutamento"
     },
     {
       "id": "RANKING_SCREEN",
@@ -8028,7 +8207,8 @@
           "wait_ms": [
             1000,
             1500
-          ]
+          ],
+          "label": "Resgatando classificação"
         },
         {
           "action": "tap",
@@ -8045,7 +8225,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Classificação"
     },
     {
       "id": "CARNIVAL_SWEEP_RESULT_MODAL",
@@ -8087,7 +8268,8 @@
             1700
           ]
         }
-      ]
+      ],
+      "display_name": "Carnaval"
     },
     {
       "id": "CARNIVAL_REGIONAL_SCREEN",
@@ -8124,7 +8306,8 @@
           "wait_ms": [
             1400,
             2000
-          ]
+          ],
+          "label": "Varredura regional"
         },
         {
           "if_template": "carnival/regional_red_dot.png",
@@ -8158,7 +8341,8 @@
             2200
           ]
         }
-      ]
+      ],
+      "display_name": "Carnaval"
     },
     {
       "id": "CARNIVAL_MISSIONS_SCREEN",
@@ -8199,7 +8383,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando missões"
         },
         {
           "action": "tap_point",
@@ -8212,7 +8397,8 @@
             2200
           ]
         }
-      ]
+      ],
+      "display_name": "Carnaval"
     },
     {
       "id": "CARNIVAL_HUB",
@@ -8296,7 +8482,8 @@
             2400
           ]
         }
-      ]
+      ],
+      "display_name": "Carnaval"
     },
     {
       "id": "EM_LOTE_MODAL",
@@ -8403,7 +8590,8 @@
             1500
           ]
         }
-      ]
+      ],
+      "display_name": "Investigação / Resgate RC"
     },
     {
       "id": "RESGATE_RC_SCREEN",
@@ -8522,7 +8710,8 @@
             550,
             90
           ],
-          "verify_min_diff": 5.0
+          "verify_min_diff": 5.0,
+          "label": "Decompondo células"
         },
         {
           "action": "wait",
@@ -8545,7 +8734,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Investigação / Resgate RC"
     },
     {
       "id": "INVESTIGACAO_SCREEN",
@@ -8590,7 +8780,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Investigação / Resgate RC"
     },
     {
       "id": "CONQUISTAS_LIST_SCREEN",
@@ -8633,7 +8824,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Resgatando conquistas"
         },
         {
           "action": "tap_point",
@@ -8647,7 +8839,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Conquistas"
     },
     {
       "id": "CONQUISTAS_HUB",
@@ -8784,7 +8977,8 @@
           ],
           "wait_stable": true
         }
-      ]
+      ],
+      "display_name": "Conquistas"
     },
     {
       "id": "LOBBY",
@@ -9425,7 +9619,8 @@
             70
           ],
           "verify_min_diff": 4.0,
-          "verify_delay_ms": 600
+          "verify_delay_ms": 600,
+          "label": "Reentrando em Comissões"
         },
         {
           "action": "wait",
@@ -9446,7 +9641,8 @@
             "CURRENT_BATTLE",
             "TWIN_BATTLE",
             "CONQUISTAS_HUB"
-          ]
+          ],
+          "label": "Iniciando 2ª passada"
         },
         {
           "if_template": "@red_alert",
@@ -9678,7 +9874,8 @@
         {
           "action": "finish"
         }
-      ]
+      ],
+      "display_name": "Lobby"
     }
   ]
 }
