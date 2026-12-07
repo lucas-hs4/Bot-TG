@@ -22,3 +22,11 @@ desktop.ini
 ROADMAP.md
 ARCHITECTURE.md
 AGENTS.md
+
+monitor/data/
+monitor/.env
+
+__pycache__/
+*.py[cod]
+
+README.md

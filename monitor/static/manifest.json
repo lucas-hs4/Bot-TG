@@ -1,0 +1,15 @@
+{
+  "name": "tg-btc-bot Monitor",
+  "short_name": "tgbot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#140b22",
+  "theme_color": "#2b0c4a",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

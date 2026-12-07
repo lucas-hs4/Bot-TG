@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2b0c4a">
+  <title>tg-btc-bot Monitor</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot" id="status-dot"></span>
+      <div>
+        <h1>tg-btc-bot</h1>
+        <span class="subtitle" id="status-subtitle">Carregando...</span>
+      </div>
+    </div>
+    <span class="badge" id="status-badge">IDLE</span>
+  </header>
+
+  <main class="container">
+    <section class="card alert-banner hidden" id="anomaly-banner">
+      <div class="alert-title">ANOMALY HALT DETECTADO</div>
+      <div class="alert-body" id="anomaly-details"></div>
+    </section>
+
+    <section class="card live-card">
+      <div class="card-header">
+        <h2>Status Ao Vivo</h2>
+        <span class="muted" id="live-updated">—</span>
+      </div>
+      <div class="activity-box" id="live-activity">Aguardando execução...</div>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="label">Rotina</span>
+          <span class="value" id="live-routine">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">Dia Lógico</span>
+          <span class="value" id="live-day">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">Tempo</span>
+          <span class="value" id="live-elapsed">0s</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">Iter / Ações</span>
+          <span class="value" id="live-counts">0 / 0</span>
+        </div>
+      </div>
+      <div class="nav-trail-wrap">
+        <span class="label">Trilha</span>
+        <code class="nav-trail" id="live-nav-trail">—</code>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Runs (24h)</h2>
+        <span class="muted" id="runs-count">0</span>
+      </div>
+      <div class="runs-list" id="runs-list">
+        <div class="empty">Nenhuma run registrada nas últimas 24h.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Timeline (24h)</h2>
+        <div class="filter-group">
+          <button class="filter-btn active" id="filter-all" type="button">Tudo</button>
+          <button class="filter-btn" id="filter-alerts" type="button">Apenas Alertas</button>
+        </div>
+      </div>
+      <ul class="timeline" id="timeline-list">
+        <li class="empty">Nenhum evento registrado nas últimas 24h.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
