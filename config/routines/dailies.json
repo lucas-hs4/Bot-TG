@@ -57,10 +57,9 @@
         {
           "action": "wait",
           "wait_ms": [
-            800,
-            1200
-          ],
-          "wait_stable": true
+            1000,
+            1400
+          ]
         }
       ],
       "silent_telemetry": true
@@ -663,10 +662,10 @@
       "detect_template": "common/energy_refill_title.png",
       "threshold": 0.85,
       "roi": [
-        200,
-        115,
-        320,
-        70
+        230,
+        86,
+        345,
+        85
       ],
       "actions": [
         {
@@ -1685,13 +1684,13 @@
           "label": "Resgatando recompensas do passe"
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.8,
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.72,
           "roi": [
             375,
             555,
-            60,
-            55
+            65,
+            65
           ],
           "action": "tap_point",
           "point": [
@@ -1739,7 +1738,14 @@
           "wait_ms": [
             900,
             1300
-          ]
+          ],
+          "dim_roi": [
+            500,
+            120,
+            280,
+            90
+          ],
+          "dim_max_luma": 70.0
         },
         {
           "action": "tap_point",
@@ -1936,13 +1942,13 @@
           "label": "Resgatando recompensas do passe"
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.8,
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.72,
           "roi": [
             375,
             555,
-            60,
-            55
+            65,
+            65
           ],
           "action": "tap_point",
           "point": [
@@ -2167,13 +2173,13 @@
           "label": "Resgatando recompensas do passe"
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.8,
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.72,
           "roi": [
             375,
             555,
-            60,
-            55
+            65,
+            65
           ],
           "action": "tap_point",
           "point": [
@@ -2221,7 +2227,14 @@
           "wait_ms": [
             900,
             1300
-          ]
+          ],
+          "dim_roi": [
+            500,
+            120,
+            280,
+            90
+          ],
+          "dim_max_luma": 70.0
         },
         {
           "action": "tap",
@@ -3029,20 +3042,28 @@
           "wait_stable": true
         },
         {
-          "if_template": "events/reembolso_tentativa_1.png",
-          "target_template": "events/btn_reembolso_atualizar.png",
+          "if_template": "events/btn_reembolso_atualizar.png",
           "threshold": 0.9,
           "roi": [
             855,
             575,
-            405,
-            75
+            180,
+            70
           ],
+          "ocr_roi": [
+            1223,
+            598,
+            25,
+            24
+          ],
+          "ocr_whitelist": "0123456789",
+          "ocr_min_number": 1,
+          "ocr_min_conf": 0.7,
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1200,
-            1700
+            900,
+            1200
           ]
         },
         {
@@ -3219,13 +3240,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             110,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3241,13 +3262,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             173,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3263,13 +3284,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             236,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3285,13 +3306,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             299,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3308,13 +3329,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             362,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3330,13 +3351,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             425,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3352,14 +3373,14 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
-            488,
-            62,
-            63
+            480,
+            48,
+            68
           ],
           "action": "tap",
           "tap_offset": [
@@ -3374,14 +3395,14 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
-            551,
-            62,
-            63
+            542,
+            48,
+            68
           ],
           "action": "tap",
           "tap_offset": [
@@ -3409,18 +3430,19 @@
           "set_flag": "event_swiped",
           "once": true,
           "wait_ms": [
-            500,
-            700
-          ]
+            600,
+            900
+          ],
+          "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "if_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             239,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3436,13 +3458,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "if_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             302,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3458,13 +3480,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "if_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             365,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3480,13 +3502,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "if_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             428,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3502,13 +3524,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "if_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             491,
-            62,
+            48,
             63
           ],
           "action": "tap",
@@ -3524,13 +3546,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_badge.png",
           "if_flag": "event_swiped",
-          "threshold": 0.85,
+          "threshold": 0.82,
           "roi": [
             210,
             554,
-            62,
+            48,
             63
           ],
           "action": "tap",

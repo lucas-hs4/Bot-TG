@@ -57,10 +57,9 @@
         {
           "action": "wait",
           "wait_ms": [
-            800,
-            1200
-          ],
-          "wait_stable": true
+            1000,
+            1400
+          ]
         }
       ],
       "silent_telemetry": true
@@ -286,10 +285,12 @@
           "wait_ms": [
             1000,
             1500
-          ]
+          ],
+          "label": "Concluída"
         }
       ],
-      "silent_telemetry": true
+      "silent_telemetry": false,
+      "display_name": "Missão Urgente"
     },
     {
       "id": "LOGIN_BEGINNER",
@@ -653,10 +654,10 @@
       "detect_template": "common/energy_refill_title.png",
       "threshold": 0.85,
       "roi": [
-        225,
-        120,
+        230,
+        86,
         345,
-        70
+        85
       ],
       "actions": [
         {
@@ -1406,7 +1407,11 @@
             210,
             80
           ],
-          "action": "tap",
+          "action": "tap_point",
+          "point": [
+            1168,
+            612
+          ],
           "max_runs": 12,
           "wait_ms": [
             1500,
@@ -2028,7 +2033,8 @@
           ],
           "verify_min_diff": 4.0,
           "verify_delay_ms": 600,
-          "verify_retries": 1
+          "verify_retries": 1,
+          "label": "Varredura"
         },
         {
           "action": "tap_point",
@@ -2042,7 +2048,8 @@
           ]
         }
       ],
-      "display_name": "Comissões"
+      "silent_telemetry": false,
+      "display_name": "Missão Urgente"
     },
     {
       "id": "COMISSAO_HUB",
