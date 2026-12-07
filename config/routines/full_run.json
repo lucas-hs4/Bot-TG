@@ -104,6 +104,31 @@
       ]
     },
     {
+      "id": "POPUP_CELULA_RECOMENDADA",
+      "detect_template": "common/popup_celula_recomendada.png",
+      "threshold": 0.85,
+      "roi": [
+        690,
+        558,
+        268,
+        94
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            814,
+            612
+          ],
+          "wait_ms": [
+            600,
+            900
+          ],
+          "wait_stable": true
+        }
+      ]
+    },
+    {
       "id": "POPUP_REWARD",
       "detect_template": "common/popup_rewards_obtained.png",
       "threshold": 0.78,
@@ -884,14 +909,55 @@
         380,
         225,
         495,
-        58
+        90
+      ],
+      "actions": [
+        {
+          "if_template": "common/btn_agradecer.png",
+          "threshold": 0.85,
+          "roi": [
+            530,
+            595,
+            220,
+            72
+          ],
+          "action": "tap",
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            562
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ]
+    },
+    {
+      "id": "POPUP_SUPERACAO_BATALHA",
+      "detect_template": "common/popup_superacao_batalha.png",
+      "threshold": 0.85,
+      "roi": [
+        5,
+        185,
+        630,
+        92
       ],
       "actions": [
         {
           "action": "tap_point",
           "point": [
             640,
-            562
+            512
           ],
           "wait_ms": [
             800,
@@ -1411,8 +1477,8 @@
             62
           ],
           "wait_ms": [
-            1800,
-            2400
+            900,
+            1300
           ],
           "wait_stable": true
         },
@@ -1459,8 +1525,8 @@
             62
           ],
           "wait_ms": [
-            1800,
-            2400
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -1897,8 +1963,8 @@
             62
           ],
           "wait_ms": [
-            1800,
-            2400
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -2005,8 +2071,8 @@
           "once": true,
           "per_visit": true,
           "wait_ms": [
-            900,
-            1400
+            450,
+            750
           ],
           "verify_effect": true,
           "verify_roi": [
@@ -2077,8 +2143,8 @@
         {
           "action": "tap",
           "wait_ms": [
-            1100,
-            1600
+            600,
+            900
           ]
         }
       ]
@@ -2236,36 +2302,6 @@
           ]
         },
         {
-          "if_template": "combat/comissao_badge_especial_cinza.png",
-          "threshold": 0.85,
-          "roi": [
-            460,
-            160,
-            600,
-            380
-          ],
-          "action": "tap",
-          "wait_ms": [
-            1100,
-            1600
-          ]
-        },
-        {
-          "if_template": "combat/comissao_badge_boss.png",
-          "threshold": 0.85,
-          "roi": [
-            460,
-            160,
-            600,
-            380
-          ],
-          "action": "tap",
-          "wait_ms": [
-            1100,
-            1600
-          ]
-        },
-        {
           "if_template": "combat/comissao_card_sss_espadas.png",
           "threshold": 0.85,
           "roi": [
@@ -2280,8 +2316,8 @@
             32
           ],
           "wait_ms": [
-            1100,
-            1600
+            600,
+            900
           ]
         },
         {
@@ -2299,8 +2335,57 @@
             32
           ],
           "wait_ms": [
-            1100,
-            1600
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_badge_boss.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_badge_especial_dourado.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            35,
+            65
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_badge_especial_cinza.png",
+          "threshold": 0.85,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "wait_ms": [
+            600,
+            900
           ]
         },
         {
@@ -2318,8 +2403,8 @@
             32
           ],
           "wait_ms": [
-            1100,
-            1600
+            600,
+            900
           ]
         },
         {
@@ -2337,8 +2422,8 @@
             32
           ],
           "wait_ms": [
-            1100,
-            1600
+            600,
+            900
           ]
         },
         {
@@ -2356,8 +2441,8 @@
             32
           ],
           "wait_ms": [
-            1100,
-            1600
+            600,
+            900
           ]
         },
         {
@@ -2409,8 +2494,8 @@
           ],
           "dim_max_luma": 38.0,
           "wait_ms": [
-            1800,
-            2400
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -2447,8 +2532,8 @@
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1800,
-            2400
+            1000,
+            1400
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -2485,8 +2570,8 @@
             "comissao_recheck"
           ],
           "wait_ms": [
-            1800,
-            2400
+            1000,
+            1400
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -2511,8 +2596,8 @@
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1800,
-            2400
+            1000,
+            1400
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -2537,8 +2622,8 @@
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1800,
-            2400
+            1000,
+            1400
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -2565,8 +2650,8 @@
             "comissao_recheck"
           ],
           "wait_ms": [
-            2200,
-            2800
+            1200,
+            1600
           ],
           "wait_stable": true
         }
@@ -2860,8 +2945,8 @@
           "action": "tap",
           "max_runs": 2,
           "wait_ms": [
-            2200,
-            2600
+            1000,
+            1300
           ],
           "wait_stable": true
         },
@@ -2897,8 +2982,8 @@
           "action": "tap",
           "max_runs": 2,
           "wait_ms": [
-            2200,
-            2600
+            1000,
+            1300
           ],
           "wait_stable": true
         },
@@ -2934,8 +3019,8 @@
           "action": "tap",
           "max_runs": 2,
           "wait_ms": [
-            2200,
-            2600
+            1000,
+            1300
           ],
           "wait_stable": true
         },
@@ -2971,8 +3056,8 @@
           "action": "tap",
           "max_runs": 3,
           "wait_ms": [
-            2200,
-            2600
+            1000,
+            1300
           ],
           "wait_stable": true
         },
@@ -2986,8 +3071,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -3091,8 +3176,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -3140,8 +3225,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -3303,8 +3388,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -3591,8 +3676,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true,
           "dim_roi": [
@@ -3816,8 +3901,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true,
           "dim_roi": [
@@ -4041,8 +4126,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true,
           "dim_roi": [
@@ -4354,8 +4439,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true,
           "bypass_financial_guard": true
@@ -4626,8 +4711,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -5344,8 +5429,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true,
           "bypass_financial_guard": true
@@ -5776,8 +5861,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -6255,8 +6340,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -6646,8 +6731,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -6816,8 +6901,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7023,8 +7108,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7146,8 +7231,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7193,8 +7278,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7250,8 +7335,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7448,8 +7533,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7545,8 +7630,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7622,8 +7707,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -7715,9 +7800,10 @@
             75
           ],
           "wait_ms": [
-            2200,
-            2800
-          ]
+            1000,
+            1400
+          ],
+          "wait_stable": true
         }
       ]
     },
@@ -7760,9 +7846,10 @@
             75
           ],
           "wait_ms": [
-            2200,
-            2800
-          ]
+            1000,
+            1400
+          ],
+          "wait_stable": true
         }
       ]
     },
@@ -7904,8 +7991,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true,
           "bypass_financial_guard": true
@@ -7953,8 +8040,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         }
@@ -8193,8 +8280,8 @@
             65
           ],
           "wait_ms": [
-            1400,
-            1900
+            900,
+            1300
           ],
           "wait_stable": true
         },
@@ -8506,6 +8593,200 @@
       ]
     },
     {
+      "id": "CONQUISTAS_LIST_SCREEN",
+      "detect_template": "conquistas/conq_list_title.png",
+      "threshold": 0.85,
+      "roi": [
+        660,
+        152,
+        185,
+        56
+      ],
+      "expected_next": [
+        "CONQUISTAS_HUB",
+        "LOBBY"
+      ],
+      "actions": [
+        {
+          "if_template": "conquistas/btn_resgatar_tudo.png",
+          "threshold": 0.85,
+          "roi": [
+            940,
+            572,
+            220,
+            82
+          ],
+          "action": "tap",
+          "max_runs": 2,
+          "per_visit": true,
+          "wait_ms": [
+            900,
+            1400
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            940,
+            572,
+            220,
+            82
+          ],
+          "verify_min_diff": 4.0,
+          "verify_delay_ms": 600,
+          "verify_retries": 1
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            44,
+            62
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        }
+      ]
+    },
+    {
+      "id": "CONQUISTAS_HUB",
+      "detect_template": "conquistas/conq_title.png",
+      "threshold": 0.85,
+      "roi": [
+        55,
+        42,
+        130,
+        64
+      ],
+      "expected_next": [
+        "CONQUISTAS_LIST_SCREEN",
+        "LOBBY"
+      ],
+      "actions": [
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            690,
+            120,
+            65,
+            65
+          ],
+          "action": "tap_point",
+          "point": [
+            655,
+            210
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            1025,
+            120,
+            65,
+            65
+          ],
+          "action": "tap_point",
+          "point": [
+            985,
+            210
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            855,
+            290,
+            65,
+            65
+          ],
+          "action": "tap_point",
+          "point": [
+            820,
+            360
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            695,
+            395,
+            65,
+            65
+          ],
+          "action": "tap_point",
+          "point": [
+            655,
+            485
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            1025,
+            395,
+            65,
+            65
+          ],
+          "action": "tap_point",
+          "point": [
+            985,
+            485
+          ],
+          "once": true,
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            220,
+            40,
+            130,
+            65
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        }
+      ]
+    },
+    {
       "id": "LOBBY",
       "detect_template": "lobby/lobby_anchor.png",
       "threshold": 0.8,
@@ -8537,6 +8818,7 @@
         "GUILD_SCREEN",
         "ANTEIKU_SCREEN",
         "MISSIONS_SCREEN",
+        "CONQUISTAS_HUB",
         "COMBAT_HUB",
         "WORLD_BOSS_SCREEN"
       ],
@@ -8558,8 +8840,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -8569,7 +8851,7 @@
             220,
             70
           ],
-          "verify_min_diff": 4.0,
+          "verify_min_diff": 1.5,
           "verify_delay_ms": 850
         },
         {
@@ -8610,8 +8892,8 @@
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8657,8 +8939,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8678,8 +8960,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8699,8 +8981,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8720,8 +9002,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8741,8 +9023,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8762,8 +9044,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8783,8 +9065,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8804,8 +9086,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8845,8 +9127,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8866,8 +9148,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "unless_flag": "iguaria_done",
@@ -8898,8 +9180,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "unless_flag": "iguaria_done",
@@ -8930,8 +9212,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8951,8 +9233,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8972,8 +9254,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -8993,8 +9275,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -9014,8 +9296,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -9031,8 +9313,8 @@
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -9057,8 +9339,8 @@
           "action": "tap",
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },
@@ -9078,15 +9360,36 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
+          ],
+          "wait_stable": true
+        },
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            615,
+            615,
+            60,
+            48
+          ],
+          "action": "tap_point",
+          "point": [
+            610,
+            650
+          ],
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
           ],
           "wait_stable": true
         },
         {
           "if_flag": "combat_done",
           "if_template": "combat/lobby_combate_concluido.png",
-          "threshold": 0.78,
+          "threshold": 0.85,
           "roi": [
             835,
             205,
@@ -9141,7 +9444,8 @@
             "LAUNCH_CELEBRATION",
             "RETURN_EVENT",
             "CURRENT_BATTLE",
-            "TWIN_BATTLE"
+            "TWIN_BATTLE",
+            "CONQUISTAS_HUB"
           ]
         },
         {
@@ -9160,8 +9464,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9182,8 +9486,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9204,8 +9508,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9226,8 +9530,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9248,8 +9552,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9270,8 +9574,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9292,8 +9596,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9314,8 +9618,30 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "if_flag": "lobby_pass2"
+        },
+        {
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
+          "roi": [
+            615,
+            615,
+            60,
+            48
+          ],
+          "action": "tap_point",
+          "point": [
+            610,
+            650
+          ],
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
           ],
           "wait_stable": true,
           "if_flag": "lobby_pass2"
@@ -9336,8 +9662,8 @@
           ],
           "once": true,
           "wait_ms": [
-            1200,
-            1600
+            700,
+            1000
           ],
           "wait_stable": true
         },

@@ -19,6 +19,7 @@ GLOBAL_ORDER = [
     "LOADING_SCENE_SCREEN",
     "AUTO_REPEAT_NEXT_BATTLE",
     "AUTO_REPEAT_VICTORY_OVERLAY",
+    "POPUP_CELULA_RECOMENDADA",
     "POPUP_REWARD",
     "POPUP_TITULO_OBTIDO",
     "POPUP_COMBATE_TEMPO_REAL",
@@ -172,7 +173,8 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
     act_batalha_corrente = find_d(lambda a: a.get("roi") == [1215, 455, 58, 70] and "if_flag" not in a)
     act_investigacao = find_d(lambda a: a.get("if_template") == "lobby/btn_investigacao.png")
     act_organizacao = find_d(lambda a: a.get("if_template") == "guild/btn_organizacao.png")
-    act_conquistas = find_d(lambda a: a.get("roi") == [522, 620, 46, 42])
+    act_anteiku_bar = find_d(lambda a: a.get("roi") == [522, 620, 46, 42])
+    act_conquistas = find_d(lambda a: a.get("roi") == [615, 615, 60, 48] and "if_flag" not in a)
     act_comissao_recheck = find_c(lambda a: a.get("if_template") == "combat/lobby_combate_concluido.png")
 
     pass2_actions = [
@@ -208,6 +210,7 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
         act_batalha_corrente,
         act_investigacao,
         act_organizacao,
+        act_anteiku_bar,
         act_conquistas,
         act_comissao_recheck,
         *pass2_actions,
