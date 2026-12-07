@@ -1793,6 +1793,13 @@
           "wait_ms": [
             1100,
             1400
+          ],
+          "if_days": [
+            "tue",
+            "wed",
+            "fri",
+            "sat",
+            "sun"
           ]
         },
         {
@@ -2169,25 +2176,6 @@
           ]
         },
         {
-          "if_template": "combat/comissao_card_sss_avail.png",
-          "threshold": 0.9,
-          "roi": [
-            460,
-            160,
-            600,
-            380
-          ],
-          "action": "tap",
-          "tap_offset": [
-            -10,
-            32
-          ],
-          "wait_ms": [
-            600,
-            900
-          ]
-        },
-        {
           "if_template": "combat/comissao_badge_boss.png",
           "threshold": 0.85,
           "roi": [
@@ -2215,6 +2203,25 @@
           "tap_offset": [
             35,
             65
+          ],
+          "wait_ms": [
+            600,
+            900
+          ]
+        },
+        {
+          "if_template": "combat/comissao_card_sss_avail.png",
+          "threshold": 0.93,
+          "roi": [
+            460,
+            160,
+            600,
+            380
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -10,
+            32
           ],
           "wait_ms": [
             600,
