@@ -1,4 +1,4 @@
-### Bot TG
+### — Bot TG
 
 Baseado na arquitetura do motor em C++20, visão computacional e dashboard Docker/PWA[cite: 6]:
 
@@ -6,8 +6,6 @@ Baseado na arquitetura do motor em C++20, visão computacional e dashboard Docke
 # Bot TG — Motor de Automação em C++20 com Visão Computacional e Telemetria Remota
 
 Sistema modular de automação determinística em **C++20** para execução de rotinas complexas via **ADB (Android Debug Bridge)** em segundo plano (sem sequestrar mouse ou teclado), combinado a uma interface desktop nativa em Win32 e um painel web PWA em container Docker para monitoramento remoto via VPN.
-
-> 📸 *(Adicione aqui 1 print da interface desktop `tgbot_gui.exe` e 1 print do painel PWA no celular)*
 
 ## Destaques Técnicos e Arquitetura
 
