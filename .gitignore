@@ -28,5 +28,3 @@ monitor/.env
 
 __pycache__/
 *.py[cod]
-
-README.md
