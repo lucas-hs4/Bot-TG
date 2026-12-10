@@ -139,7 +139,8 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
                 return copy.deepcopy(a)
         raise RuntimeError("Acao esperada nao encontrada em dailies_combat.LOBBY")
 
-    act_mail = find_d(lambda a: a.get("if_template") == "lobby/btn_mail_alert.png")
+    act_boot_wait = find_d(lambda a: a.get("action") == "wait" and a.get("once") is True and a.get("wait_stable") is True and "set_flag" not in a)
+    act_mail = find_d(lambda a: a.get("if_template") == "lobby/btn_mail_alert.png" and "if_flag" not in a)
     act_friends = find_d(lambda a: a.get("if_template") == "lobby/btn_friends.png")
     act_assistant = find_d(lambda a: a.get("if_template") == "lobby/btn_assistant_alert.png")
     act_combate = find_c(lambda a: a.get("if_template") == "lobby/btn_combate.png")
@@ -187,6 +188,7 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
     act_finish = {"action": "finish"}
 
     ld["actions"] = [
+        act_boot_wait,
         act_mail,
         act_friends,
         act_assistant,

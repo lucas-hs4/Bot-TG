@@ -1082,7 +1082,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1103,7 +1110,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1124,7 +1138,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1145,7 +1166,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/btn_desafiar.png",
@@ -1162,7 +1190,14 @@
             2000,
             2600
           ],
-          "label": "Desafiando chefe"
+          "label": "Desafiando chefe",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "action": "tap",
@@ -1177,7 +1212,29 @@
             2200,
             2800
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "max_runs": 2,
+          "per_visit": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "label": "Fechando banner do Chefe Mundial"
         }
       ],
       "display_name": "Chefe Mundial"
@@ -1795,10 +1852,6 @@
             1400
           ],
           "if_days": [
-            "tue",
-            "wed",
-            "fri",
-            "sat",
             "sun"
           ]
         },

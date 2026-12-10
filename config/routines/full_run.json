@@ -1308,7 +1308,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1329,7 +1336,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1350,7 +1364,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/world_boss_glow_top.png",
@@ -1371,7 +1392,14 @@
             900,
             1400
           ],
-          "label": "Resgatando dano"
+          "label": "Resgatando dano",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "if_template": "combat/btn_desafiar.png",
@@ -1388,7 +1416,14 @@
             2000,
             2600
           ],
-          "label": "Desafiando chefe"
+          "label": "Desafiando chefe",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         },
         {
           "action": "tap",
@@ -1403,7 +1438,29 @@
             2200,
             2800
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "max_runs": 2,
+          "per_visit": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "label": "Fechando banner do Chefe Mundial"
         }
       ],
       "display_name": "Chefe Mundial"
@@ -2021,10 +2078,6 @@
             1400
           ],
           "if_days": [
-            "tue",
-            "wed",
-            "fri",
-            "sat",
             "sun"
           ]
         },
@@ -3114,13 +3167,13 @@
           "label": "Resgatando recompensa"
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.78,
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.72,
           "roi": [
             430,
-            580,
-            60,
-            55
+            575,
+            65,
+            65
           ],
           "action": "tap_point",
           "point": [
@@ -3163,6 +3216,25 @@
           "wait_ms": [
             900,
             1300
+          ],
+          "wait_stable": true,
+          "dim_roi": [
+            500,
+            120,
+            280,
+            90
+          ],
+          "dim_max_luma": 70.0
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "wait_ms": [
+            700,
+            1000
           ],
           "wait_stable": true
         }
@@ -5452,9 +5524,9 @@
           "threshold": 0.82,
           "roi": [
             210,
-            239,
+            232,
             48,
-            63
+            76
           ],
           "action": "tap",
           "tap_offset": [
@@ -5474,9 +5546,9 @@
           "threshold": 0.82,
           "roi": [
             210,
-            302,
+            295,
             48,
-            63
+            76
           ],
           "action": "tap",
           "tap_offset": [
@@ -5496,9 +5568,9 @@
           "threshold": 0.82,
           "roi": [
             210,
-            365,
+            358,
             48,
-            63
+            76
           ],
           "action": "tap",
           "tap_offset": [
@@ -5518,9 +5590,9 @@
           "threshold": 0.82,
           "roi": [
             210,
-            428,
+            421,
             48,
-            63
+            76
           ],
           "action": "tap",
           "tap_offset": [
@@ -5540,9 +5612,9 @@
           "threshold": 0.82,
           "roi": [
             210,
-            491,
+            484,
             48,
-            63
+            76
           ],
           "action": "tap",
           "tap_offset": [
@@ -5562,9 +5634,9 @@
           "threshold": 0.82,
           "roi": [
             210,
-            554,
+            547,
             48,
-            63
+            76
           ],
           "action": "tap",
           "tap_offset": [
@@ -5995,8 +6067,8 @@
       ],
       "actions": [
         {
-          "if_template": "events/char_event_alert.png",
-          "threshold": 0.85,
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
           "roi": [
             850,
             440,
@@ -7802,8 +7874,8 @@
           "label": "Resgatando missões"
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.85,
+          "if_template": "common/red_alert_badge.png",
+          "threshold": 0.82,
           "roi": [
             155,
             280,
@@ -7956,6 +8028,63 @@
       "display_name": "Assistente"
     },
     {
+      "id": "ASSISTANT_ENERGY_CONFIG_MODAL",
+      "display_name": "Assistente",
+      "detect_template": "assistant/energy_config_title.png",
+      "threshold": 0.85,
+      "roi": [
+        475,
+        205,
+        310,
+        65
+      ],
+      "expected_next": [
+        "ASSISTANT_DAILY_TAB",
+        "ASSISTANT_RESULTS_MODAL",
+        "ASSISTANT_SCREEN"
+      ],
+      "actions": [
+        {
+          "if_template": "assistant/energy_checkbox_unchecked.png",
+          "threshold": 0.96,
+          "roi": [
+            595,
+            425,
+            70,
+            65
+          ],
+          "action": "tap",
+          "verify_effect": true,
+          "verify_roi": [
+            595,
+            425,
+            70,
+            65
+          ],
+          "verify_min_diff": 3.0,
+          "verify_delay_ms": 400,
+          "wait_ms": [
+            400,
+            650
+          ],
+          "label": "Selecionando Bateria Melhorada"
+        },
+        {
+          "action": "tap_point",
+          "point": [
+            628,
+            595
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true,
+          "label": "Confirmando vigor no Assistente"
+        }
+      ]
+    },
+    {
       "id": "ASSISTANT_DAILY_TAB",
       "detect_template": "assistant/tab_daily_active.png",
       "threshold": 0.85,
@@ -7966,6 +8095,7 @@
         80
       ],
       "expected_next": [
+        "ASSISTANT_ENERGY_CONFIG_MODAL",
         "ASSISTANT_RESULTS_MODAL",
         "ASSISTANT_SCREEN",
         "LOBBY"
@@ -8941,7 +9071,7 @@
           "threshold": 0.82,
           "roi": [
             855,
-            290,
+            255,
             65,
             65
           ],
@@ -9055,6 +9185,16 @@
       ],
       "halt_on_dimmed_nav": true,
       "actions": [
+        {
+          "action": "wait",
+          "once": true,
+          "wait_ms": [
+            3500,
+            4500
+          ],
+          "wait_stable": true,
+          "label": "Aguardando popups iniciais"
+        },
         {
           "if_template": "lobby/btn_mail_alert.png",
           "threshold": 0.85,
@@ -9459,7 +9599,7 @@
           ],
           "action": "tap_point",
           "point": [
-            320,
+            410,
             650
           ],
           "once": true,
@@ -9677,9 +9817,44 @@
             "RETURN_EVENT",
             "CURRENT_BATTLE",
             "TWIN_BATTLE",
-            "CONQUISTAS_HUB"
+            "CONQUISTAS_HUB",
+            "EVENT_SCREEN"
           ],
-          "label": "Iniciando 2ª passada"
+          "label": "Iniciando 2ª passada",
+          "clear_flags": [
+            "event_swiped"
+          ]
+        },
+        {
+          "if_template": "lobby/btn_mail_alert.png",
+          "threshold": 0.85,
+          "roi": [
+            205,
+            128,
+            50,
+            48
+          ],
+          "action": "tap_point",
+          "point": [
+            212,
+            166
+          ],
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "verify_effect": true,
+          "verify_roi": [
+            50,
+            38,
+            220,
+            70
+          ],
+          "verify_min_diff": 1.5,
+          "verify_delay_ms": 850,
+          "if_flag": "lobby_pass2"
         },
         {
           "if_template": "@red_alert",
@@ -9693,6 +9868,28 @@
           "action": "tap_point",
           "point": [
             56,
+            580
+          ],
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "if_flag": "lobby_pass2"
+        },
+        {
+          "if_template": "@red_alert",
+          "threshold": 0.78,
+          "roi": [
+            166,
+            530,
+            50,
+            46
+          ],
+          "action": "tap_point",
+          "point": [
+            154,
             580
           ],
           "once": true,
