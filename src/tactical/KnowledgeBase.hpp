@@ -278,6 +278,69 @@ struct SpecialCellDef {
     std::string rcTypeSkillDescEn;
 };
 
+struct ParsedEffectDef {
+    std::string timing;
+    std::string op;
+    std::string target;
+    std::string effectId;
+    double value = 0.0;
+    std::string scalingStat;
+    int durationTurns = 0;
+    double chancePct = 0.0;
+    int maxStacks = 0;
+    std::string condition;
+};
+
+struct ParsedActiveRankDef {
+    int stars = 0;
+    std::string scalingStat;
+    double multiplierMinPct = 0.0;
+    double multiplierMaxPct = 0.0;
+    std::vector<ParsedEffectDef> effects;
+};
+
+struct ParsedActiveSkillDef {
+    std::string target;
+    std::string skillCategory;
+    int hits = 1;
+    std::vector<ParsedActiveRankDef> ranks;
+};
+
+struct ParsedPassiveDef {
+    std::string slot;
+    std::string sourceName;
+    bool worksInBackup = false;
+    std::string trigger;
+    std::string condition;
+    int minActionSlotsFloor = 0;
+    std::vector<ParsedEffectDef> effects;
+};
+
+struct ParsedEffectModifierDef {
+    std::string statOrMechanic;
+    double value = 0.0;
+    std::string condition;
+};
+
+struct ParsedNamedEffectDef {
+    std::string id;
+    std::string originalKey;
+    std::string kind;
+    int maxStacks = 0;
+    int durationTurns = 0;
+    std::string summary;
+    std::vector<ParsedEffectModifierDef> modifiers;
+};
+
+struct ParsedCharacterSkillsDef {
+    std::string id;
+    std::string name;
+    ParsedActiveSkillDef activeSkill;
+    std::vector<ParsedPassiveDef> passives;
+    std::unordered_map<std::string, ParsedNamedEffectDef> namedEffects;
+    std::vector<std::string> unmodeledClauses;
+};
+
 struct KnowledgeValidationReport {
     std::vector<std::string> errors;
     std::vector<std::string> warnings;
@@ -321,6 +384,10 @@ public:
 
     static BattleObjective parseBattleObjective(const std::string& value);
 
+    std::size_t parsedSkillCount() const noexcept { return parsedSkills_.size(); }
+
+    const ParsedCharacterSkillsDef* findParsedSkills(const std::string& characterId) const;
+
 private:
     bool loaded_ = false;
     AttributesConfig attributes_;
@@ -332,6 +399,7 @@ private:
     std::unordered_map<std::string, ModeConfig> modes_;
     StrategicItemsConfig strategicItems_;
     std::unordered_map<std::string, SpecialCellDef> specialCells_;
+    std::unordered_map<std::string, ParsedCharacterSkillsDef> parsedSkills_;
 };
 
 }

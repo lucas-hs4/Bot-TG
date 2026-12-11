@@ -64,7 +64,8 @@ int main(int argc, char* argv[]) {
                  std::to_string(kb.potentialSetCount()) + " sets, " +
                  std::to_string(kb.modeCount()) + " modos, " +
                  std::to_string(kb.strategicItemCount()) + " itens estrategicos, " +
-                 std::to_string(kb.specialCellCount()) + " celulas especiais | " +
+                 std::to_string(kb.specialCellCount()) + " celulas especiais, " +
+                 std::to_string(kb.parsedSkillCount()) + " skills parseadas | " +
                  "erros=" + std::to_string(report.errors.size()) +
                  " | avisos=" + std::to_string(report.warnings.size()));
         return report.ok() ? 0 : 1;

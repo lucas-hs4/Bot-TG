@@ -204,6 +204,102 @@ CharacterDef parseCharacter(const nlohmann::json& j) {
     return ch;
 }
 
+ParsedEffectDef parseParsedEffect(const nlohmann::json& j) {
+    ParsedEffectDef eff;
+    eff.timing = j.value("timing", "");
+    eff.op = j.value("op", "");
+    eff.target = j.value("target", "");
+    eff.effectId = j.value("effect_id", "");
+    eff.value = j.value("value", 0.0);
+    eff.scalingStat = j.value("scaling_stat", "");
+    eff.durationTurns = j.value("duration_turns", 0);
+    eff.chancePct = j.value("chance_pct", 0.0);
+    eff.maxStacks = j.value("max_stacks", 0);
+    eff.condition = j.value("condition", "");
+    return eff;
+}
+
+ParsedCharacterSkillsDef parseCharacterSkills(const nlohmann::json& j) {
+    ParsedCharacterSkillsDef ps;
+    ps.id = j.at("id").get<std::string>();
+    ps.name = j.value("name", "");
+
+    if (j.contains("active_skill") && j["active_skill"].is_object()) {
+        const auto& as = j["active_skill"];
+        ps.activeSkill.target = as.value("target", "");
+        ps.activeSkill.skillCategory = as.value("skill_category", "");
+        ps.activeSkill.hits = as.value("hits", 1);
+        if (as.contains("ranks") && as["ranks"].is_array()) {
+            for (const auto& rJson : as["ranks"]) {
+                ParsedActiveRankDef rank;
+                rank.stars = rJson.value("stars", 0);
+                rank.scalingStat = rJson.value("scaling_stat", "");
+                rank.multiplierMinPct = rJson.value("multiplier_min_pct", 0.0);
+                rank.multiplierMaxPct = rJson.value("multiplier_max_pct", 0.0);
+                if (rJson.contains("effects") && rJson["effects"].is_array()) {
+                    for (const auto& eJson : rJson["effects"]) {
+                        rank.effects.push_back(parseParsedEffect(eJson));
+                    }
+                }
+                ps.activeSkill.ranks.push_back(std::move(rank));
+            }
+        }
+    }
+
+    if (j.contains("passives") && j["passives"].is_array()) {
+        for (const auto& pJson : j["passives"]) {
+            ParsedPassiveDef pas;
+            pas.slot = pJson.value("slot", "");
+            pas.sourceName = pJson.value("source_name", "");
+            pas.worksInBackup = pJson.value("works_in_backup", false);
+            pas.trigger = pJson.value("trigger", "");
+            pas.condition = pJson.value("condition", "");
+            pas.minActionSlotsFloor = pJson.value("min_action_slots_floor", 0);
+            if (pJson.contains("effects") && pJson["effects"].is_array()) {
+                for (const auto& eJson : pJson["effects"]) {
+                    pas.effects.push_back(parseParsedEffect(eJson));
+                }
+            }
+            ps.passives.push_back(std::move(pas));
+        }
+    }
+
+    if (j.contains("named_effects") && j["named_effects"].is_array()) {
+        for (const auto& neJson : j["named_effects"]) {
+            ParsedNamedEffectDef ne;
+            ne.id = neJson.value("id", "");
+            ne.originalKey = neJson.value("original_key", "");
+            ne.kind = neJson.value("kind", "");
+            ne.maxStacks = neJson.value("max_stacks", 0);
+            ne.durationTurns = neJson.value("duration_turns", 0);
+            ne.summary = neJson.value("summary", "");
+            if (neJson.contains("modifiers") && neJson["modifiers"].is_array()) {
+                for (const auto& mJson : neJson["modifiers"]) {
+                    ParsedEffectModifierDef mod;
+                    mod.statOrMechanic = mJson.value("stat_or_mechanic", "");
+                    mod.value = mJson.value("value", 0.0);
+                    mod.condition = mJson.value("condition", "");
+                    ne.modifiers.push_back(std::move(mod));
+                }
+            }
+            if (!ne.id.empty()) {
+                const std::string neId = ne.id;
+                ps.namedEffects.emplace(neId, std::move(ne));
+            }
+        }
+    }
+
+    if (j.contains("unmodeled_clauses") && j["unmodeled_clauses"].is_array()) {
+        for (const auto& c : j["unmodeled_clauses"]) {
+            if (c.is_string()) {
+                ps.unmodeledClauses.push_back(c.get<std::string>());
+            }
+        }
+    }
+
+    return ps;
+}
+
 }
 
 AttributeId KnowledgeBase::parseAttribute(const std::string& value) {
@@ -275,6 +371,7 @@ bool KnowledgeBase::loadFromDir(const std::filesystem::path& knowledgeDir) {
     modes_.clear();
     strategicItems_ = {};
     specialCells_.clear();
+    parsedSkills_.clear();
 
     auto& log = Logger::instance();
 
@@ -664,6 +761,28 @@ bool KnowledgeBase::loadFromDir(const std::filesystem::path& knowledgeDir) {
         }
     }
 
+    const std::filesystem::path spPath = knowledgeDir / "skills_parsed.json";
+    if (std::filesystem::exists(spPath)) {
+        const auto spOpt = ConfigLoader::loadJsonFile(spPath);
+        if (!spOpt.has_value()) {
+            return false;
+        }
+        try {
+            const auto& spJson = *spOpt;
+            if (spJson.contains("characters") && spJson["characters"].is_array()) {
+                parsedSkills_.reserve(spJson["characters"].size());
+                for (const auto& chJson : spJson["characters"]) {
+                    ParsedCharacterSkillsDef ps = parseCharacterSkills(chJson);
+                    const std::string id = ps.id;
+                    parsedSkills_.emplace(id, std::move(ps));
+                }
+            }
+        } catch (const nlohmann::json::exception& e) {
+            log.error("Erro ao parsear skills_parsed.json: " + std::string(e.what()));
+            return false;
+        }
+    }
+
     loaded_ = true;
     log.info("KnowledgeBase carregada: " + std::to_string(characters_.size()) +
              " personagens, " + std::to_string(supremeSkills_.size()) +
@@ -671,13 +790,8 @@ bool KnowledgeBase::loadFromDir(const std::filesystem::path& knowledgeDir) {
              " times, " + std::to_string(systems_.potentialSets.size()) +
              " sets potencial, " + std::to_string(modes_.size()) +
              " modos, " + std::to_string(strategicItems_.items.size()) +
-             " itens estrategicos, " + std::to_string(specialCells_.size()) + " celulas especiais.");
-    return true;
-
-    loaded_ = true;
-    log.info("KnowledgeBase carregada: " + std::to_string(characters_.size()) +
-             " personagens, " + std::to_string(supremeSkills_.size()) +
-             " supremas, " + std::to_string(roster_.teams.size()) + " times.");
+             " itens estrategicos, " + std::to_string(specialCells_.size()) +
+             " celulas especiais, " + std::to_string(parsedSkills_.size()) + " skills parseadas.");
     return true;
 }
 
@@ -795,10 +909,18 @@ KnowledgeValidationReport KnowledgeBase::validate() const {
         }
     }
 
-    for (const auto& [cellId, cell] : specialCells_) {
-        if (!cell.heroId.empty() && characters_.find(cell.heroId) == characters_.end()) {
-            report.errors.push_back("special_cells['" + cellId + "']: hero_id '" +
-                                    cell.heroId + "' nao existe em characters.json.");
+    for (const auto& [charId, ps] : parsedSkills_) {
+        if (characters_.find(charId) == characters_.end()) {
+            report.errors.push_back("skills_parsed['" + charId + "']: personagem nao existe em characters.json.");
+        }
+        if (ps.activeSkill.ranks.size() != 3) {
+            report.errors.push_back("skills_parsed['" + charId + "']: active_skill deve ter 3 ranks.");
+        }
+        for (const auto& rank : ps.activeSkill.ranks) {
+            if (rank.multiplierMinPct > rank.multiplierMaxPct) {
+                report.errors.push_back("skills_parsed['" + charId + "']: rank " +
+                                        std::to_string(rank.stars) + " com multiplier_min_pct > multiplier_max_pct.");
+            }
         }
     }
 
@@ -833,6 +955,11 @@ const StrategicItemDef* KnowledgeBase::findStrategicItem(const std::string& id) 
 const SpecialCellDef* KnowledgeBase::findSpecialCell(const std::string& id) const {
     const auto it = specialCells_.find(id);
     return (it != specialCells_.end()) ? &it->second : nullptr;
+}
+
+const ParsedCharacterSkillsDef* KnowledgeBase::findParsedSkills(const std::string& characterId) const {
+    const auto it = parsedSkills_.find(characterId);
+    return (it != parsedSkills_.end()) ? &it->second : nullptr;
 }
 
 double KnowledgeBase::getAttributeMultiplier(AttributeId attacker, AttributeId defender) const {
