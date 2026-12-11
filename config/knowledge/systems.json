@@ -89,58 +89,80 @@
     ]
   },
   "potential_sets": {
-    "complete": false,
-    "notes": "Contém os 5 conjuntos já confirmados no jogo; demais conjuntos serão adicionados após captura rápida.",
+    "complete": true,
+    "board": {
+      "rows": 3,
+      "cols": 3,
+      "total_slots": 9
+    },
     "sets": [
       {
-        "id": "exclusivo",
-        "name": "Exclusivo",
-        "bonuses": [],
-        "notes": "Conjunto exclusivo por personagem."
-      },
-      {
-        "id": "ataque_inicial",
-        "name": "Ataque Inicial",
+        "id": "undermine",
+        "name_en": "Undermine",
+        "name_pt": "fraquecer",
         "bonuses": [
           {
-            "pieces": 3,
-            "effect": "basic_stats_pct",
-            "value": 3.0,
-            "condition": "turn_1",
-            "description": "+3% stats básicos no T1"
+            "pieces": 2,
+            "effect": "reduce_random_enemy_skill_level",
+            "targets": 1,
+            "condition": "on_death",
+            "description": "On death, reduces the skill level of 1 random enemy."
           },
           {
-            "pieces": 6,
-            "effect": "basic_stats_pct",
-            "value": 6.0,
-            "condition": "turn_1",
-            "description": "+6% stats básicos no T1"
+            "pieces": 4,
+            "effect": "reduce_random_enemy_skill_level",
+            "targets": 2,
+            "condition": "on_death",
+            "description": "On death, reduces the skill level of 2 random enemies."
           }
         ]
       },
       {
-        "id": "esmagar",
-        "name": "Esmagar",
+        "id": "smash",
+        "name_en": "Smash",
+        "name_pt": "Limpar",
+        "bonuses": [
+          {
+            "pieces": 2,
+            "effect": "damage_vs_shield_pct",
+            "value": 6.0,
+            "condition": "target_has_shield",
+            "description": "+6% damage dealt against targets with a Shield."
+          },
+          {
+            "pieces": 4,
+            "effect": "damage_vs_shield_pct",
+            "value": 10.0,
+            "condition": "target_has_shield",
+            "description": "+10% damage dealt against targets with a Shield."
+          }
+        ]
+      },
+      {
+        "id": "artifice",
+        "name_en": "Artifice",
+        "name_pt": "Esmagar",
         "bonuses": [
           {
             "pieces": 2,
             "effect": "initial_supreme_skill_energy_pct",
             "value": 7.0,
             "condition": "battle_start",
-            "description": "+7% energia inicial da Habilidade Suprema"
+            "description": "At the start of battle, gains +7% Supreme Skill energy."
           },
           {
             "pieces": 4,
             "effect": "initial_supreme_skill_energy_pct",
             "value": 12.0,
             "condition": "battle_start",
-            "description": "+12% energia inicial da Habilidade Suprema"
+            "description": "At the start of battle, gains +12% Supreme Skill energy."
           }
         ]
       },
       {
-        "id": "golpe_fatal",
-        "name": "Golpe Fatal",
+        "id": "potent",
+        "name_en": "Potent",
+        "name_pt": "Golpe Fatal",
         "bonuses": [
           {
             "pieces": 3,
@@ -148,7 +170,7 @@
             "value": 5.0,
             "duration_turns": 1,
             "condition": "on_supreme_skill_use",
-            "description": "+5% stats básicos por 1T ao usar Supremo"
+            "description": "When using a Supreme Skill, increases basic stats by +5% for 1 turn."
           },
           {
             "pieces": 6,
@@ -156,27 +178,51 @@
             "value": 8.0,
             "duration_turns": 1,
             "condition": "on_supreme_skill_use",
-            "description": "+8% stats básicos por 1T ao usar Supremo"
+            "description": "When using a Supreme Skill, increases basic stats by +8% for 1 turn."
           }
         ]
       },
       {
-        "id": "limpar",
-        "name": "Limpar",
+        "id": "initiate",
+        "name_en": "Initiate",
+        "name_pt": "Ataque Inicial",
+        "bonuses": [
+          {
+            "pieces": 3,
+            "effect": "basic_stats_pct",
+            "value": 4.0,
+            "duration_turns": 1,
+            "condition": "battle_start",
+            "description": "At the start of battle, increases basic stats by +4% for 1 turn."
+          },
+          {
+            "pieces": 6,
+            "effect": "basic_stats_pct",
+            "value": 6.0,
+            "duration_turns": 2,
+            "condition": "battle_start",
+            "description": "At the start of battle, increases basic stats by +6% for 2 turns."
+          }
+        ]
+      },
+      {
+        "id": "eliminate",
+        "name_en": "Eliminate",
+        "name_pt": "Enfraquecer",
         "bonuses": [
           {
             "pieces": 2,
-            "effect": "damage_vs_shield_pct",
-            "value": 5.0,
-            "condition": "target_has_shield",
-            "description": "+5% dano contra Escudo"
+            "effect": "reduce_weak_stacks",
+            "value": 1,
+            "condition": "turn_end_with_shield",
+            "description": "At the end of the turn while holding a Shield, reduces Weak stacks by 1."
           },
           {
             "pieces": 4,
-            "effect": "damage_vs_shield_pct",
-            "value": 10.0,
-            "condition": "target_has_shield",
-            "description": "+10% dano contra Escudo"
+            "effect": "clear_weak_stacks",
+            "clear_all": true,
+            "condition": "turn_end_with_shield",
+            "description": "At the end of the turn while holding a Shield, clears all Weak stacks."
           }
         ]
       }
@@ -193,15 +239,70 @@
     "power_burst_and_universal_weak": {
       "trigger": "natural_merge_2star_plus_2star_to_3star",
       "consumed_on": "first_card_used",
-      "grants": ["explosao_de_poder", "weak_universal"]
+      "grants": ["power_burst", "universal_weak"]
     },
-    "weak_mechanic": {
+    "skill_levels_decreased": {
+      "pvp_min_level": 1,
+      "pve_dungeon_cancel_lv1": true,
+      "description": "In PvP, skill level cannot drop below Lv. 1. In Dungeons (PvE), reducing a Lv. 1 skill cancels the skill the enemy was about to cast."
+    },
+    "skill_levels_increased": {
+      "passive_lv3_triggers_power_burst": false,
+      "description": "Upgrading a card to Lv. 3 via passive or effect does NOT activate Power Burst."
+    },
+    "weak": {
+      "weak_range": [3, 6],
+      "threshold_increment_per_break": 1,
+      "progression": [3, 4, 5, 6],
       "stacks_per_hit": 1,
       "independent_of_stars": true,
-      "trigger_effect": {
-        "status": "stun",
-        "label_pt": "Atordoar",
-        "duration_turns": 1
+      "incapacitates_turns": 1,
+      "cancels_on_damage": false,
+      "intrinsic_bonus_damage_taken_pct": 0.0,
+      "description": "Weak gauge ranges from 3 to 6, increasing by +1 after each break in the same battle (3->4->5->6). Breaking incapacitates for 1 turn without cancelling on hit and without an intrinsic +100% damage taken modifier."
+    },
+    "incapacitate": {
+      "prevents_action": true,
+      "cancels_on_any_hit": true,
+      "damage_taken_bonus_pct_official_guide": 100.0,
+      "damage_taken_bonus_pct_roulette_tactic": 35.0,
+      "verify_in_phase4": true,
+      "description": "Separate debuff from Weak break: target cannot act, takes increased damage (+100% in official guide vs. +35% in Roulette Tactic), and ANY hit taken immediately cancels the effect."
+    },
+    "canonical_statuses": {
+      "provoke": {
+        "description": "Forces enemies to target the provoking unit."
+      },
+      "stunned": {
+        "prevents_action": true,
+        "cancels_on_damage": false,
+        "description": "Target cannot act; does NOT cancel when taking damage."
+      },
+      "disruption": {
+        "verify_in_phase4": true,
+        "description": "Official guide states it removes additional effects; Ayato (1161) / Roulette Tactic states it renders active skills ineffective for 1 turn."
+      },
+      "shield": {
+        "deducted_before_hp": true,
+        "description": "Absorbs incoming damage before HP is deducted."
+      },
+      "dodge": {
+        "categories": [
+          "atk_skills",
+          "special_skills",
+          "stance_skills",
+          "debuff_applying_skills"
+        ],
+        "description": "Evades incoming skills according to 4 distinct skill categories."
+      },
+      "skill_trigger": {
+        "instant_passive_resolution": true,
+        "description": "Triggered passives resolve instantaneously."
+      },
+      "support_enemies": {
+        "trigger_when_alive_below": 4,
+        "enters_on_enemy_turn": true,
+        "description": "When fewer than 4 enemies remain on the field, reinforcement enemies enter on the enemy turn."
       }
     }
   }

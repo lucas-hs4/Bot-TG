@@ -15,6 +15,8 @@ struct CliOptions {
     std::string inspectState;
     bool debug = false;
     bool showHelp = false;
+    bool checkKnowledge = false;
+    std::string knowledgeDir = "config/knowledge";
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);

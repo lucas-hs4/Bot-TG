@@ -23,6 +23,7 @@ add_executable(tgbot
     src/fsm/RoutineDef.cpp
     src/fsm/StateMachine.cpp
     src/fsm/AutoCombatHandler.cpp
+    src/tactical/KnowledgeBase.cpp
 )
 
 target_include_directories(tgbot PRIVATE

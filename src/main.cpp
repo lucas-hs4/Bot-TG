@@ -1,3 +1,5 @@
+#include <filesystem>
+#include "tactical/KnowledgeBase.hpp"
 #include <csignal>
 #include <string>
 
@@ -39,6 +41,33 @@ int main(int argc, char* argv[]) {
     }
     if (cliOpt->debug) {
         log.setLevel(tgbot::LogLevel::Debug);
+    }
+    if (cliOpt->checkKnowledge) {
+        tgbot::KnowledgeBase kb;
+        if (!kb.loadFromDir(cliOpt->knowledgeDir)) {
+            log.error("Falha ao carregar KnowledgeBase em: " + cliOpt->knowledgeDir);
+            return 1;
+        }
+
+        const tgbot::KnowledgeValidationReport report = kb.validate();
+        for (const auto& w : report.warnings) {
+            log.warn("[Knowledge] " + w);
+        }
+        for (const auto& e : report.errors) {
+            log.error("[Knowledge] " + e);
+        }
+
+        log.info("Knowledge check (" + cliOpt->knowledgeDir + "): " +
+                 std::to_string(kb.characterCount()) + " personagens, " +
+                 std::to_string(kb.supremeSkillCount()) + " supremas, " +
+                 std::to_string(kb.roster().teams.size()) + " times, " +
+                 std::to_string(kb.potentialSetCount()) + " sets, " +
+                 std::to_string(kb.modeCount()) + " modos, " +
+                 std::to_string(kb.strategicItemCount()) + " itens estrategicos, " +
+                 std::to_string(kb.specialCellCount()) + " celulas especiais | " +
+                 "erros=" + std::to_string(report.errors.size()) +
+                 " | avisos=" + std::to_string(report.warnings.size()));
+        return report.ok() ? 0 : 1;
     }
 
     auto cfgOpt = tgbot::ConfigLoader::loadDeviceConfig(cliOpt->configPath);

@@ -30,7 +30,9 @@ void printCliHelp() {
               << " --screenshot <arquivo.png> Salva 1 captura 1280x720 e encerra\n"
               << " --inspect <imagem.png>     Inspeciona 1 imagem offline (sem ADB) contra a rotina\n"
               << " --inspect-out <saida.png>  Caminho da imagem anotada (padrao: debug/inspect_<stem>.png)\n"
-              << " --state <STATE_ID>         Forca inspecao das acoes de um estado especifico\n";
+              << " --state <STATE_ID>         Forca inspecao das acoes de um estado especifico\n"
+              << " --check-knowledge          Valida config/knowledge/ offline (sem ADB) e encerra\n"
+              << " --knowledge-dir <pasta>    Pasta da base de conhecimento (padrao: config/knowledge)\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -45,6 +47,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
         }
         if (arg == "--debug") {
             opts.debug = true;
+            continue;
+        }
+        if (arg == "--check-knowledge") {
+            opts.checkKnowledge = true;
             continue;
         }
 
@@ -88,6 +94,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
             opts.inspectState = std::string(*val);
+        } else if (arg == "--knowledge-dir") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.knowledgeDir = std::string(*val); 
         } else {
             Logger::instance().error("Argumento desconhecido: " + std::string(arg));
             return std::nullopt;

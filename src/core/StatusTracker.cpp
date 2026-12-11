@@ -385,7 +385,6 @@ void StatusTracker::shutdown() {
         }
         shuttingDown_ = true;
         shutdownDeadline_ = std::chrono::steady_clock::now() + std::chrono::milliseconds(2000);
-        // Descarta eventos nao-criticos pendentes para drenar apenas os criticos
         for (auto it = queue_.begin(); it != queue_.end();) {
             if (!it->critical) {
                 it = queue_.erase(it);

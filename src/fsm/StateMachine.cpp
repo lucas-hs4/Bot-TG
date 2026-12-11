@@ -246,7 +246,6 @@ bool checkFinancialGuard(const cv::Mat& frame,
         return false;
     }
 
-    // Camada 1: Visual (templates de perigo)
     for (const auto& tmpl : routine.financialGuardTemplates) {
         if (tmpl.empty() || !detector.hasTemplate(tmpl)) {
             continue;
@@ -262,7 +261,6 @@ bool checkFinancialGuard(const cv::Mat& frame,
         }
     }
 
-    // Camada 2: OCR opcional
     if (!routine.financialGuardOcrKeywords.empty() && ocrEngine != nullptr) {
         const OcrResult ocr = ocrEngine->readText(frame, outGuardRoi, "");
         if (ocr.ok && ocr.confidence >= routine.financialGuardOcrMinConf) {
@@ -1148,7 +1146,6 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                         activeState->id, activeState->displayName, execMeta.actionLabel,
                         navTrail, stats.iterations, stats.totalActions);
                 }
-                // Gatilho C2 — falhas consecutivas de verify_effect no mesmo estado
                 if (execMeta.verifyUsed) {
                     if (execMeta.verifyFailed) {
                         ++consecutiveVerifyFailuresInState;
@@ -1171,7 +1168,6 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                     }
                 }
 
-                // Gatilho C1 — loop na mesma acao com tela parada
                 if (execMeta.trackStagnation) {
                     double frameDiff = -1.0;
                     if (execMeta.actionId == lastStagnantActionId && !lastActionFrame.empty()) {

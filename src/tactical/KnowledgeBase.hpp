@@ -45,6 +45,13 @@ enum class TacticRole {
     Control
 };
 
+enum class BattleObjective {
+    Unknown = 0,
+    WinAndSurvive,
+    StarConditions,
+    MaxSingleHitNuke
+};
+
 struct AttributeRule {
     AttributeId id = AttributeId::Unknown;
     std::string key;
@@ -166,6 +173,111 @@ struct RosterDef {
     std::vector<std::string> catalogOnlyIds;
 };
 
+struct PotentialSetBonusDef {
+    int pieces = 0;
+    std::string effect;
+    std::string condition;
+    std::string description;
+    std::optional<double> value;
+    std::optional<int> targets;
+    std::optional<int> durationTurns;
+    bool clearAll = false;
+};
+
+struct PotentialSetDef {
+    std::string id;
+    std::string nameEn;
+    std::string namePt;
+    std::vector<PotentialSetBonusDef> bonuses;
+};
+
+struct SystemsConfig {
+    double supremeBondDamageDealtPct = 10.0;
+    double supremeBondDamageTakenPct = -10.0;
+    bool potentialSetsComplete = false;
+    int potentialBoardTotalSlots = 9;
+    std::unordered_map<std::string, PotentialSetDef> potentialSets;
+
+    int weakMinRange = 3;
+    int weakMaxRange = 6;
+    int weakIncrementPerBreak = 1;
+    int weakStacksPerHit = 1;
+    int weakIncapacitatesTurns = 1;
+    bool weakCancelsOnDamage = false;
+
+    bool incapacitateCancelsOnAnyHit = true;
+    double incapacitateDmgBonusOfficialPct = 100.0;
+    double incapacitateDmgBonusRoulettePct = 35.0;
+
+    int skillLevelDecreasePvpMin = 1;
+    bool skillLevelDecreasePveCancelsLv1 = true;
+    bool passiveLv3TriggersPowerBurst = false;
+};
+
+struct ModeScoringFormula {
+    double baseScore = 0.0;
+    double weightTotalDamage = 0.0;
+    double weightBestSingleHit = 0.0;
+    double weightAttributeAdvantageDamage = 0.0;
+    double difficulty6BonusPct = 0.0;
+};
+
+struct ModeConfig {
+    std::string id;
+    std::string name;
+    bool combatPlannerEnabled = false;
+    BattleObjective objective = BattleObjective::Unknown;
+    std::optional<bool> allowAssistants;
+    int mainLineupSize = 4;
+    int reinforcementSize = 1;
+    std::optional<int> turnLimit;
+    std::optional<double> borrowedUnitScorePenaltyPct;
+    bool hasSkipButton = false;
+    std::optional<ModeScoringFormula> scoringFormula;
+    std::vector<AttributeId> specialAttributeLimitList;
+    int specialAttributeMaxUnits = 0;
+};
+
+struct StrategicItemBaseStats {
+    int atk = 0;
+    int def = 0;
+    int hp = 0;
+    double universalAllStatsPct = 0.0;
+    double universalDamageReductionPct = 0.0;
+};
+
+struct StrategicItemDef {
+    std::string id;
+    std::string nameEn;
+    std::string namePt;
+    std::string roleRestriction;
+    bool lrOnly = false;
+    bool worksInBackup = false;
+    std::unordered_map<std::string, std::string> tierDescriptions;
+
+    bool canEquip(TacticRole role) const;
+};
+
+struct StrategicItemsConfig {
+    int maxSlotsPerUnit = 3;
+    bool uniqueByName = true;
+    std::unordered_map<std::string, StrategicItemBaseStats> rarityBaseStats;
+    std::unordered_map<std::string, StrategicItemDef> items;
+};
+
+struct SpecialCellDef {
+    std::string id;
+    std::string heroId;
+    std::string slotType;
+    std::string rcType;
+    int rarity = 0;
+    std::string icon;
+    std::string nameEn;
+    std::string namePt;
+    std::string uniqueSkillDescEn;
+    std::string rcTypeSkillDescEn;
+};
+
 struct KnowledgeValidationReport {
     std::vector<std::string> errors;
     std::vector<std::string> warnings;
@@ -194,12 +306,32 @@ public:
     static OrganizationId parseOrganization(const std::string& value);
     static TacticRole parseTacticRole(const std::string& value);
 
+    std::size_t potentialSetCount() const noexcept { return systems_.potentialSets.size(); }
+    std::size_t modeCount() const noexcept { return modes_.size(); }
+    std::size_t strategicItemCount() const noexcept { return strategicItems_.items.size(); }
+    std::size_t specialCellCount() const noexcept { return specialCells_.size(); }
+
+    const PotentialSetDef* findPotentialSet(const std::string& id) const;
+    const ModeConfig* findMode(const std::string& id) const;
+    const StrategicItemDef* findStrategicItem(const std::string& id) const;
+    const SpecialCellDef* findSpecialCell(const std::string& id) const;
+
+    const SystemsConfig& systems() const noexcept { return systems_; }
+    const StrategicItemsConfig& strategicItems() const noexcept { return strategicItems_; }
+
+    static BattleObjective parseBattleObjective(const std::string& value);
+
 private:
     bool loaded_ = false;
     AttributesConfig attributes_;
     std::unordered_map<std::string, CharacterDef> characters_;
     std::unordered_map<std::string, SupremeSkillDef> supremeSkills_;
     RosterDef roster_;
+
+    SystemsConfig systems_;
+    std::unordered_map<std::string, ModeConfig> modes_;
+    StrategicItemsConfig strategicItems_;
+    std::unordered_map<std::string, SpecialCellDef> specialCells_;
 };
 
 }

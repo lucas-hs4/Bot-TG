@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "description": "Strategic Items (Itens Estratégicos) equipados individualmente por personagem — não são modificadores globais de equipe.",
+  "equip_rules": {
+    "is_global_modifier": false,
+    "equipped_per_unit": true,
+    "max_slots_per_unit": 3,
+    "unique_by_name": true,
+    "role_filtering": {
+      "allowed_restrictions": ["universal", "dps", "balance", "burst", "support"],
+      "control_exclusive_exists": false,
+      "notes": "Filtrado por role_restriction: 'universal' (qualquer unidade) ou pela tactic_role da unidade ('dps', 'balance', 'burst', 'support'). Não há itens exclusivos para 'control'."
+    }
+  },
+  "rarity_base_stats": {
+    "brown": {
+      "atk": 200,
+      "def": 170,
+      "hp": 3100
+    },
+    "purple": {
+      "atk": 560,
+      "def": 480,
+      "hp": 8800
+    },
+    "ur": {
+      "color": "red",
+      "atk": 830,
+      "def": 700,
+      "hp": 13000
+    },
+    "lr": {
+      "color": "rainbow",
+      "atk": 1300,
+      "def": 1100,
+      "hp": 20000,
+      "universal_passive": {
+        "all_stats_pct": 4.0,
+        "damage_reduction_pct": 4.0
+      }
+    }
+  },
+  "count": 23,
+  "items": [
+    {
+      "id": "healing_prohibition_tactic",
+      "name_en": "Healing Prohibition Tactic",
+      "name_pt": "Cura Proibida",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "restoration_rate_pct": -30.0,
+          "description": "Reduces target's regeneration/restoration rate by 30%."
+        },
+        "purple": {
+          "restoration_rate_pct": -70.0,
+          "description": "Reduces target's regeneration/restoration rate by 70%."
+        },
+        "ur": {
+          "restoration_rate_pct": -100.0,
+          "description": "Reduces target's regeneration/restoration rate by 100%."
+        },
+        "lr": {
+          "restoration_rate_pct": -150.0,
+          "description": "Reduces target's regeneration/restoration rate by 150%."
+        }
+      }
+    },
+    {
+      "id": "shield_tactic",
+      "name_en": "Shield Tactic",
+      "name_pt": "Escudo",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "shield_max_hp_pct": 1.5,
+          "description": "Grants a Shield equal to 1.5% of Max HP."
+        },
+        "purple": {
+          "shield_max_hp_pct": 3.0,
+          "description": "Grants a Shield equal to 3% of Max HP."
+        },
+        "ur": {
+          "shield_max_hp_pct": 5.0,
+          "description": "Grants a Shield equal to 5% of Max HP."
+        },
+        "lr": {
+          "shield_max_hp_pct": 5.0,
+          "non_active_damage_to_shield_pct": 20.0,
+          "description": "Grants a Shield equal to 5% of Max HP and converts 20% of non-active damage into Shield."
+        }
+      }
+    },
+    {
+      "id": "fortified_armor_tactic",
+      "name_en": "Fortified Armor Tactic",
+      "name_pt": "Aumento de Defesa",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "def_pct": 2.0,
+          "description": "Increases DEF by 2%."
+        },
+        "purple": {
+          "def_pct": 4.0,
+          "description": "Increases DEF by 4%."
+        },
+        "ur": {
+          "def_pct": 8.0,
+          "damage_taken_pct": -3.0,
+          "description": "Increases DEF by 8% and reduces damage taken by 3%."
+        },
+        "lr": {
+          "def_pct": 10.0,
+          "damage_taken_pct": -5.0,
+          "cleanse_debuffs_at_turn_start": 2,
+          "description": "Increases DEF by 10%, reduces damage taken by 5%, and cleanses 2 debuffs at turn start."
+        }
+      }
+    },
+    {
+      "id": "potent_tactic",
+      "name_en": "Potent Tactic",
+      "name_pt": "Resiliência",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "condition_hp_above_pct": 75.0,
+          "def_pct": 5.0,
+          "description": "When HP > 75%, increases DEF by 5%."
+        },
+        "purple": {
+          "condition_hp_above_pct": 75.0,
+          "def_pct": 10.0,
+          "description": "When HP > 75%, increases DEF by 10%."
+        },
+        "ur": {
+          "condition_hp_above_pct": 75.0,
+          "def_pct": 15.0,
+          "description": "When HP > 75%, increases DEF by 15%."
+        },
+        "lr": {
+          "condition_hp_above_pct": 60.0,
+          "single_hit_damage_cap_max_hp_pct": 60.0,
+          "def_pct": 15.0,
+          "damage_taken_pct": -10.0,
+          "description": "When HP > 60%, caps single-hit damage taken to 60% of Max HP, increases DEF by 15%, and reduces damage taken by 10%."
+        }
+      }
+    },
+    {
+      "id": "continuous_atk",
+      "name_en": "Continuous ATK",
+      "name_pt": "Continuous ATK",
+      "role_restriction": "universal",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "counter_chance_pct": 20.0,
+          "counter_skill_level": 1,
+          "trigger": "after_active_skill",
+          "description": "20% chance to counter-attack with a Lv. 1 active skill after an active skill."
+        }
+      }
+    },
+    {
+      "id": "redemption",
+      "name_en": "Redemption",
+      "name_pt": "Redemption",
+      "role_restriction": "universal",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "damage_per_hp_step_pct": 3.0,
+          "hp_step_pct": 20.0,
+          "on_death_allies_basic_stats_pct": 10.0,
+          "on_death_duration_turns": 2,
+          "description": "+3% damage per 20% HP; on death, grants all allies +10% basic stats for 2 turns."
+        }
+      }
+    },
+    {
+      "id": "provocation_counter",
+      "name_en": "Provocation Counter",
+      "name_pt": "Contra-Provocação",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "damage_vs_provoke_pct": 5.0,
+          "description": "+5% damage against Provoking targets."
+        },
+        "purple": {
+          "damage_vs_provoke_pct": 8.0,
+          "description": "+8% damage against Provoking targets."
+        },
+        "ur": {
+          "damage_vs_provoke_pct": 10.0,
+          "execute_below_hp_pct": 3.0,
+          "execute_ignores_immortality": true,
+          "execute_trigger": "any_ally_attack",
+          "description": "+10% damage against Provoking targets; executes targets below 3% HP ignoring immortality when any ally attacks."
+        },
+        "lr": {
+          "damage_vs_provoke_pct": 12.0,
+          "execute_below_hp_pct": 5.0,
+          "execute_ignores_immortality": true,
+          "execute_trigger": "any_ally_attack",
+          "description": "+12% damage against Provoking targets; executes targets below 5% HP ignoring immortality when any ally attacks."
+        }
+      }
+    },
+    {
+      "id": "fortify",
+      "name_en": "Fortify",
+      "name_pt": "Defesa Imóvel",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "extra_damage_taken_pct": -15.0,
+          "description": "Reduces extra damage taken by 15%."
+        },
+        "purple": {
+          "extra_damage_taken_pct": -30.0,
+          "description": "Reduces extra damage taken by 30%."
+        },
+        "ur": {
+          "extra_damage_taken_pct": -40.0,
+          "crit_def_pct": 20.0,
+          "description": "Reduces extra damage taken by 40% and increases CRIT DEF by 20%."
+        },
+        "lr": {
+          "extra_damage_taken_pct": -60.0,
+          "crit_def_pct": 50.0,
+          "description": "Reduces extra damage taken by 60% and increases CRIT DEF by 50%."
+        }
+      }
+    },
+    {
+      "id": "roulette_tactic",
+      "name_en": "Roulette Tactic",
+      "name_pt": "Aplicação de Debuff",
+      "role_restriction": "universal",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 10.0,
+          "debuff_pool": ["blood_piercer", "incapacitation"],
+          "incapacitation_damage_taken_pct": 35.0,
+          "description": "After a single-target active skill, 10% chance to apply Blood Piercer or Incapacitation (+35% damage taken)."
+        },
+        "purple": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 20.0,
+          "debuff_pool": ["blood_piercer", "incapacitation"],
+          "incapacitation_damage_taken_pct": 35.0,
+          "description": "After a single-target active skill, 20% chance to apply Blood Piercer or Incapacitation (+35% damage taken)."
+        },
+        "ur": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 40.0,
+          "debuff_pool": ["blood_piercer", "incapacitation"],
+          "incapacitation_damage_taken_pct": 35.0,
+          "description": "After a single-target active skill, 40% chance to apply Blood Piercer or Incapacitation (+35% damage taken)."
+        },
+        "lr": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 100.0,
+          "debuff_pool": ["blood_piercer", "incapacitation", "disruption"],
+          "incapacitation_damage_taken_pct": 35.0,
+          "description": "After a single-target active skill, 100% (guaranteed) chance to apply Blood Piercer, Incapacitation (+35% damage taken), or Disruption."
+        }
+      }
+    },
+    {
+      "id": "group_upgrade",
+      "name_en": "Group Upgrade",
+      "name_pt": "Group Upgrade",
+      "role_restriction": "universal",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "enemy_stats_pct": -4.0,
+          "enemy_stats_duration_turns": 1,
+          "enemy_debuffs_threshold": 10,
+          "increases_allied_skill_levels": true,
+          "max_triggers_per_turn": 1,
+          "description": "Reduces enemy stats by 4% for 1 turn; every 10 enemy debuffs increases allied skill levels (1x/turn)."
+        }
+      }
+    },
+    {
+      "id": "momentum_strike",
+      "name_en": "Momentum Strike",
+      "name_pt": "Momentum Strike",
+      "role_restriction": "universal",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "trigger": "on_inflict_control_or_weak",
+          "damage_target_max_hp_pct": 10.0,
+          "cap_caster_initial_max_hp_pct": 50.0,
+          "description": "When inflicting Control or Weak, deals 10% of target's Max HP as damage (capped at 50% of caster's initial Max HP)."
+        }
+      }
+    },
+    {
+      "id": "power_strike_tactic",
+      "name_en": "Power Strike Tactic",
+      "name_pt": "Aumento de Dano",
+      "role_restriction": "dps",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "active_skill_damage_pct": 5.0,
+          "description": "Increases active skill damage by 5%."
+        },
+        "purple": {
+          "active_skill_damage_pct": 10.0,
+          "description": "Increases active skill damage by 10%."
+        },
+        "ur": {
+          "active_skill_damage_pct": 15.0,
+          "description": "Increases active skill damage by 15%."
+        },
+        "lr": {
+          "active_skill_damage_pct": 15.0,
+          "non_active_skill_damage_pct": 15.0,
+          "description": "Increases active skill damage by 15% and non-active skill damage by 15%."
+        }
+      }
+    },
+    {
+      "id": "burst_tactic",
+      "name_en": "Burst Tactic",
+      "name_pt": "Aumento CRÍT",
+      "role_restriction": "dps",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "crit_rate_pct": 4.0,
+          "description": "Increases CRIT Rate by 4%."
+        },
+        "purple": {
+          "crit_rate_pct": 8.0,
+          "description": "Increases CRIT Rate by 8%."
+        },
+        "ur": {
+          "crit_rate_pct": 12.0,
+          "description": "Increases CRIT Rate by 12%."
+        },
+        "lr": {
+          "crit_rate_pct": 15.0,
+          "crit_dmg_pct": 15.0,
+          "next_hit_extra_damage_after_crit_pct": 8.0,
+          "description": "Increases CRIT Rate by 15%, CRIT DMG by 15%, and next hit deals +8% extra damage after landing a CRIT."
+        }
+      }
+    },
+    {
+      "id": "weak_bonus_attack",
+      "name_en": "Weak Bonus-Attack",
+      "name_pt": "Weak Bonus-Attack",
+      "role_restriction": "dps",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "crit_dmg_per_target_debuff_pct": 5.0,
+          "max_crit_dmg_pct": 30.0,
+          "guaranteed_crit_above_debuffs": 4,
+          "description": "+5% CRIT DMG per debuff on target (up to 30%); if target has > 4 debuffs, guaranteed CRIT."
+        }
+      }
+    },
+    {
+      "id": "guaranteed_crit",
+      "name_en": "Guaranteed CRIT",
+      "name_pt": "Guaranteed CRIT",
+      "role_restriction": "dps",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "non_active_damage_pct": 15.0,
+          "non_active_damage_taken_pct": -20.0,
+          "non_active_guaranteed_crit": true,
+          "description": "Non-active damage +15%, non-active damage taken -20%, and non-active skills have guaranteed CRIT."
+        }
+      }
+    },
+    {
+      "id": "bloodstained_tactic",
+      "name_en": "Bloodstained Tactic",
+      "name_pt": "Aumento de PER",
+      "role_restriction": "balance",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "trigger": "when_taking_damage",
+          "pen_rate_pct": 2.0,
+          "duration_turns": 2,
+          "max_stacks": 1,
+          "description": "When taking damage, increases PER by 2% for 2 turns (1x)."
+        },
+        "purple": {
+          "trigger": "when_taking_damage",
+          "pen_rate_pct": 4.0,
+          "duration_turns": 2,
+          "max_stacks": 1,
+          "description": "When taking damage, increases PER by 4% for 2 turns (1x)."
+        },
+        "ur": {
+          "trigger": "when_taking_damage",
+          "pen_rate_pct": 6.0,
+          "duration_turns": 2,
+          "max_stacks": 1,
+          "description": "When taking damage, increases PER by 6% for 2 turns (1x)."
+        },
+        "lr": {
+          "trigger": "when_taking_damage",
+          "basic_stats_pct": 6.0,
+          "crit_rate_pct": 6.0,
+          "pen_rate_pct": 6.0,
+          "duration_turns": 2,
+          "max_stacks": 2,
+          "description": "When taking damage, increases basic stats, CRIT, and PER by 6% for 2 turns (up to 2 stacks)."
+        }
+      }
+    },
+    {
+      "id": "repeated_strike",
+      "name_en": "Repeated Strike",
+      "name_pt": "Repeated Strike",
+      "role_restriction": "balance",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "retrigger_chance_pct": 20.0,
+          "condition": "target_survives",
+          "max_triggers_per_turn": 1,
+          "description": "20% chance to re-trigger active skill if target survives (1x/turn)."
+        }
+      }
+    },
+    {
+      "id": "killing_tactic",
+      "name_en": "Killing Tactic",
+      "name_pt": "Aniquilação",
+      "role_restriction": "burst",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "trigger": "on_kill",
+          "stats_pct": 1.0,
+          "duration_turns": 2,
+          "description": "On kill, increases stats by 1% for 2 turns."
+        },
+        "purple": {
+          "trigger": "on_kill",
+          "stats_pct": 2.0,
+          "duration_turns": 2,
+          "description": "On kill, increases stats by 2% for 2 turns."
+        },
+        "ur": {
+          "trigger": "on_kill",
+          "stats_pct": 3.0,
+          "duration_turns": 2,
+          "description": "On kill, increases stats by 3% for 2 turns."
+        },
+        "lr": {
+          "trigger": "on_kill",
+          "stats_pct": 5.0,
+          "duration_turns": 2,
+          "increases_skill_level": true,
+          "description": "On kill, increases stats by 5% for 2 turns and increases skill level."
+        }
+      }
+    },
+    {
+      "id": "bombardment_tactic",
+      "name_en": "Bombardment Tactic",
+      "name_pt": "Ataque Extra",
+      "role_restriction": "burst",
+      "lr_only": false,
+      "works_in_backup": false,
+      "tiers": {
+        "brown": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 10.0,
+          "atk_multiplier_pct": 70.0,
+          "description": "After a single-target active skill, 10% chance to deal 70% ATK extra attack."
+        },
+        "purple": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 10.0,
+          "atk_multiplier_pct": 100.0,
+          "description": "After a single-target active skill, 10% chance to deal 100% ATK extra attack."
+        },
+        "ur": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 15.0,
+          "atk_multiplier_pct": 120.0,
+          "description": "After a single-target active skill, 15% chance to deal 120% ATK extra attack."
+        },
+        "lr": {
+          "trigger": "after_single_target_active_skill",
+          "chance_pct": 20.0,
+          "atk_multiplier_pct": 120.0,
+          "bonus_atk_multiplier_if_target_hp_above_60_pct": 30.0,
+          "description": "After a single-target active skill, 20% chance to deal 120% ATK extra attack (+30% if target > 60% HP)."
+        }
+      }
+    },
+    {
+      "id": "chain_strikes",
+      "name_en": "Chain Strikes",
+      "name_pt": "Chain Strikes",
+      "role_restriction": "burst",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "trigger": "after_active_skill",
+          "extra_damage_of_dealt_pct": 3.0,
+          "duration_turns": 1,
+          "max_stacks": 3,
+          "description": "After an active skill, adds +3% of damage dealt as extra damage for 1 turn (up to 3 stacks)."
+        }
+      }
+    },
+    {
+      "id": "primed_and_ready",
+      "name_en": "Primed and Ready",
+      "name_pt": "Primed and Ready",
+      "role_restriction": "burst",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "trigger": "after_other_ally_active_skill",
+          "next_active_skill_damage_pct": 10.0,
+          "max_stacks": 4,
+          "description": "After another ally uses an active skill, next active skill deals +10% damage (up to 4 stacks)."
+        }
+      }
+    },
+    {
+      "id": "assistance_tactic",
+      "name_en": "Assistance Tactic",
+      "name_pt": "Suporte",
+      "role_restriction": "support",
+      "lr_only": false,
+      "works_in_backup": true,
+      "tiers": {
+        "brown": {
+          "allies_damage_pct": 2.0,
+          "description": "Increases all allies' damage by 2% (works in backup)."
+        },
+        "purple": {
+          "allies_damage_pct": 4.0,
+          "description": "Increases all allies' damage by 4% (works in backup)."
+        },
+        "ur": {
+          "allies_damage_pct": 6.0,
+          "description": "Increases all allies' damage by 6% (works in backup)."
+        },
+        "lr": {
+          "allies_damage_pct": 10.0,
+          "on_enemy_death_supreme_energy_pct": 20.0,
+          "description": "Increases all allies' damage by 10% and grants +20% Supreme Energy on enemy death (works in backup)."
+        }
+      }
+    },
+    {
+      "id": "priority_protection",
+      "name_en": "Priority Protection",
+      "name_pt": "Priority Protection",
+      "role_restriction": "support",
+      "lr_only": true,
+      "works_in_backup": false,
+      "tiers": {
+        "lr": {
+          "trigger": "battle_start",
+          "target": "highest_atk_ally",
+          "immune_to_debuffs": true,
+          "immune_to_basic_stat_reductions": true,
+          "duration_turns": 1,
+          "description": "At battle start, highest-ATK ally is immune to debuffs and basic stat reductions for 1 turn."
+        }
+      }
+    }
+  ]
+}
