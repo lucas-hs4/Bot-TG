@@ -1,4 +1,4 @@
-### — Bot TG
+### Bot TG
 
 Baseado na arquitetura do motor em C++20, visão computacional e dashboard Docker/PWA[cite: 6]:
 
