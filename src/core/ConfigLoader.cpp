@@ -15,9 +15,7 @@ std::optional<nlohmann::json> ConfigLoader::loadJsonFile(const std::filesystem::
     }
 
     try {
-        nlohmann::json data;
-        file >> data;
-        return data;
+        return nlohmann::json::parse(file, nullptr, true, true);
     } catch (const nlohmann::json::exception& e) {
         Logger::instance().error("Erro de parse no JSON (" + path.string() + "): " + e.what());
         return std::nullopt;

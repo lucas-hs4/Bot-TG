@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "description": "Definições iniciais dos modos de jogo prioritários para planejamento de equipes e combate.",
+  "modes": {
+    "provacao_infinita": {
+      "name": "Provação Infinita",
+      "role": "laboratorio_principal",
+      "structure": "torres_por_faccao",
+      "allow_assistants": false,
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": true
+    },
+    "confronto_dificil": {
+      "name": "Confronto Difícil",
+      "required_characters": true,
+      "star_conditions": true,
+      "details_screen": "Detalhes",
+      "objective": "StarConditions",
+      "combat_planner_enabled": true
+    },
+    "desafio_semanal_organizacao": {
+      "name": "Desafio Semanal da Organização",
+      "turn_limit": 6,
+      "borrowed_unit_score_penalty_pct": -20.0,
+      "objective": "MaxSingleHitNuke",
+      "combat_planner_enabled": true,
+      "scoring_formula": {
+        "expression": "100 + total_damage * 0.004 + best_single_hit * 0.005 + attribute_advantage_damage * 0.0085",
+        "base_score": 100.0,
+        "weights": {
+          "total_damage": 0.004,
+          "best_single_hit": 0.005,
+          "attribute_advantage_damage": 0.0085
+        },
+        "difficulty_6_bonus_pct": 300.0
+      }
+    },
+    "arena": {
+      "name": "Arena",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "combat_planner_enabled": false,
+      "weekly_attribute_restrictions": true,
+      "special_attribute_limit": {
+        "attributes": ["psyche", "wit", "dst"],
+        "max_units": 2
+      }
+    },
+    "frc_arena": {
+      "name": "FRC Arena",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "combat_planner_enabled": false,
+      "weekly_attribute_restrictions": true,
+      "special_attribute_limit": {
+        "attributes": ["psyche", "wit", "dst"],
+        "max_units": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "description": "Regras fixas de sistemas de progressão, equipamento e combate do Tokyo Ghoul: Break the Chains.",
+  "supreme_bond": {
+    "requirements": {
+      "partner_count": 3,
+      "partner_min_level": 1,
+      "tablets": 30,
+      "gold": 1000000
+    },
+    "effects": {
+      "damage_dealt_pct": 10.0,
+      "damage_taken_pct": -10.0
+    },
+    "unit_model_field": "supreme_bond",
+    "unit_model_type": "boolean"
+  },
+  "passive_unlocks": {
+    "base_passives": ["p1", "p2", "p5"],
+    "base_unlock_stars": [0, 1],
+    "p5_role": "weak_mechanic",
+    "star_unlocks": {
+      "p3": {
+        "required_stars": 3
+      },
+      "p4": {
+        "required_stars": 4,
+        "role": "explosao_de_poder"
+      }
+    },
+    "gift_upgrades": {
+      "slot_range": [1, 3],
+      "progression_rule": "Evolui a respectiva passiva exclusivamente por estrelas do personagem."
+    }
+  },
+  "exclusive_equipment_stages": {
+    "source_field": "exclusive_equipment.effects",
+    "entries": [
+      {
+        "effect_index": 0,
+        "rarity": "SR",
+        "ur_stage_range": null,
+        "sphere_stats_bonus_pct": null
+      },
+      {
+        "effect_index": 1,
+        "rarity": "SSR",
+        "ur_stage_range": null,
+        "sphere_stats_bonus_pct": null
+      },
+      {
+        "effect_index": 2,
+        "rarity": "UR",
+        "ur_stage_range": [0, 15],
+        "sphere_stats_bonus_pct_min": 1.0,
+        "sphere_stats_bonus_pct_max": 16.5,
+        "notes": "UR Etapas 0..15 com bônus de stats da esfera de +1% até +16.5%."
+      },
+      {
+        "effect_index": 3,
+        "rarity": "UR",
+        "ur_stage": 16,
+        "sphere_stats_bonus_pct": 19.0
+      },
+      {
+        "effect_index": 4,
+        "rarity": "UR",
+        "ur_stage": 17,
+        "sphere_stats_bonus_pct": 21.5
+      },
+      {
+        "effect_index": 5,
+        "rarity": "UR",
+        "ur_stage": 18,
+        "sphere_stats_bonus_pct": 24.0
+      },
+      {
+        "effect_index": 6,
+        "rarity": "UR",
+        "ur_stage": 19,
+        "sphere_stats_bonus_pct": 27.0
+      },
+      {
+        "effect_index": 7,
+        "rarity": "UR",
+        "ur_stage": 20,
+        "sphere_stats_bonus_pct": 30.0
+      }
+    ]
+  },
+  "potential_sets": {
+    "complete": false,
+    "notes": "Contém os 5 conjuntos já confirmados no jogo; demais conjuntos serão adicionados após captura rápida.",
+    "sets": [
+      {
+        "id": "exclusivo",
+        "name": "Exclusivo",
+        "bonuses": [],
+        "notes": "Conjunto exclusivo por personagem."
+      },
+      {
+        "id": "ataque_inicial",
+        "name": "Ataque Inicial",
+        "bonuses": [
+          {
+            "pieces": 3,
+            "effect": "basic_stats_pct",
+            "value": 3.0,
+            "condition": "turn_1",
+            "description": "+3% stats básicos no T1"
+          },
+          {
+            "pieces": 6,
+            "effect": "basic_stats_pct",
+            "value": 6.0,
+            "condition": "turn_1",
+            "description": "+6% stats básicos no T1"
+          }
+        ]
+      },
+      {
+        "id": "esmagar",
+        "name": "Esmagar",
+        "bonuses": [
+          {
+            "pieces": 2,
+            "effect": "initial_supreme_skill_energy_pct",
+            "value": 7.0,
+            "condition": "battle_start",
+            "description": "+7% energia inicial da Habilidade Suprema"
+          },
+          {
+            "pieces": 4,
+            "effect": "initial_supreme_skill_energy_pct",
+            "value": 12.0,
+            "condition": "battle_start",
+            "description": "+12% energia inicial da Habilidade Suprema"
+          }
+        ]
+      },
+      {
+        "id": "golpe_fatal",
+        "name": "Golpe Fatal",
+        "bonuses": [
+          {
+            "pieces": 3,
+            "effect": "basic_stats_pct",
+            "value": 5.0,
+            "duration_turns": 1,
+            "condition": "on_supreme_skill_use",
+            "description": "+5% stats básicos por 1T ao usar Supremo"
+          },
+          {
+            "pieces": 6,
+            "effect": "basic_stats_pct",
+            "value": 8.0,
+            "duration_turns": 1,
+            "condition": "on_supreme_skill_use",
+            "description": "+8% stats básicos por 1T ao usar Supremo"
+          }
+        ]
+      },
+      {
+        "id": "limpar",
+        "name": "Limpar",
+        "bonuses": [
+          {
+            "pieces": 2,
+            "effect": "damage_vs_shield_pct",
+            "value": 5.0,
+            "condition": "target_has_shield",
+            "description": "+5% dano contra Escudo"
+          },
+          {
+            "pieces": 4,
+            "effect": "damage_vs_shield_pct",
+            "value": 10.0,
+            "condition": "target_has_shield",
+            "description": "+10% dano contra Escudo"
+          }
+        ]
+      }
+    ]
+  },
+  "combat_core_rules": {
+    "active_skills_per_unit": 1,
+    "active_skill_ranks": [1, 2, 3],
+    "supreme_skill_shared_per_team": true,
+    "card_movement_cost": {
+      "consumes_empty_slot": 1,
+      "slot_label": "VAZIO"
+    },
+    "power_burst_and_universal_weak": {
+      "trigger": "natural_merge_2star_plus_2star_to_3star",
+      "consumed_on": "first_card_used",
+      "grants": ["explosao_de_poder", "weak_universal"]
+    },
+    "weak_mechanic": {
+      "stacks_per_hit": 1,
+      "independent_of_stars": true,
+      "trigger_effect": {
+        "status": "stun",
+        "label_pt": "Atordoar",
+        "duration_turns": 1
+      }
+    }
+  }
+}

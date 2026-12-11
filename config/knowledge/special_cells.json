@@ -1,0 +1,3212 @@
+{
+  "schema_version": 1,
+  "source": "https://btc-web-863ee.web.app/cells",
+  "count": 111,
+  "special_cells": [
+    {
+      "id": "EquipLR_1001_Hp",
+      "hero_id": "1001",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1001_Hp",
+      "name_en": "Regeneration Cell [Binge Eater]",
+      "name_pt": "Célula de Regeneração [Glutona]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1001_Hp",
+        "name_en": "Regeneration Cell [Binge Eater]",
+        "name_pt": "Célula de Regeneração [Glutona]",
+        "desc_en": "In PvP, allied [No Organization] characters take only 1 damage from the first active skill hit each turn.",
+        "desc_pt": "No PVP, o primeiro dano recebido por habilidade ativa a cada turno pelos nossos personagens Sem Organização será fixado em 1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1002_Atk",
+      "hero_id": "1002",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1002_Atk",
+      "name_en": "Assault Cell [Lightning God]",
+      "name_pt": "Célula de Assalto [Deus do Trovão]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1002_Atk",
+        "name_en": "Assault Cell [Lightning God]",
+        "name_pt": "Célula de Assalto [Deus do Trovão]",
+        "desc_en": "When the battle starts, gain 5 stacks of #Entry_1#, with each Thunder stack increasing your MAX HP by 6%.",
+        "desc_pt": "No início da batalha, ganha imediatamente 5 acúmulos de #Entry_1#, cada acúmulo de raio aumenta o PV máximo em 6%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1002_Def",
+      "hero_id": "1002",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1002_Def",
+      "name_en": "Bulwark Cell [Lightning God]",
+      "name_pt": "Célula de Defesa [Deus do Trovão]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1002_Def",
+        "name_en": "Bulwark Cell [Lightning God]",
+        "name_pt": "Célula de Defesa [Deus do Trovão]",
+        "desc_en": "For every 3 stacks of Thunder gained, set the next damage you take to be fixed at 1.",
+        "desc_pt": "A cada 3 acúmulos de relâmpago, o próximo dano recebido será fixado em 1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1003_Def",
+      "hero_id": "1003",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1003_Def",
+      "name_en": "Bulwark Cell [CCG Maverick]",
+      "name_pt": "Célula de Defesa [Dissidente da CCG]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1003_Def",
+        "name_en": "Bulwark Cell [CCG Maverick]",
+        "name_pt": "Célula de Defesa [Dissidente da CCG]",
+        "desc_en": "When the battle starts, revive the first allied CCG character to die with 10% of their MAX HP, and prevent their HP from falling below 1 for the rest of this turn. In the next turn, gain 2 additional #Entry_1#, limited to once.",
+        "desc_pt": "Após o início da batalha, revive o primeiro personagem aliado morto da CCG com 10% do PV máximo e faz com que seu PV não caia abaixo de 1 neste turno. No próximo turno, concede a si próprio 2 acúmulos adicionais de #Entry_1#, limitado a 1 vez.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1003_Hp",
+      "hero_id": "1003",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1003_Hp",
+      "name_en": "Regeneration Cell [CCG Maverick]",
+      "name_pt": "Célula de Regeneração [Dissidente da CCG]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1003_Hp",
+        "name_en": "Regeneration Cell [CCG Maverick]",
+        "name_pt": "Célula de Regeneração [Dissidente da CCG]",
+        "desc_en": "In Force Challenge, increases all ally CCG characters' basic stats by 30%. When the caster deals damage, heals all allies for 40% of the damage dealt.",
+        "desc_pt": "No Desafio de Força, aumenta os dados básicos dos personagens aliados da CCG em 30%. Ao causar dano, recupera 40% do dano causado como PV para todos os aliados.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1004_Def",
+      "hero_id": "1004",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1004_Def",
+      "name_en": "Bulwark Cell [Gourmet]",
+      "name_pt": "Célula de Defesa [Gourmet]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1004_Def",
+        "name_en": "Bulwark Cell [Gourmet]",
+        "name_pt": "Célula de Defesa [Gourmet]",
+        "desc_en": "When you gain a shield, increase all allied No Organization characters' basic stats by 6% for 3 turns, up to 30%.",
+        "desc_pt": "Quando o usuário recebe um escudo, concede a todos os aliados Sem Organização um aumento de 6 % nos atributos básicos por 3 turnos, acumulando até um máximo de 30 %.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1004_Hp",
+      "hero_id": "1004",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1004_Hp",
+      "name_en": "Regeneration Cell [Gourmet]",
+      "name_pt": "Célula de Regeneração [Gourmet]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1004_Hp",
+        "name_en": "Regeneration Cell [Gourmet]",
+        "name_pt": "Célula de Regeneração [Gourmet]",
+        "desc_en": "Increases allied No Organization character(s)' Max HP by 6%, double for self. When taking damage, gains a shield equal to 30% of the damage taken, and grants all No Organization allies the effect of dealing extra damage equal to 10% of Shu Tsukiyama’s max HP on attack for 1 turn.",
+        "desc_pt": "Aumenta o PV máximo de aliados Sem Organização em 6%, com efeito dobrado em si. Ao sofrer dano, ganha um escudo equivalente a 30% do dano recebido e concede a todos os aliados Sem Organização um dano adicional de 10% do PV máximo de Tsukiyama ao atacar, por um turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1005_Atk",
+      "hero_id": "1005",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1005_Atk",
+      "name_en": "Assault Cell [Flamewing]",
+      "name_pt": "Célula de Assalto [Asa de Chamas]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1005_Atk",
+        "name_en": "Assault Cell [Flamewing]",
+        "name_pt": "Célula de Assalto [Asa de Chamas]",
+        "desc_en": "When an allied character with #Entry_1# dies, gains the following effects: Remove all debuffs, increase max HP by 30%, prevent all stats from being reduced below base values, gain #Entry_1# for 2 turns, and restore 50% of max HP.",
+        "desc_pt": "Quando um aliado com o efeito #Entry_1# morrer, ganha os seguintes efeitos: remove todos os debuffs, aumenta o PV máximo em 30% e todos os atributos não podem ser reduzidos abaixo do valor base, ganha o efeito #Entry_1# por 2 turnos, recupera 50% do PV máximo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1006_Hp",
+      "hero_id": "1006",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1006_Hp",
+      "name_en": "Regeneration Cell [Rebelwing]",
+      "name_pt": "Célula de Regeneração [Asa Rebelde]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1006_Hp",
+        "name_en": "Regeneration Cell [Rebelwing]",
+        "name_pt": "Célula de Regeneração [Asa Rebelde]",
+        "desc_en": "Increases Lifesteal of all allied Aogiri Tree characters by 40%. Before using active skills, loses 10% of your current HP, removes all buffs, stances, and shields from all enemies, and causes this skill to deal extra damage equal to 50% of ATK to the target.",
+        "desc_pt": "Aumenta o Roubo de Vida dos aliados da Árvore Aogiri em 40%. Antes de usar uma habilidade ativa, perde 10% do PV atual, remove todos os buffs, posturas e escudos de todos os inimigos, causando dano adicional equivalente a 50% do ATQ com esta habilidade.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1007_Atk",
+      "hero_id": "1007",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1007_Atk",
+      "name_en": "Assault Cell [Awaken]",
+      "name_pt": "Célula de Assalto [Despertar]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1007_Atk",
+        "name_en": "Assault Cell [Awaken]",
+        "name_pt": "Célula de Assalto [Despertar]",
+        "desc_en": "In Weekly Challenge, when your turn starts, gains 1 stack of #Entry_1#. Increases the damage to restraining attribute by 60%.",
+        "desc_pt": "Durante o Desafio Semanal da Organização, no início do turno aliado, ganha 1 efeito de #Entry_1#. Aumenta o dano de atributo vantajoso em 60%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1007_Hp",
+      "hero_id": "1007",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1007_Hp",
+      "name_en": "Regeneration Cell [Awaken]",
+      "name_pt": "Célula de Regeneração [Despertar]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1007_Hp",
+        "name_en": "Regeneration Cell [Awaken]",
+        "name_pt": "Célula de Regeneração [Despertar]",
+        "desc_en": "When your turn starts, if Frenzy is active, damage taken cannot exceed 18% of your MAX HP for 1 turn.",
+        "desc_pt": "No início do turno aliado, se estiver sob o efeito de Frenesi, concede a si o efeito de que o dano recebido a cada vez não pode exceder 18% do PV máximo por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1010_Hp",
+      "hero_id": "1010",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1010_Hp",
+      "name_en": "Regeneration Cell [Quinque Maniac]",
+      "name_pt": "Célula de Regeneração [Fanático por Quinques]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1010_Hp",
+        "name_en": "Regeneration Cell [Quinque Maniac]",
+        "name_pt": "Célula de Regeneração [Fanático por Quinques]",
+        "desc_en": "[Effective also in back-up state] In PvE, increases the base stats of all allied CCG characters by 10%. When allied CCG characters deal damage to Aogiri Tree characters, deals extra damage equal to 10% of the target’s max HP (capped at 50% of the attacker’s max HP).",
+        "desc_pt": "[Reforço também se aplica] Em PVE, aumenta os dados básicos dos aliados da CCG em 10%, e quando os aliados da CCG causam dano a personagens da Árvore Aogiri, infligem dano adicional equivalente a 10% do PV máximo do alvo, limitado a 50% do PV máximo do atacante.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1011_Hp",
+      "hero_id": "1011",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1011_Hp",
+      "name_en": "Regeneration Cell [Fledgling Butterfly]",
+      "name_pt": "Célula de Regeneração [Jovem Borboleta]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1011_Hp",
+        "name_en": "Regeneration Cell [Fledgling Butterfly]",
+        "name_pt": "Célula de Regeneração [Jovem Borboleta]",
+        "desc_en": "In PVE battles, increases HP-related stats of allied Anteiku characters by 30%. When healing an ally, if the target has Lethal, grants them a shield equal to 8% of their max HP for 1 turn.",
+        "desc_pt": "Em batalhas PVE, aumenta os dados relacionados ao PV dos personagens de Anteiku em 30%. Ao curar um aliado, se o alvo estiver com efeito Letal, concede um escudo equivalente a 8% do PV máximo por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1012_Atk",
+      "hero_id": "1012",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1012_Atk",
+      "name_en": "Assault Cell [Jason]",
+      "name_pt": "Célula de Assalto [Jason]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1012_Atk",
+        "name_en": "Assault Cell [Jason]",
+        "name_pt": "Célula de Assalto [Jason]",
+        "desc_en": "In Weekly Challenge, when using Energy Cards, increases your next active skill damage dealt by 5%, up to 3 stacks. Every 3 times enemy characters use an active skill, increases own ATK-related stats by 8% (max 24%).",
+        "desc_pt": "No Desafio Semanal da Organização, ao usar Cartas de Energia, aumenta o dano da próxima habilidade ativa em 5%, limitado a 3 acúmulos. A cada 3 usos de habilidades ativas por personagens inimigos, aumenta seus dados relacionados ao ataque em 8%, até um máximo de 24%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1013_Def",
+      "hero_id": "1013",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1013_Def",
+      "name_en": "Bulwark Cell [Father's Will]",
+      "name_pt": "Célula de Defesa [Vontade do Pai]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1013_Def",
+        "name_en": "Bulwark Cell [Father's Will]",
+        "name_pt": "Célula de Defesa [Vontade do Pai]",
+        "desc_en": "When the battle starts, grant yourself Disruption Immunity Effect for 1 turn.",
+        "desc_pt": "Após o início da batalha, torna-se imune a efeitos de Bloqueio por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1013_Hp",
+      "hero_id": "1013",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1013_Hp",
+      "name_en": "Regeneration Cell [Father's Will]",
+      "name_pt": "Célula de Regeneração [Vontade do Pai]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1013_Hp",
+        "name_en": "Regeneration Cell [Father's Will]",
+        "name_pt": "Célula de Regeneração [Vontade do Pai]",
+        "desc_en": "When an ally CCG character's HP first drops below 70%, applies Disruption to all enemies for 1 turn. When an ally CCG character's HP first drops below 50%, reduces their next active skill damage taken by 60% and next non-active skill damage taken by 60%.",
+        "desc_pt": "Quando um aliado da CCG tem seu PVreduzido abaixo de 70% pela primeira vez, aplica Bloqueio em todos os inimigos por 1 turno. Quando um aliado da CCG tem seu PV reduzido abaixo de 50% pela primeira vez, reduz o próximo dano recebido de habilidade ativa em 60% e o próximo dano recebido de habilidade não ativa em 60%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1014_Atk",
+      "hero_id": "1014",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1014_Atk",
+      "name_en": "Assault Cell [Taciturn Warrior]",
+      "name_pt": "Célula de Assalto [Guerreiro Taciturno]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1014_Atk",
+        "name_en": "Assault Cell [Taciturn Warrior]",
+        "name_pt": "Célula de Assalto [Guerreiro Taciturno]",
+        "desc_en": "[Also Effective When in Back-up] When an allied character uses an active skill and deals damage, if the target has all stats reduction effects, deal extra damage equal to 15% of the damage dealt.",
+        "desc_pt": "[Eficaz também no estado de apoio] Quando um personagem aliado usa uma habilidade ativa e causa dano, se o alvo estiver com um efeito que reduz todos os atributos, causa 15 % de dano adicional.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1014_Hp",
+      "hero_id": "1014",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1014_Hp",
+      "name_en": "Regeneration Cell [Taciturn Warrior]",
+      "name_pt": "Célula de Regeneração [Guerreiro Taciturno]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1014_Hp",
+        "name_en": "Regeneration Cell [Taciturn Warrior]",
+        "name_pt": "Célula de Regeneração [Guerreiro Taciturno]",
+        "desc_en": "[Effective also in back-up state] When an ally is hit by an enemy's active skill, increases that ally’s next active skill damage by 6%, up to 3 stacks.",
+        "desc_pt": "[Reforço também se aplica] Após um aliado ser atingido por uma habilidade ativa inimiga, aumenta o próximo dano de habilidade ativa em 6%, acumulável até 3 vezes.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1015_Atk",
+      "hero_id": "1015",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1015_Atk",
+      "name_en": "Assault Cell [Arata proto]",
+      "name_pt": "Célula de Assalto [Arata proto]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1015_Atk",
+        "name_en": "Assault Cell [Arata proto]",
+        "name_pt": "Célula de Assalto [Arata proto]",
+        "desc_en": "[Effective also in back-up state] When battle starts, grants #Entry_1# to all allied SKL and CCG characters. When self enters the field as a back-up, lowers the skill level of all enemies to 1.",
+        "desc_pt": "[Reforço também se aplica] No início da batalha, concede #Entry_1# a todos os aliados de atributo HAB e da CCG. Ao entrar em campo como reforço, reduz todos os níveis de habilidade dos inimigos para 1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1015_Def",
+      "hero_id": "1015",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1015_Def",
+      "name_en": "Bulwark Cell [Arata proto]",
+      "name_pt": "Célula de Defesa [Arata proto]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1015_Def",
+        "name_en": "Bulwark Cell [Arata proto]",
+        "name_pt": "Célula de Defesa [Arata proto]",
+        "desc_en": "[Also Effective When in Back-up] When the battle starts, increase SKL characters' all stats by 6% and boost their skill levels.",
+        "desc_pt": "[Eficaz também no estado de apoio] No início da batalha, todos os personagens aliados com atributo HAB recebem um aumento de 6 % em todos os atributos e têm seu nível de habilidade elevado.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1016_Atk",
+      "hero_id": "1016",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1016_Atk",
+      "name_en": "Assault Cell [Non-Killing Owl]",
+      "name_pt": "Célula de Assalto [Coruja Que Não Mata]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1016_Atk",
+        "name_en": "Assault Cell [Non-Killing Owl]",
+        "name_pt": "Célula de Assalto [Coruja Que Não Mata]",
+        "desc_en": "When dealing damage, if you have the Flaming Blood effect, reduce all stats of the target by 4% for 1 turn.",
+        "desc_pt": "Ao causar dano, se o usuário estiver com o efeito Sangue Flamejante, reduz todos os atributos do alvo em 4 % por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1016_Def",
+      "hero_id": "1016",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1016_Def",
+      "name_en": "Bulwark Cell [Non-Killing Owl]",
+      "name_pt": "Célula de Defesa [Coruja Não Matadora]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1016_Def",
+        "name_en": "Bulwark Cell [Non-Killing Owl]",
+        "name_pt": "Célula de Defesa [Coruja Não Matadora]",
+        "desc_en": "Effective in Stronghold Takeover and Endless Trial. When the battle starts, grants self #Entry_1. When taking damage, increases allied Anteiku characters' basic stats by 3%, up to 4 stacks. When self dies, increases allied Anteiku characters' skill level to 3 and removes all debuffs and Weak.",
+        "desc_pt": "Válido na Disputa pela Fortaleza e Provação Infinita. No início da batalha, aplica #Entry_1# em si. Ao receber dano, aumenta os dados básicos dos aliados de Anteiku em 3%, até 4 vezes. Ao morrer, eleva o nível de habilidade dos aliados de Anteiku para 3 e remove todos os debuffs e efeitos de Weak.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1016_Hp",
+      "hero_id": "1016",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1016_Hp",
+      "name_en": "Regeneration Cell [Non-Killing Owl]",
+      "name_pt": "Célula de Regeneração [Coruja Não Matadora]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1016_Hp",
+        "name_en": "Regeneration Cell [Non-Killing Owl]",
+        "name_pt": "Célula de Regeneração [Coruja Não Matadora]",
+        "desc_en": "Each time you gain 2 stacks of Accumulation, grant yourself #Entry_1# for 1 turn. If Flaming Blood is active, restore 15% of your lost HP.",
+        "desc_pt": "Sempre que ganhar 2 efeitos de carga, concede a si o efeito de #Entry_1# por 1 turno. Se já estiver sob o efeito de Sangue Ardente, recupera 15% do PV perdido.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1017_Def",
+      "hero_id": "1017",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1017_Def",
+      "name_en": "Bulwark Cell [Bandaged Mysteries]",
+      "name_pt": "Célula de Defesa [Mistérios Enfaixados]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1017_Def",
+        "name_en": "Bulwark Cell [Bandaged Mysteries]",
+        "name_pt": "Célula de Defesa [Mistérios Enfaixados]",
+        "desc_en": "In Region Breakthrough, increases basic stats of all allied characters by 40%. While allied characters have the Alert dodge effect, their current HP cannot drop below 1, and their CRIT Rate is increased by 40%. When an allied character’s Alert is lifted, they recover HP equal to 50% of lost HP.",
+        "desc_pt": "Na Evolução de Área, aumenta os dados básicos de todos os aliados em 40%. Durante o efeito de Esquiva do Cordão possuído, o PV atual dos aliados não pode ser reduzido abaixo de 1 ponto, e a Taxa de CRÍT aumenta em 40%. Quando o efeito de Cordão do aliado é removido, recupera 50% do PV perdido do personagem.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1018_Hp",
+      "hero_id": "1018",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1018_Hp",
+      "name_en": "Regeneration Cell [Inky Shroud]",
+      "name_pt": "Célula de Regeneração [Mortalha com Tinta]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1018_Hp",
+        "name_en": "Regeneration Cell [Inky Shroud]",
+        "name_pt": "Célula de Regeneração [Mortalha com Tinta]",
+        "desc_en": "When your turn starts, if Nashiro Yasuhisa [Spotless Shroud] is on the field, both Nashiro Yasuhisa [Spotless Shroud] and Kurona Yasuhisa [Inky Shroud] will have their skills upgraded to level 3, and their ATK-related stats will increase by 10% for 1 turn.",
+        "desc_pt": "No início do turno aliado, se Nashiro Yasuhisa [Mortalha Impecável] estiver no campo, as habilidades de Nashiro Yasuhisa [Mortalha Impecável] e Kurona Yasuhisa [Mortalha com Tinta] são elevadas para Nível 3, e os dados relacionados ao ataque aumentam em 10% por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1019_Hp",
+      "hero_id": "1019",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1019_Hp",
+      "name_en": "Regeneration Cell [Spotless Shroud]",
+      "name_pt": "Célula de Regeneração [Mortalha Impecável]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1019_Hp",
+        "name_en": "Regeneration Cell [Spotless Shroud]",
+        "name_pt": "Célula de Regeneração [Mortalha Impecável]",
+        "desc_en": "When the battle starts, if Kurona Yasuhisa [Inky Shroud] is on the field, set the damage taken by both Nashiro Yasuhisa [Spotless Shroud] and Kurona Yasuhisa [Inky Shroud] to 1 in the first turn.",
+        "desc_pt": "No início da batalha, se Kurona Yasuhisa [Mortalha com Tinta] estiver no campo, faz com que Nashiro Yasuhisa [Mortalha Impecável] e Kurona Yasuhisa [Mortalha com Tinta] recebam dano fixo de 1 no primeiro turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1020_Def",
+      "hero_id": "1020",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1020_Def",
+      "name_en": "Bulwark Cell [Wordless Avenger]",
+      "name_pt": "Célula de Defesa [Vingador Sem Palavras]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1020_Def",
+        "name_en": "Bulwark Cell [Wordless Avenger]",
+        "name_pt": "Célula de Defesa [Vingador Sem Palavras]",
+        "desc_en": "When your turn starts, for self and allies who took damage exceeding 50% of their max HP in the previous turn, reduces their next damage taken to 1 and grants them a shield equal to 15% of their max HP for 1 turn.",
+        "desc_pt": "No início do turno aliado, os personagens aliados que sofreram dano superior a 50% de PV máximo na rodada anterior recebem o efeito de que o próximo dano será fixado em 1 e ganham um escudo equivalente a 15% dos PVs máximos correspondentes por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1021_Atk",
+      "hero_id": "1021",
+      "slot_type": "Atk",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1021_Atk",
+      "name_en": "Assault Cell [Shachi]",
+      "name_pt": "Célula de Assalto [Shachi]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1021_Atk",
+        "name_en": "Assault Cell [Shachi]",
+        "name_pt": "Célula de Assalto [Shachi]",
+        "desc_en": "At the start of our turn, #Entry_1# 25% Lifesteal and Restoration Rate from the enemy character with the highest current ATK for 1 turn. If you are not the character with the highest ATK on the field, increase your ATK by 20%, up to a maximum of 100%. When allied characters' HP is above 50%, DEF and Block Chance Boost by 20%. When allied characters' HP is not above 50%, a single instance of skill damage taken cannot exceed 40% of your Max HP, and Additional Damage taken is fixed at 1.",
+        "desc_pt": "No início do nosso turno, #Entry_1# 25% de Roubo de vida e Taxa de Restauração do personagem inimigo com o maior ATQ atual por 1 turno. Se você não for o personagem com o maior ATQ no campo, aumente seu ATQ em 20%, até um máximo de 100%. Quando o PV dos personagens aliados estiver acima de 50%, DEF e Chance de Bloqueio +20%. Quando o PV dos personagens aliados não estiver acima de 50%, uma única instância de dano de habilidade recebido não pode exceder 40% do seu PV máximo, e o dano adicional recebido é fixado em 1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a WIT character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1021_Def",
+      "hero_id": "1021",
+      "slot_type": "Def",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1021_Def",
+      "name_en": "Bulwark Cell [Shachi]",
+      "name_pt": "Célula de Defesa [Shachi]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1021_Def",
+        "name_en": "Bulwark Cell [Shachi]",
+        "name_pt": "Célula de Defesa [Shachi]",
+        "desc_en": "At the start of battle, increase all stats of all allies by 16%. When you take damage or deal damage, increase your skill level. After you cast an active skill and at the start of our turn, reduce all enemies' basic stats by 10%, up to 4 stacks. When the stat reduction effect reaches 4 stacks for the first time, gain #Entry_1# and immediately cast a Lv.2 active skill on the enemy with the lowest HP ratio.",
+        "desc_pt": "No início da batalha, aumente todos os atributos de todos os aliados em 16%. Quando você sofrer dano ou causar dano, seu nível de habilidade aumenta. Depois de usar uma habilidade ativa e no início do nosso turno, reduza os atributos básicos de todos os inimigos em 10%, até 4 acúmulos. Quando o efeito de redução de atributos atingir 4 acúmulos pela primeira vez, ganhe #Entry_1# e lance imediatamente uma habilidade ativa de nível 2 no inimigo com a menor proporção de HP.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a WIT character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1023_Atk",
+      "hero_id": "1023",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1023_Atk",
+      "name_en": "Assault Cell [Red Tongue Hitman]",
+      "name_pt": "Célula de Assalto [Matador da Língua Vermelha]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1023_Atk",
+        "name_en": "Assault Cell [Red Tongue Hitman]",
+        "name_pt": "Célula de Assalto [Matador da Língua Vermelha]",
+        "desc_en": "[Substitution also effective] When battle starts, for each CCG character you have, grants all enemies 1 stack of #Entry_1# for 2 turns, up to 4 stacks. When your CCG characters deal damage to enemies, deal additional damage equal to 30% of ATK for each #Entry_1# enemies have.",
+        "desc_pt": "[Reforço também se aplica] No início da batalha, para cada 1 personagem aliado da CCG, aplica 1 #Entry_1# em todos os inimigos por 2 turnos. Esse #Entry_1# pode ser acumulado até 4 vezes. Quando um personagem da CCG causar dano, o inimigo sofre dano adicional equivalente a 30% do ATQ para cada 1 #Entry_1# que possuir.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1025_Atk",
+      "hero_id": "1025",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1025_Atk",
+      "name_en": "Assault Cell [Mask-Maker]",
+      "name_pt": "Célula de Assalto [Fabricante de Máscara]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1025_Atk",
+        "name_en": "Assault Cell [Mask-Maker]",
+        "name_pt": "Célula de Assalto [Fabricante de Máscara]",
+        "desc_en": "When your turn ends, if the caster used an active skill this turn, automatically uses all Ultimate Skill Energy Cards. For each Ultimate Skill Energy Card used, increases the next active skill damage of the ally with the highest ATK by 30%, up to 150%.",
+        "desc_pt": "No final do turno, se usou uma habilidade ativa neste turno, usa automaticamente todas as cartas de energia da Habilidade Suprema. Para cada 1 carta usada, aumenta em 30% o dano da próxima habilidade ativa usada pelo personagem aliado com maior ATQ, até um máximo de 150%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1025_Hp",
+      "hero_id": "1025",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1025_Hp",
+      "name_en": "Regeneration Cell [Mask-Maker]",
+      "name_pt": "Célula de Regeneração [Fabricante de Máscara]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1025_Hp",
+        "name_en": "Regeneration Cell [Mask-Maker]",
+        "name_pt": "Célula de Regeneração [Fabricante de Máscara]",
+        "desc_en": "In PvE battles, when dealing fatal damage, fixes the target's HP at 1 and increases the damage the target takes from the next active skill by 15%, up to 3 stacks. When your turn starts, increases the skill level of the ally with the highest ATK",
+        "desc_pt": "Em batalhas PVE, quando o personagem causa dano letal a um alvo, fixa o PV do alvo em 1 e aumenta o dano da próxima habilidade ativa recebida pelo alvo em 15%, limitado a 3 acúmulos. No início do turno aliado, aumenta o nível de habilidade do aliado com maior ATQ da equipe.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1026_Def",
+      "hero_id": "1026",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1026_Def",
+      "name_en": "Defense Cell [Devil Ape]",
+      "name_pt": "Célula de Defesa [Macaco Demoníaco]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1026_Def",
+        "name_en": "Defense Cell [Devil Ape]",
+        "name_pt": "Célula de Defesa [Macaco Demoníaco]",
+        "desc_en": "[Effective also in back-up state] In Force Challenge, increases basic stats of allied Anteiku characters by 30%. The total damage taken by allied Anteiku characters in a single turn cannot exceed 40% of their max HP.",
+        "desc_pt": "[Reforço também se aplica] No Desafio de Força, aumenta os dados básicos dos personagens de Anteiku em 30%. Personagens de Anteiku não podem receber dano superior a 40% do PV máximo em um único turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1027_Atk",
+      "hero_id": "1027",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1027_Atk",
+      "name_en": "Assault Cell [Black Dog]",
+      "name_pt": "Célula de Assalto [Cachorro Preto]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1027_Atk",
+        "name_en": "Assault Cell [Black Dog]",
+        "name_pt": "Célula de Assalto [Cachorro Preto]",
+        "desc_en": "When attacking enemies with Weak, ignore their DEF and increase their next active skill damage taken by 35%.",
+        "desc_pt": "Ao atacar um inimigo com o efeito Weak, sua defesa é ignorada. Após o ataque, o alvo receberá 35 % a mais de dano da próxima habilidade ativa que o atingir.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1027_Def",
+      "hero_id": "1027",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1027_Def",
+      "name_en": "Defense Cell [Black Dog]",
+      "name_pt": "Célula de Defesa [Cachorro Preto]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1027_Def",
+        "name_en": "Defense Cell [Black Dog]",
+        "name_pt": "Célula de Defesa [Cachorro Preto]",
+        "desc_en": "CRIT Rate increases by 50%. After using an active skill, dispels 1 buff from all enemies. Additionally, for every 10% of current CRIT Rate, reduces CRIT DEF of all enemies by 4% for 1 turn, capped at 40% reduction When your turn starts, increases the Weak of the enemy with the highest ATK by 1",
+        "desc_pt": "A Taxa de CRÍT aumenta em 50%. Após usar uma habilidade ativa, remove 1 debuff de todos os inimigos e, de acordo com a Taxa de CRÍT atual, reduz a DEF CRÍT de todos os inimigos em 4% por cada 10% de Taxa de CRÍT, por 1 turno, até um máximo de 40%. No início do turno aliado, aumenta o valor de Weak do personagem inimigo com maior ATQ em 1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1030_Atk",
+      "hero_id": "1030",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1030_Atk",
+      "name_en": "Assault Cell [Quick Revival]",
+      "name_pt": "Célula de Assalto [Reavivamento Poderoso]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1030_Atk",
+        "name_en": "Assault Cell [Quick Revival]",
+        "name_pt": "Célula de Assalto [Reavivamento Poderoso]",
+        "desc_en": "Increase damage dealt to enemies with #Entry_1# by 20%, and when the battle starts, inflict #Entry_1# to all enemies for 1 turn.",
+        "desc_pt": "Aumenta o dano causado a inimigos com #Entry_1# em 20%. No início da batalha, concede a todos os inimigos o efeito de #Entry_1# por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1030_Hp",
+      "hero_id": "1030",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1030_Hp",
+      "name_en": "Regeneration Cell [Quick Revival]",
+      "name_pt": "Célula de Regeneração [Reavivamento Poderoso]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1030_Hp",
+        "name_en": "Regeneration Cell [Quick Revival]",
+        "name_pt": "Célula de Regeneração [Reavivamento Poderoso]",
+        "desc_en": "Increases your basic stats by 12% and ATK by 8%. When taking damage, gains #Entry_1#, up to 3 stacks. When #Entry_1# reaches max stacks, deals 220% ATK damage to all enemies and dispels all #Entry_1# effects.",
+        "desc_pt": "Aumenta os dados básicos em 12% e o ATQ em 8%. Ao ser atacado, ganha o efeito #Entry_1#, até 3 acúmulos. Quando o efeito #Entry_1# ganha acúmulos máximos, causa dano igual a 220% do ATQ a todos os inimigos e remove todos os efeitos de #Entry_1#.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1031_Def",
+      "hero_id": "1031",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1031_Def",
+      "name_en": "Defense Cell [Helter Skelter]",
+      "name_pt": "Célula de Defesa [Helter Skelter]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1031_Def",
+        "name_en": "Defense Cell [Helter Skelter]",
+        "name_pt": "Célula de Defesa [Helter Skelter]",
+        "desc_en": "In Point Challenges, Weekly Challenges, and Character Event Boss Challenges, grant the following effects to all allies based on the level of the active skill you use (effects stack): Lv.1: 10% increased damage dealt; Lv.2: 10% increased Crit Rate; Lv.3: Gain Power Burst.",
+        "desc_pt": "Nos Desafio de Pontos, Desafio Semanal da Organização e desafios de chefes em eventos de personagens, concede aos aliados os seguintes efeitos de acordo com o nível da habilidade ativa usada (efeitos cumulativos): Nível 1: Aumenta o dano causado em 10%, Nível 2: Aumenta a Taxa de CRÍT em 10%, Nível 3: Obtém o efeito de Liberação de Força.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1031_Hp",
+      "hero_id": "1031",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1031_Hp",
+      "name_en": "Regeneration Cell [Helter Skelter]",
+      "name_pt": "Célula de Regeneração [Helter Skelter]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1031_Hp",
+        "name_en": "Regeneration Cell [Helter Skelter]",
+        "name_pt": "Célula de Regeneração [Helter Skelter]",
+        "desc_en": "When an allied STR character uses an active skill, increase their damage dealt based on the skill’s level: increase by 8% at Lv.1, 10% at Lv.2, and 12% at Lv.3.",
+        "desc_pt": "Quando um personagem aliado com atributo FOR usa uma habilidade ativa, recebe um efeito adicional conforme o nível da habilidade: Nível 1: o dano causado aumenta em 8%. Nível 2: o dano causado aumenta em 10%. Nível 3: o dano causado aumenta em 12%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1032_Atk",
+      "hero_id": "1032",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1032_Atk",
+      "name_en": "Assault Cell [Arata proto]",
+      "name_pt": "Célula de Assalto [Arata proto]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1032_Atk",
+        "name_en": "Assault Cell [Arata proto]",
+        "name_pt": "Célula de Assalto [Arata proto]",
+        "desc_en": "In the Centipede Kaneki Conquest Battle, increases Max HP by 40% for all allies (including team members). When taking damage, converts 30% of the damage taken into a shield for all allies, lasting 2 turns. When the caster uses an active skill for the first time each turn, increases the target's Weak value by 1.",
+        "desc_pt": "Na Batalha de Conquista de Ken Kaneki [Centopeia], aumenta o PV máximo de todos os aliados (incluindo membros do time) em 40%. Ao sofrer dano, 30% do dano recebido é convertido em um Escudo para todos os aliados, durando 2 turnos. Na primeira vez que usar uma habilidade ativa por turno, adiciona 1 ponto de Weak ao alvo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1032_Hp",
+      "hero_id": "1032",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1032_Hp",
+      "name_en": "Regeneration Cell [Arata proto]",
+      "name_pt": "Célula de Regeneração [Arata proto]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1032_Hp",
+        "name_en": "Regeneration Cell [Arata proto]",
+        "name_pt": "Célula de Regeneração [Arata proto]",
+        "desc_en": "When the battle starts, enter a Provoking Stance for 1 turn and gain 2 effects that reduce the next damage taken to 1.",
+        "desc_pt": "No início da batalha, assume uma postura de Provocação por 1 turno e recebe 2 efeitos que fazem com que o próximo dano recebido seja fixado em 1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1033_Atk",
+      "hero_id": "1033",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1033_Atk",
+      "name_en": "Assault Cell [Absolute Power]",
+      "name_pt": "Célula de Assalto [Força Absoluta]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1033_Atk",
+        "name_en": "Assault Cell [Absolute Power]",
+        "name_pt": "Célula de Assalto [Força Absoluta]",
+        "desc_en": "In Chain Battle battles, increases the caster’s basic stats by 35% and becomes immune to lethal damage. After taking damage, increases the damage of the caster’s next active skill by 30%, up to 5 stacks.",
+        "desc_pt": "Na Batalha Corrente, aumenta seus dados básicos em 35% e torna-se imune a efeitos letais. Após sofrer dano, aumenta o dano causado da próxima habilidade ativa em 30%, acumulável até 5 vezes.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1035_Hp",
+      "hero_id": "1035",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1035_Hp",
+      "name_en": "Regeneration Cell [Shining New Star]",
+      "name_pt": "Célula de Regeneração [Estrela Ascendente]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1035_Hp",
+        "name_en": "Regeneration Cell [Shining New Star]",
+        "name_pt": "Célula de Regeneração [Estrela Ascendente]",
+        "desc_en": "In PVE, for each allied CCG character, increases basic stats of all allies by 5% and self’s Max HP by 8%. When self gains a shield, deals #Entry_1# damage equal to 150% ATK to a random enemy, as well as extra damage equal to 25% of Max HP, triggering up to 4 times each turn.",
+        "desc_pt": "Em PVE, para cada 1 aliado da CCG, aumenta os dados básicos de todos os aliados em 5% e o PV máximo próprio em 8%. Ao ganhar um escudo, causa 150% de ATQ como dano de #Entry_1# a um inimigo aleatório, mais 25% de PV máximo próprio como dano adicional. Este efeito só pode ser ativado 4 vezes por turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1036_Atk",
+      "hero_id": "1036",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1036_Atk",
+      "name_en": "Assault Cell [Crybaby]",
+      "name_pt": "Célula de Assalto [Chorão]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1036_Atk",
+        "name_en": "Assault Cell [Crybaby]",
+        "name_pt": "Célula de Assalto [Chorão]",
+        "desc_en": "[PvP Only] When dealing damage to a target, if you are not affected by the target’s Attribute Restriction, reduce the target’s skill level.",
+        "desc_pt": "[Apenas em PVP] Ao causar dano ao alvo, se o usuário não for contra-atacado pelo atributo do alvo, reduz o nível da habilidade do alvo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1037_Def",
+      "hero_id": "1037",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1037_Def",
+      "name_en": "Bulwark Cell [Ladyboy in Love]",
+      "name_pt": "Célula de Defesa [Ladyboy Apaixonado]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1037_Def",
+        "name_en": "Bulwark Cell [Ladyboy in Love]",
+        "name_pt": "Célula de Defesa [Ladyboy Apaixonado]",
+        "desc_en": "All allies gain bonus effects in PVE battles.#Entry_1#",
+        "desc_pt": "Em uma batalha PVE, todo o nosso time ganhará#Entry_1#",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1037_Hp",
+      "hero_id": "1037",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1037_Hp",
+      "name_en": "Regeneration Cell [Ladyboy in Love]",
+      "name_pt": "Célula de Regeneração [Ladyboy Apaixonado]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1037_Hp",
+        "name_en": "Regeneration Cell [Ladyboy in Love]",
+        "name_pt": "Célula de Regeneração [Ladyboy Apaixonado]",
+        "desc_en": "In PVE battles, when using an active skill, additionally loses 10% of Max HP, and increases ATK-related stats of the ally with the highest initial ATK by 10% and damage of their next active skill by 20%, up to 3 stacks.",
+        "desc_pt": "Em batalhas PVE, ao usar uma habilidade ativa, perde 10% do PV máximo e concede ao aliado com maior ATQ inicial um aumento de 10% nos dados relacionados a ATQ e 20% de aumento no próximo dano de habilidade ativa, acumulável até 3 vezes.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1038_Atk",
+      "hero_id": "1038",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1038_Atk",
+      "name_en": "Assault Cell [Tail Brothers]",
+      "name_pt": "Célula de Assalto [Irmãos de Cauda]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1038_Atk",
+        "name_en": "Assault Cell [Tail Brothers]",
+        "name_pt": "Célula de Assalto [Irmãos de Cauda]",
+        "desc_en": "PvE only. Increases basic stats of allied Aogiri Tree characters by 10%. Doubled for self and allied Younger Bin. After an allied Aogiri Tree character uses an active skill, the user immediately deals 120% ATK damage to all enemies. If the skill user is Younger Bin, increases the damage multiplier of this attack by 50%.",
+        "desc_pt": "Efeito apenas em PVE. Aumenta em 10% os dados básicos dos personagens aliados da Árvore Aogiri. Este efeito é dobrado para si e para o Bin Júnior aliado. Quando um personagem aliado da Árvore Aogiri usa uma habilidade ativa, causa imediatamente o dano igual a 120% do ATQ a todos os inimigos. Se o usuário for o Bin Júnior, o coeficiente de dano desta habilidade aumenta em 50%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1039_Hp",
+      "hero_id": "1039",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1039_Hp",
+      "name_en": "Regeneration Cell [Tail Brothers]",
+      "name_pt": "Célula de Regeneração [Irmãos de Cauda]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1039_Hp",
+        "name_en": "Regeneration Cell [Tail Brothers]",
+        "name_pt": "Célula de Regeneração [Irmãos de Cauda]",
+        "desc_en": "PvE only. Increases max HP of allied Aogiri Tree characters by 16% and Block Rate by 12%. After allied Younger Bin uses an active skill, removes all lethal effects from all allies and heals all allies for 10% of Younger Bin's max HP.",
+        "desc_pt": "Efeito apenas em PVE. Aumenta em 16% o PV máximo e em 12% a Chance de Bloqueio dos personagens aliados da Árvore Aogiri. Quando o Bin Júnior aliado usa uma habilidade ativa, remove efeitos letais de todos os aliados e recupera 10% do PV máximo do Bin Júnior como PV para todos os aliados.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1040_Def",
+      "hero_id": "1040",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1040_Def",
+      "name_en": "Bulwark Cell [Daughter Protector]",
+      "name_pt": "Célula de Defesa [Protetora da Filha]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1040_Def",
+        "name_en": "Bulwark Cell [Daughter Protector]",
+        "name_pt": "Célula de Defesa [Protetora da Filha]",
+        "desc_en": "[Also Effective When in Back-up] When an Anteiku character dies, increase all stats of other Anteiku characters on the field by 2%, and increase their next active skill's damage by 15%.",
+        "desc_pt": "[Eficaz também no estado de apoio] Quando um personagem de Anteiku for derrotado, concede aos demais personagens de Anteiku no campo um aumento de 2 % em todos os atributos e um efeito que aumenta em 15 % o dano da próxima habilidade ativa.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1041_Atk",
+      "hero_id": "1041",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1041_Atk",
+      "name_en": "Assault Cell [Battleground Gentleman]",
+      "name_pt": "Célula de Assalto [Cavalheiro do Campo de Batalha]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1041_Atk",
+        "name_en": "Assault Cell [Battleground Gentleman]",
+        "name_pt": "Célula de Assalto [Cavalheiro do Campo de Batalha]",
+        "desc_en": "For each Charge-Up effect on an allied character, increase the basic stats of all allied CCG characters by 6%.",
+        "desc_pt": "Para cada efeito de carga que um personagem aliado tiver, aumenta os dados básicos dos personagens aliados da CCG em 6%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1041_Def",
+      "hero_id": "1041",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1041_Def",
+      "name_en": "Bulwark Cell [Battleground Gentleman]",
+      "name_pt": "Célula de Assalto [Cavalheiro do Campo de Batalha]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1041_Def",
+        "name_en": "Bulwark Cell [Battleground Gentleman]",
+        "name_pt": "Célula de Assalto [Cavalheiro do Campo de Batalha]",
+        "desc_en": "When battle starts, gains 1 stack of #Entry_1# for each CCG ally in your team. When allied CCG characters use a single-target active skill for attacks, deals 210% ATK damage to the target.",
+        "desc_pt": "No início da batalha, para cada personagem CCG aliado, ganha um efeito #Entry_1#. Quando um aliado CCG usa uma habilidade ativa de alvo único, causa 210% do ATQ como dano ao alvo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1042_Def",
+      "hero_id": "1042",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1042_Def",
+      "name_en": "Bulwark Cell [Long-haired Ghoul Investigator]",
+      "name_pt": "Célula de Defesa [Investigadora Ghoul de Cabelos Longos]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1042_Def",
+        "name_en": "Bulwark Cell [Long-haired Ghoul Investigator]",
+        "name_pt": "Célula de Defesa [Investigadora Ghoul de Cabelos Longos]",
+        "desc_en": "After an allied CCG character uses a skill, grant all allied characters a shield equal to 2% of their max HP for 1 turn.",
+        "desc_pt": "Após um personagem aliado da CCG usar uma habilidade, concede a todos os aliados um escudo equivalente a 2% dos PVs máximos respectivos por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1042_Hp",
+      "hero_id": "1042",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1042_Hp",
+      "name_en": "Regeneration Cell [Long-haired Ghoul Investigator]",
+      "name_pt": "Célula de Regeneração [Investigadora Ghoul de Cabelos Longos]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1042_Hp",
+        "name_en": "Regeneration Cell [Long-haired Ghoul Investigator]",
+        "name_pt": "Célula de Regeneração [Investigadora Ghoul de Cabelos Longos]",
+        "desc_en": "When your turn starts, grants all allies +10% basic stats for 1 turn, and gains a shield equal to 30% of missing HP for 1 turn. When battle starts, reduces single-target damage taken by 30% for the allied CCG character with the highest ATK.",
+        "desc_pt": "No início do turno aliado, aumenta os dados básicos de todos os aliados em 10% por 1 turno e ganha um escudo equivalente a 30% do PV perdido por 1 turno. No início da batalha, reduz o dano único recebido pelo aliado da CCG com maior ATQ em 30%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1043_Atk",
+      "hero_id": "1043",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1043_Atk",
+      "name_en": "Assault Cell [Envoy of Vengeance]",
+      "name_pt": "Célula de Assalto [Enviado da Vingança]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1043_Atk",
+        "name_en": "Assault Cell [Envoy of Vengeance]",
+        "name_pt": "Célula de Assalto [Enviado da Vingança]",
+        "desc_en": "In Chain Campaign battles, gains 3 stacks of #Entry_1# at the start. Each stack of #Entry_1# increases PEN Rate by 15%. When your turn starts, if you have Charged-Up, raises the skill level of allied characters.",
+        "desc_pt": "No início da Batalha Corrente, ganha 3 acúmulos de #Entry_1#. Cada acúmulo de #Entry_1# aumenta a Taxa de PER em 15%. No início do turno aliado, se estiver com efeito de Carga, aumenta o nível de habilidade dos aliados.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1046_Hp",
+      "hero_id": "1046",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1046_Hp",
+      "name_en": "Regeneration Cell [Warden]",
+      "name_pt": "Célula de Regeneração [Guardião]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1046_Hp",
+        "name_en": "Regeneration Cell [Warden]",
+        "name_pt": "Célula de Regeneração [Guardião]",
+        "desc_en": "In Endless Trial, increases basic stats of allied CCG characters by 30%, and changes the #Entry_1# of active skills from a debuff to an inherent effect, which cannot be removed or immunized.",
+        "desc_pt": "Na Provação Infinita, aumenta os dados básicos dos personagens aliados da CCG em 30% e transforma o efeito #Entry_1# de habilidades ativas de debuff para efeito inato, que não pode ser removido ou imunizado.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1050_Atk",
+      "hero_id": "1050",
+      "slot_type": "Atk",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1050_Atk",
+      "name_en": "Assault Cell [CCG's Reaper]",
+      "name_pt": "Célula de Assalto [Ceifador da CCG]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1050_Atk",
+        "name_en": "Assault Cell [CCG's Reaper]",
+        "name_pt": "Célula de Assalto [Ceifador da CCG]",
+        "desc_en": "Increases all allied CCG characters' basic stats by 12%. When dealing damage, if the caster has a Shield effect, deals additional damage to the target equal to 30% of ATK. While the shield is raised, the caster takes 50% of the damage dealt to other allies.",
+        "desc_pt": "Dados básicos dos aliados da CCG +12% Ao causar dano, se estiver sob efeito de Escudo, causa dano adicional equivalente a 30% do seu ATQ ao alvo. Durante o efeito de Escudo, recebe 50% do dano sofrido por outros aliados.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a PSY character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1052_Hp",
+      "hero_id": "1052",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1052_Hp",
+      "name_en": "Regeneration Cell [Rabbit]",
+      "name_pt": "Célula de Regeneração [Coelho]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1052_Hp",
+        "name_en": "Regeneration Cell [Rabbit]",
+        "name_pt": "Célula de Regeneração [Coelho]",
+        "desc_en": "[Effective also in back-up state] In the Arena, reduces damage taken by allied Anteiku characters in the first turn by 30%. When allied Anteiku characters deal damage, reduces the target’s Max HP by 8% for 1 turn. This reduction effect is doubled when the caster deals damage.",
+        "desc_pt": "[Reforço também se aplica] Na Arena, reduz o dano sofrido pelos personagens aliados de Anteiku em 30% no primeiro turno. Quando personagens aliados de Anteiku causam dano, aplica um efeito que reduz o PV máximo do alvo em 8% por 1 turno. Quando o personagem causa dano, o efeito de redução de PV máximo é dobrado.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1055_Def",
+      "hero_id": "1055",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1055_Def",
+      "name_en": "Defense Cell [Growing Girl]",
+      "name_pt": "Célula de Defesa [Donzela em Crescimento]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1055_Def",
+        "name_en": "Defense Cell [Growing Girl]",
+        "name_pt": "Célula de Defesa [Donzela em Crescimento]",
+        "desc_en": "Becomes immune to Interruption. When battle starts, immediately uses Lv.1 active skill, and reduces damage taken by allied Anteiku characters in the first turn by 10%.",
+        "desc_pt": "Torna-se imune a efeitos de bloqueio. No início da batalha, libera imediatamente a habilidade ativa de nível 1 e reduz o dano sofrido pelos personagens aliados de Anteiku em 10% no primeiro turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1056_Atk",
+      "hero_id": "1056",
+      "slot_type": "Atk",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1056_Atk",
+      "name_en": "Assault Cell [Bloody Feast]",
+      "name_pt": "Célula de Assalto [Banquete Sangrento]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1056_Atk",
+        "name_en": "Assault Cell [Bloody Feast]",
+        "name_pt": "Célula de Assalto [Banquete Sangrento]",
+        "desc_en": "When battle starts, gains the No Organization tag, and increases basic stats by 8% for No Organization or Anteiku allies. When you use an active skill at max HP, this skill will hit critically.",
+        "desc_pt": "No início da batalha, ganha a tag Sem Organização e aumenta os dados básicos dos aliados Sem Organização ou de Anteiku  em 8%. Quando o Sangue está no máximo, o uso de habilidade ativa garante acerto crítico.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a PSY character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1058_Def",
+      "hero_id": "1058",
+      "slot_type": "Def",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1058_Def",
+      "name_en": "Bulwark Cell [Wings of Power-seeker]",
+      "name_pt": "Célula de Defesa [Asas de Buscador de Poder]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1058_Def",
+        "name_en": "Bulwark Cell [Wings of Power-seeker]",
+        "name_pt": "Célula de Defesa [Asas de Buscador de Poder]",
+        "desc_en": "Enemies with Despair effect take 40% increased DMG; when an enemy with Despair effect has their HP drop below 20% for the first time, all enemies have all stats reduced by 8% for 2 turns",
+        "desc_pt": "Inimigos com efeito de Condenado recebem 40% mais dano. Quando um inimigo com Condenado tem seu PV reduzido abaixo de 20% pela primeira vez, todos os inimigos recebem uma redução de 8% em todos os dados por 2 turnos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a PSY character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1060_Atk",
+      "hero_id": "1060",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1060_Atk",
+      "name_en": "Assault Cell [Twin Blades of Justice]",
+      "name_pt": "Célula de Assalto [Lâminas Gêmeas da Justiça]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1060_Atk",
+        "name_en": "Assault Cell [Twin Blades of Justice]",
+        "name_pt": "Célula de Assalto [Lâminas Gêmeas da Justiça]",
+        "desc_en": "[Effective also in back-up state] In PVE battles, increase the basic stats of allied CCG characters by 12%. For every 3% Crit Rate the caster has, increases Crit Rate of other allied CCG characters by 3% and their Crit DMG by 5%.",
+        "desc_pt": "[Reforço também se aplica] Em batalhas PVE, aumenta os dados básicos dos personagens aliados da CCG em 12%. A cada 3% de Taxa de CRÍT própria, aumenta a Taxa de CRÍT dos outros personagens aliados da CCG em 3% e o dano CRÍT em 5%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1060_Hp",
+      "hero_id": "1060",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1060_Hp",
+      "name_en": "Regeneration Cell [Twinblades of Justice]",
+      "name_pt": "Célula de Regeneração [Lâminas Gêmeas da Justiça]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1060_Hp",
+        "name_en": "Regeneration Cell [Twinblades of Justice]",
+        "name_pt": "Célula de Regeneração [Lâminas Gêmeas da Justiça]",
+        "desc_en": "[Effective also in back-up state] In PVE battles, increase single-target active skill damage of all allied CCG characters by 30%. When your turn starts, raise the skill level of the allied CCG character with the highest ATK to Lv.3",
+        "desc_pt": "[Reforço também se aplica] Em batalhas PVE, aumente o dano de habilidade ativa de alvo único de todos os personagens CCG aliados em 30%. Quando seu turno começar, aumente o nível de habilidade do personagem CCG aliado com o ATQ mais alto para o nível.3",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1065_Atk",
+      "hero_id": "1065",
+      "slot_type": "Atk",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1065_Atk",
+      "name_en": "Assault Cell [Centipede]",
+      "name_pt": "Célula de Assalto [Centopeia]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1065_Atk",
+        "name_en": "Assault Cell [Centipede]",
+        "name_pt": "Célula de Assalto [Centopeia]",
+        "desc_en": "When dealing CRIT DMG  to the target, deal additional damage equal to 10% of the skill's damage to other enemy characters.",
+        "desc_pt": "Ao causar Dano CRÍT o ao alvo, causa 10% do dano da habilidade a outros inimigos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a WIT character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1065_Def",
+      "hero_id": "1065",
+      "slot_type": "Def",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1065_Def",
+      "name_en": "Bulwark Cell [Centipede Rampage]",
+      "name_pt": "Célula de Defesa [Fúria da Centopeia]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1065_Def",
+        "name_en": "Bulwark Cell [Centipede Rampage]",
+        "name_pt": "Célula de Defesa [Fúria da Centopeia]",
+        "desc_en": "When the battle begins, the attack-related abilities of our Aogiri Tree character will be increased.12%, causing all enemies to gain 2 layers #Entry_1#, when the enemy character is given #Entry_2#, if you have your own skills in your hand, consume 1 of your highest-level skills in your hand, and you will immediately release level 3 skills on the target. If you do not have your own skills in your hand, the basic ability values ​​of all our party will increase for 2 turns.3%, limited to superposition 4 times",
+        "desc_pt": "Quando a batalha começar, as habilidades relacionadas ao ataque do nosso personagem Árvore Aogiri serão aumentadas.12%, fazendo com que todos os inimigos ganhem 2 camadas #Entry_1#, quando o personagem inimigo é dado #Entry_2#, se você tiver suas próprias habilidades em mãos, consuma 1 de suas habilidades de nível mais alto em suas mãos e você liberará imediatamente habilidades de nível 3 no alvo. Se você não tiver suas próprias habilidades em mãos, os valores das habilidades básicas de todo o nosso grupo aumentarão por 2 turnos.3%, limitado à superposição 4 vezes",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a WIT character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1071_Hp",
+      "hero_id": "1071",
+      "slot_type": "Hp",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1071_Hp",
+      "name_en": "Regeneration Cell [Warrior]",
+      "name_pt": "Célula de Regeneração [Guerreiro]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1071_Hp",
+        "name_en": "Regeneration Cell [Warrior]",
+        "name_pt": "Célula de Regeneração [Guerreiro]",
+        "desc_en": "When self attacks with an active skill, heals all allies for 10% of the damage dealt. Before self is defeated, deals 220% ATK #Entry_1# damage to the enemy with the lowest HP (this attack counts as an active skill). If this attack defeats the target, self avoids death once.",
+        "desc_pt": "Ao usar uma habilidade ativa para atacar, recupera 10% do dano causado como PV para todos os aliados. Antes de morrer, causa 220% do ATQ como dano de #Entry_1# no inimigo com menos PV. Este ataque é considerado uma habilidade ativa. Se o ataque eliminar o alvo, evita a morte (limitado a 1 vez).",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a WIT character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1072_Hp",
+      "hero_id": "1072",
+      "slot_type": "Hp",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1072_Hp",
+      "name_en": "Regeneration Cell [Dojima Kai]",
+      "name_pt": "Célula de Regeneração [Dojima Kai]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1072_Hp",
+        "name_en": "Regeneration Cell [Dojima Kai]",
+        "name_pt": "Célula de Regeneração [Dojima Kai]",
+        "desc_en": "After attacking with an active skill, when the target deals DMG, the target's final DMG amount is reduced by 20% (max reduction 40%); at most one enemy on the field can have this effect",
+        "desc_pt": "Após usar uma habilidade ativa, reduz o dano final causado pelo alvo em 20% (acumula até 40%). Apenas 1 inimigo no campo pode ter este efeito.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a PSY character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1073_Atk",
+      "hero_id": "1073",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1073_Atk",
+      "name_en": "Assault Cell [Fueguchi Ni]",
+      "name_pt": "Célula de Assalto [Fueguchi Ni]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1073_Atk",
+        "name_en": "Assault Cell [Fueguchi Ni]",
+        "name_pt": "Célula de Assalto [Fueguchi Ni]",
+        "desc_en": "[Effective also in back-up state]  When your characters attack with a skill, if the attacker's current HP is below 50%, the skill deals additional DMG equal to 8% of the target's Max HP, and this damage cannot exceed 300% of the attacker's ATK value",
+        "desc_pt": "[Reforço também se aplica] Quando um aliado usa habilidade com PV abaixo de 50%, causa dano adicional igual a 8% do PV máximo do alvo (não excede 300% do ATQ do atacante).",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1073_Hp",
+      "hero_id": "1073",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1073_Hp",
+      "name_en": "Regeneration Cell [Fueguchi Ni]",
+      "name_pt": "Célula de Regeneração [Fueguchi Ni]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1073_Hp",
+        "name_en": "Regeneration Cell [Fueguchi Ni]",
+        "name_pt": "Célula de Regeneração [Fueguchi Ni]",
+        "desc_en": "[Also Effective in Back-up] When the battle starts, grant yourself 3 stacks of #Entry_1#. When an allied CCG character takes damage, consume 1 Focus to reduce damage taken by 30%. When an allied CCG character deals damage, consume 1 Focus to increase that damage by 30%.",
+        "desc_pt": "[Reforço também se aplica] No início da batalha, concede a si mesmo 3 efeitos de #Entry_1#. Quando um personagem aliado da CCG sofre dano, consome um efeito de Foco para reduzir o dano sofrido em 30%. Quando um personagem aliado da CCG causa dano, consome um efeito de Foco para aumentar o dano causado em 30%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1074_Hp",
+      "hero_id": "1074",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1074_Hp",
+      "name_en": "Regeneration Cell [Arata proto (Rampage)]",
+      "name_pt": "Célula de Regeneração [Arata proto (Rampage)]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1074_Hp",
+        "name_en": "Regeneration Cell [Arata proto (Rampage)]",
+        "name_pt": "Célula de Regeneração [Arata proto (Rampage)]",
+        "desc_en": "When your turn starts, the ally with the highest ATK gains #Entry_1# for 1 turn. When a character with Assist attacks with an Active Skill, removes #Entry_1# and deals extra damage equal to 210% of the caster's ATK",
+        "desc_pt": "No início do nosso turno, o personagem aliado com maior ATQ obtém o efeito #Entry_1# por 1 turno. Quando um personagem com efeito de Assistência usa um ataque de habilidade ativa, remove #Entry_1# e causa dano adicional equivalente a 210% do ATQ base do lançador.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1075_Def",
+      "hero_id": "1075",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1075_Def",
+      "name_en": "Bulwark Cell [Arata proto (Rampage)]",
+      "name_pt": "Célula de Defesa [Arata proto (Rampage)]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1075_Def",
+        "name_en": "Bulwark Cell [Arata proto (Rampage)]",
+        "name_pt": "Célula de Defesa [Arata proto (Rampage)]",
+        "desc_en": "When battle starts, if taking fatal damage in the first turn, fixes self's HP at 1 for 1 turn and reduces all enemies' active skill damage by 40% for 1 turn. Upon death, grants all allies a shield equal to 15% of max HP for 1 turn.",
+        "desc_pt": "No início da batalha, no primeiro turno, ao sofrer dano fatal, fixa seu PV em 1 por 1 turno e reduz o dano de habilidades ativas de todos os inimigos em 40% por 1 turno. Ao morrer, concede a todos os aliados um escudo equivalente a 15% do PV máximo por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1076_Atk",
+      "hero_id": "1076",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1076_Atk",
+      "name_en": "Assault Cell [Blazewing]",
+      "name_pt": "Célula de Assalto [Asa Flamejante]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1076_Atk",
+        "name_en": "Assault Cell [Blazewing]",
+        "name_pt": "Célula de Assalto [Asa Flamejante]",
+        "desc_en": "All Anteiku allies gain +20% basic stats. When your turn starts, the enemy with the lowest HP gains #Entry_1# for 1 turn. You deal 30% more damage to Marked targets and always land crits",
+        "desc_pt": "Os atributos básicos dos nossos personagens 安定区 aumentam 20%. No início do nosso turno, o inimigo com menor HP recebe o efeito #Entry_1# por 1 turno. Seu dano contra alvos marcados aumenta 30% e é sempre crítico.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1076_Def",
+      "hero_id": "1076",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1076_Def",
+      "name_en": "Bulwark Cell [Blazewing]",
+      "name_pt": "Célula de Defesa [Asa Flamejante]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1076_Def",
+        "name_en": "Bulwark Cell [Blazewing]",
+        "name_pt": "Célula de Defesa [Asa Flamejante]",
+        "desc_en": "When dealing damage to an enemy, inflict #Entry_1# on the target for 2 turns.",
+        "desc_pt": "Ao causar dano a um inimigo, concede ao alvo o efeito de #Entry_1# por 2 turnos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1077_Atk",
+      "hero_id": "1077",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1077_Atk",
+      "name_en": "Assault Cell [Mr.MM]",
+      "name_pt": "Célula de Assalto [MM]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1077_Atk",
+        "name_en": "Assault Cell [Mr.MM]",
+        "name_pt": "Célula de Assalto [MM]",
+        "desc_en": "Effective in Endless Trial: Grant all allies immunity to fatal damage, +20% basic stats, and +10% HP-related stats. When your turn starts, grants all other allies a shield equal to 30% of their missing HP for 1 turn.",
+        "desc_pt": "Efeito na Provação Infinita: Concede imunidade a efeitos letais e aumenta dados básicos em 20% e dados relacionados ao PV em 10% para todos os aliados. No início do turno aliado, concede a todos os aliados (exceto si) um escudo equivalente a 30% do PV perdido por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1078_Hp",
+      "hero_id": "1078",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1078_Hp",
+      "name_en": "Regeneration Cell [Natsu Matsuri]",
+      "name_pt": "Célula de Regeneração [Natsu Matsuri]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1078_Hp",
+        "name_en": "Regeneration Cell [Natsu Matsuri]",
+        "name_pt": "Célula de Regeneração [Natsu Matsuri]",
+        "desc_en": "[Effective also in back-up state] When the battle starts, instantly apply #Entry_1# to all allies. When an ally has 3 stacks of Spirit, their next Active Skill deals 30% more damage",
+        "desc_pt": "[Também eficaz na reserva] No início da batalha, aplica imediatamente 1 efeito de #Entry_1# a todos os aliados. Quando um personagem aliado acumular 3 efeitos de Ânimo, o dano da sua próxima Habilidade Ativa aumenta em 30%",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1079_Atk",
+      "hero_id": "1079",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1079_Atk",
+      "name_en": "Assault Cell [Natsu Matsuri]",
+      "name_pt": "Célula de Assalto [Natsu Matsuri]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1079_Atk",
+        "name_en": "Assault Cell [Natsu Matsuri]",
+        "name_pt": "Célula de Assalto [Natsu Matsuri]",
+        "desc_en": "When your Fortitude is dispelled, increases ATK-related stats by 15%, grants self 4 stacks of #Entry_1#, and makes your attacks deal extra damage equal to 120% of ATK to all enemies.",
+        "desc_pt": "Quando o efeito Firme é removido, aumenta os dados relacionados ao ataque em 15%, concede a si 4 acúmulos de #Entry_1# e causa 120% do seu ATQ como dano adicional a todos os inimigos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1080_Atk",
+      "hero_id": "1080",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1080_Atk",
+      "name_en": "Assault Cell [Combat Outfit]",
+      "name_pt": "Célula de Assalto [Traje de Combate]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1080_Atk",
+        "name_en": "Assault Cell [Combat Outfit]",
+        "name_pt": "Célula de Assalto [Traje de Combate]",
+        "desc_en": "[Effective also in back-up state] Grants your Aogiri Tree characters a 20% increase in Max HP and a 15% boost to DEF-related abilities. When our characters are attacked by enemies with the Fear effect, that character's HP-related abilities will increase by 5% (capped at 4 times per character).",
+        "desc_pt": "[Reforço também se aplica] Os personagens aliados da Árvore Aogiri recebem um aumento de 20% em PV máximo e 15% nos dados relacionados à defesa. Quando um aliado é atacado por inimigos com efeito de Medo, aumenta os dados relacionados ao PV em 5%, máximo de 4 vezes por personagem.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1080_Hp",
+      "hero_id": "1080",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1080_Hp",
+      "name_en": "Regeneration Cell [Combat Outfit]",
+      "name_pt": "Célula de Regeneração [Traje de Combate]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1080_Hp",
+        "name_en": "Regeneration Cell [Combat Outfit]",
+        "name_pt": "Célula de Regeneração [Traje de Combate]",
+        "desc_en": "[Effective also in back-up state] When the battle starts, reduce damage taken by allied Aogiri Tree characters from active skills by 10% for 1 turn. Grants the ally with the highest initial ATK the following effects: When HP drops below 60% for the first time, cast Lv.1 Active Skill immediately. When HP drops below 30% for the first time, skill level increases",
+        "desc_pt": "[Também eficaz na reserva] No início da batalha, o dano não causado por habilidades ativas recebido por todos os personagens aliados da Árvore Aogiri é reduzido em 10% por 1 turno. O personagem aliado com o maior ATQ inicial recebe os seguintes efeitos: quando o PV ficar abaixo de 60% pela primeira vez, lança imediatamente a Habilidade Ativa Nv.1. Quando o PV ficar abaixo de 30% pela primeira vez, o nível da habilidade aumenta",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1081_Def",
+      "hero_id": "1081",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1081_Def",
+      "name_en": "Bulwark Cell [Reliable Partner]",
+      "name_pt": "Célula de Defesa [Parceiro Fiel]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1081_Def",
+        "name_en": "Bulwark Cell [Reliable Partner]",
+        "name_pt": "Célula de Defesa [Parceiro Fiel]",
+        "desc_en": "When affected by Overwatch or attacking an enemy with Lockdown, your damage ignores DEF and always lands a CRIT Hit.",
+        "desc_pt": "Quando o usuário estiver com o efeito de Vigilância ou atacar um inimigo com o efeito de Isolamento, ignora a defesa do alvo e garante um acerto crítico ao causar dano.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1083_Hp",
+      "hero_id": "1083",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1083_Hp",
+      "name_en": "Regeneration Cell [Pet Boy]",
+      "name_pt": "Célula de Regeneração [Criador]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1083_Hp",
+        "name_en": "Regeneration Cell [Pet Boy]",
+        "name_pt": "Célula de Regeneração [Criador]",
+        "desc_en": "[Effective also in Aid state]At the beginning of the battle, prevent your Restoration Rate and Lifesteal from being reduced below the base value. When receiving active skill damage, increase your maximum HP within 1 round.6%,Restoration Rateincrease 6%, limited to superposition 5 times. At the beginning of our turn, enemy characters with immune debuffs will be affected by DMG Increase for 2 turns.5%, can only be superimposed 2 times",
+        "desc_pt": "[Assistência também se aplica]No início da batalha, evite que seu Taxa de Restauração e Roubo de vida sejam reduzidos abaixo do valor base. Ao receber dano de habilidade ativa, aumente seu PV máximo em 1 rodada.6%,Taxa de Restauraçãoaumentar 6%, limitado à superposição 5 vezes. No início do nosso turno, personagens inimigos com debuffs imunológicos serão afetados por Aumento de DAN por 2 turnos.5%, só pode ser sobreposto 2 vezes",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1084_Hp",
+      "hero_id": "1084",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1084_Hp",
+      "name_en": "Regeneration Cell [Novelist]",
+      "name_pt": "Célula de Regeneração [Romancista]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1084_Hp",
+        "name_en": "Regeneration Cell [Novelist]",
+        "name_pt": "Célula de Regeneração [Romancista]",
+        "desc_en": "For every 20% decrease in the current HP of allied No-Organization characters and characters with Sharpen, increases their DEF by 5% and Block Rate by 3%. After the caster uses a skill, all allied No-Organization characters and characters with Focus gain a 6% boost to basic stats for 1 turn.",
+        "desc_pt": "Para cada 20% de PV perdido nos personagens aliados de Sem Organização e nos personagens com o efeito Foco, aumenta a DEF em 5% e a Chance de BLQ em 3%. Após usar uma habilidade, concede um aumento de 6% nos dados básicos aos personagens aliados de Sem Organização e aos personagens com o efeito Foco por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1087_Atk",
+      "hero_id": "1087",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1087_Atk",
+      "name_en": "Assault Cell [Christmas]",
+      "name_pt": "Célula de Assalto [Natal]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1087_Atk",
+        "name_en": "Assault Cell [Christmas]",
+        "name_pt": "Célula de Assalto [Natal]",
+        "desc_en": "In Endless Trial battles, when your turn turns, applies #Entry_1# to all enemies for 1 turn. When an enemy becomes immobilized, increases the skill level of all allies (triggers once per turn).",
+        "desc_pt": "Em batalhas da Provação Infinita, no início do turno aliado, aplica o efeito #Entry_1# por 1 turno a todos os inimigos. Quando um inimigo entra em estado de inação, aumenta os níveis de habilidades de todos os aliados, limitado a 1 vez por turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1089_Hp",
+      "hero_id": "1089",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1089_Hp",
+      "name_en": "Regeneration Cell [Anteiku]",
+      "name_pt": "Célula de Regeneração [Anteiku]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1089_Hp",
+        "name_en": "Regeneration Cell [Anteiku]",
+        "name_pt": "Célula de Regeneração [Anteiku]",
+        "desc_en": "All allies' basic stats +10% during PVE combat. When a shielded Anteiku ally is hit, that unit gains +10% DEF-related stats, up to 3 stacks. While your #Entry_1# equals 1, grant a shield equal to 30% of your Max HP to all allies for 1 turn",
+        "desc_pt": "Em batalhas PVE, aumente 10% para todos os aliados Dados Básicos. Quando nosso personagem Anteiku dono de Escudo for atacado por Ofensiva, as habilidades relacionadas à defesa do personagem serão aumentadas em 10%, com o limite de sobreposição de camadas 3. Quando seu #Entry_1# for 1, todos os aliados receberão seu máximo de PV30% Escudo por 1 turnos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1090_Hp",
+      "hero_id": "1090",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1090_Hp",
+      "name_en": "Regeneration Cell [Rescue]",
+      "name_pt": "Célula de Regeneração [Resgate]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1090_Hp",
+        "name_en": "Regeneration Cell [Rescue]",
+        "name_pt": "Célula de Regeneração [Resgate]",
+        "desc_en": "In PVP, grants all allies #Entry_1# for 1 turn when the battle starts. After allied Anteiku or No Organization characters use active skills 3 times, raises the skill level and makes the next active skill ignore the target’s DEF and Block Rate.",
+        "desc_pt": "Em PVP, no início da batalha, concede o efeito #Entry_1# a todos os aliados por 1 turno. Após personagens de Anteiku ou Sem Organização usarem 3 habilidades ativas, aumenta o nível de habilidade do usuário e faz a próxima habilidade ativa ignorar a DEF e Chance de Bloqueio do alvo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1091_Def",
+      "hero_id": "1091",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1091_Def",
+      "name_en": "Bulwark Cell [Chief]",
+      "name_pt": "Célula de Defesa [Diretor]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1091_Def",
+        "name_en": "Bulwark Cell [Chief]",
+        "name_pt": "Célula de Defesa [Diretor]",
+        "desc_en": "In PVE battles, allies' ATK +10%, CRIT DMG +15%. After you cast an active skill, all allies deal 20% extra active skill damage for 1 turn. When your turn starts, if you used an active skill last turn, all allies deal 20% extra CRIT DMG for 1 turn",
+        "desc_pt": "Nas batalhas PVE, aumente nosso personagem ATQ em 10% e danoCRÍT em 15%. Ao usar habilidades ativas, as habilidades ativas de todos os aliados aumentarão Aumento de DAN em 20% por 1 rodada. No início da nossa rodada, se você usou habilidades ativas na rodada anterior, danoCRÍT para todos os aliados aumentará em 20% durante 1 rodada.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1098_Atk",
+      "hero_id": "1098",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1098_Atk",
+      "name_en": "Assault Cell [Tanabata]",
+      "name_pt": "Célula de Assalto [Tanabata]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1098_Atk",
+        "name_en": "Assault Cell [Tanabata]",
+        "name_pt": "Célula de Assalto [Tanabata]",
+        "desc_en": "[Effective also in Assistance] When attacking with an active skill, if your HP is below 60%, gain +4% all stats for 1 turn. If any enemy has HP below 40%, increases this skill's damage by 10%.",
+        "desc_pt": "[Assistência também se aplica] Ao usar a habilidade ativa para atacar, se o PV atual estiver abaixo de 60%, aumenta todos os dados em 4% por 1 turno. Se o alvo inimigo tiver PVabaixo de 40%, aumenta o dano da habilidade em 10%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1099_Hp",
+      "hero_id": "1099",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1099_Hp",
+      "name_en": "Regeneration Cell [Tanabata]",
+      "name_pt": "Célula de Regeneração [Tanabata]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1099_Hp",
+        "name_en": "Regeneration Cell [Tanabata]",
+        "name_pt": "Célula de Regeneração [Tanabata]",
+        "desc_en": "[Effective also in back-up state] Before enemies use any active skill in the first turn, reduce all stats of all enemies by 4% for 1 turn, up to 3 stacks. After self enters as a back-up, the ally with the highest initial HP cannot have their HP drop below 1 for 1 turn",
+        "desc_pt": "[Reforço também se aplica] Antes do primeiro uso de habilidade ativa do inimigo no primeiro turno, reduz todos os dados do inimigo em 4% por 1 turno (acumula até 3 vezes). Ao entrar em campo como reforço, faz com que o aliado com maior PV inicial no campo não possa ter seu PV reduzido abaixo de 1 por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1101_Atk",
+      "hero_id": "1101",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1101_Atk",
+      "name_en": "Assault Cell [Half Year Anniversary Special]",
+      "name_pt": "Célula de Assalto [Meio Aniversário]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1101_Atk",
+        "name_en": "Assault Cell [Half Year Anniversary Special]",
+        "name_pt": "Célula de Assalto [Meio Aniversário]",
+        "desc_en": "When the enemy turn starts, grants all enemies #Entry_1#. When #Entry_2# reaches 3 stacks, immediately deals 120% #Entry_3# damage to all enemies.",
+        "desc_pt": "No início da batalha, aplica o efeito #Entry_1# a todos os inimigos. Quando obtém 3 acúmulos de #Entry_2#, causa 120% de dano de #Entry_3# a todos os inimigos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1104_Hp",
+      "hero_id": "1104",
+      "slot_type": "Hp",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1104_Hp",
+      "name_en": "Regeneration Cell [Easter]",
+      "name_pt": "Célula de Regeneração [Páscoa]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1104_Hp",
+        "name_en": "Regeneration Cell [Easter]",
+        "name_pt": "Célula de Regeneração [Páscoa]",
+        "desc_en": "When the battle starts, grant all enemies #Entry_1# for 2 turns. When the enemy's Detonate triggers, reduces their PEN Rate and Block Chance by 15% for 3 turns. When an enemy with #Entry_1# dies, raises the skill level.",
+        "desc_pt": "No início da batalha, aplica o efeito #Entry_1# a todos os inimigos por 2 turnos. Quando o efeito Explosivo de um alvo inimigo é detonado, aplica um efeito que reduz a Taxa de PER e a Chance de Bloqueio do alvo em 15% por 3 turnos. Quando um inimigo com efeito #Entry_1# morre, aumenta o nível de habilidade do usuário.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SKL character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1105_Atk",
+      "hero_id": "1105",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1105_Atk",
+      "name_en": "Assault Cell [Easter]",
+      "name_pt": "Célula de Assalto [Páscoa]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1105_Atk",
+        "name_en": "Assault Cell [Easter]",
+        "name_pt": "Célula de Assalto [Páscoa]",
+        "desc_en": "When battle starts, grant 1 stack of #Entry_1# to all your Anteiku characters. When an allied character activates Capability Burst, raise its skill level and apply #Entry_2# for 1 turn",
+        "desc_pt": "Ao iniciar a batalha, concede 1 acúmulo de #Entry_1# a todos os seus personagens Anteiku. Quando um personagem aliado ativa Explosão de Potencial, aumenta o nível de habilidade desse personagem e concede o efeito #Entry_2# por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1121_Def",
+      "hero_id": "1121",
+      "slot_type": "Def",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1121_Def",
+      "name_en": "Bulwark Cell [Chi She]",
+      "name_pt": "Célula de Defesa [Chi She]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1121_Def",
+        "name_en": "Bulwark Cell [Chi She]",
+        "name_pt": "Célula de Defesa [Chi She]",
+        "desc_en": "[Effective also in back-up state] During Blockade Breakthrough, grant all allies immunity to all debuffs and Weak. After an ally casts an active skill, recast the same skill at 100% original damage",
+        "desc_pt": "[Reforço também se aplica] Durante o Bloqueio Esmagador, conceda a todos os aliados imunidade a todas as penalidades e Fraqueza. Depois que um aliado conjurar uma habilidade ativa, reutilize a mesma habilidade com 100% dano original",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SKL character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1123_Def",
+      "hero_id": "1123",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1123_Def",
+      "name_en": "Bulwark Cell [Scorpion1/56]",
+      "name_pt": "Célula de Defesa [Escorpião 1/56]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1123_Def",
+        "name_en": "Bulwark Cell [Scorpion1/56]",
+        "name_pt": "Célula de Defesa [Escorpião 1/56]",
+        "desc_en": "When battle starts, grants all enemies 1 stack of #Entry_1#. For each #Entry_1# enemies gain, increases DEF by 1% and CRIT DEF by 3% for allied CCG characters, up to 16 stacks. When an enemy character gains #Entry_2# for the first time, they gain 1 Weak when taking damage next time.",
+        "desc_pt": "No início da batalha, aplica 1 acúmulo de #Entry_1# em todos os inimigos. Para cada 1 #Entry_1# que o inimigo receber, aumenta a DEF em 1% e a DEF CRÍT em 3% para os personagens aliados da CCG, até 16 acúmulos. Quando um inimigo receber #Entry_2# pela primeira vez, ganha o efeito de receber mais 1 ponto de Weak no próximo dano sofrido.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1125_Def",
+      "hero_id": "1125",
+      "slot_type": "Def",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1125_Def",
+      "name_en": "Bulwark Cell [Second Owl Raid]",
+      "name_pt": "Célula de Defesa [2ª Batalha contra a Coruja]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1125_Def",
+        "name_en": "Bulwark Cell [Second Owl Raid]",
+        "name_pt": "Célula de Defesa [2ª Batalha contra a Coruja]",
+        "desc_en": "Increase allied CCG characters' basic stats by 18%. After they first take a single instance of damage exceeding 60% of their Max HP, grant that character the effect of dodging 1 active skill for 1 turn. At the start of battle, immediately cast a Lv.2 active skill; this skill is guaranteed to crit. When you trigger the dodge active skill effect, immediately cast a Lv.2 active skill on the attacker.",
+        "desc_pt": "Aumente os atributos básicos dos personagens CCG aliados em 18%. Depois que sofrerem pela primeira vez dano único superior a 60% do seu HP Máximo, conceda a esse personagem o efeito de esquivar 1 habilidade ativa por 1 turno. No início da batalha, use imediatamente uma habilidade ativa de nível 2; esta habilidade é crítico garantido. Quando ativar o efeito de esquiva de habilidade ativa, use imediatamente uma habilidade ativa de nível 2 no atacante.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a WIT character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1128_Def",
+      "hero_id": "1128",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1128_Def",
+      "name_en": "",
+      "name_pt": "",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": null,
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1129_Atk",
+      "hero_id": "1129",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1129_Atk",
+      "name_en": "Assault Cell [1st Anniversary]",
+      "name_pt": "Célula de Assalto [1 Ano]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1129_Atk",
+        "name_en": "Assault Cell [1st Anniversary]",
+        "name_pt": "Célula de Assalto [1 Ano]",
+        "desc_en": "When battle starts, increase all allies’ stats by 6% and Max HP by 15%. Whenever an ally casts an active skill, your skill level rises instantly. When you use an active skill, trigger Absolute Pursuit, dealing #Entry_1# damage equal to 210% ATK to the enemy with the lowest HP percentage. If the target dies or the target's HP is less than 60% after taking the damage, deals #Entry_2# damage equal to 320% ATK to all enemies",
+        "desc_pt": "Quando a batalha começar, aumente todas as habilidades de todos os aliados.6%, o aumento máximo PV 15%, quando outros personagens do nosso lado usarem habilidades ativas, eles irão imediatamente Aumento de nível de habilidade. Quando eles usam habilidades ativas, eles acionam imediatamente Ataque Extra Absoluto, causando ATQ ao inimigo com a proporção atual mais baixa de PV.210% de#Entry_1#Dano, se o alvo PV for menor que 60% ou morrer, então seu valor ATQ será distribuído a todos os inimigos.320% de#Entry_2#ferir",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1132_Atk",
+      "hero_id": "1132",
+      "slot_type": "Atk",
+      "rc_type": "T1",
+      "rarity": 6,
+      "icon": "Equip_Special_1132_Atk",
+      "name_en": "Assault Cell [Taiikusai]",
+      "name_pt": "Célula de Assalto [Taiikusai]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1132_Atk",
+        "name_en": "Assault Cell [Taiikusai]",
+        "name_pt": "Célula de Assalto [Taiikusai]",
+        "desc_en": "[Assistance also effective] At the start of the enemy's turn, apply #Entry_1# to all enemies. When your #Entry_2# reaches 4 stacks, apply to all enemies with #Entry_1# a 1-turn effect reducing ATK and DEF by 10% and damage dealt by 10%, and remove #Entry_1# from the target.",
+        "desc_pt": "[Também efetivo em assistência] No início do turno inimigo, aplique #Entry_1# a todos os inimigos. Quando seu #Entry_2# atingir 4 acúmulos, aplique a todos os inimigos com #Entry_1# um efeito de 1 turno que reduz ATQ e DEF em 10% e o dano causado em 10%, e remova #Entry_1# do alvo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T1_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SKL character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem HAB, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1133_Atk",
+      "hero_id": "1133",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1133_Atk",
+      "name_en": "Assault Cell [Taiikusai]",
+      "name_pt": "Célula de Assalto [Taiikusai]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1133_Atk",
+        "name_en": "Assault Cell [Taiikusai]",
+        "name_pt": "Célula de Assalto [Taiikusai]",
+        "desc_en": "When battle starts, gains 3 stacks of #Entry_1#. When your turn ends, if all Active Skills used this turn were AoE skills, all enemies take 10% more damage from AoE skills (up to 2 stacks). Immediately cast a Lv.1 Active Skill",
+        "desc_pt": "No início da batalha, obtenha 3 #Entry_1#. Ao fim do nosso turno, se todas as habilidades ativas usadas neste turno forem habilidades em área, todos os inimigos recebem +10% de dano de habilidades em área (máx. 2 acúmulos), e ao mesmo tempo você lança imediatamente uma habilidade ativa Nv.1.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1134_Atk",
+      "hero_id": "1134",
+      "slot_type": "Atk",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1134_Atk",
+      "name_en": "Assault Cell [The Past]",
+      "name_pt": "Célula de Assalto [Passado]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1134_Atk",
+        "name_en": "Assault Cell [The Past]",
+        "name_pt": "Célula de Assalto [Passado]",
+        "desc_en": "When battle starts, all allies gain immunity to all Weak effects, Max HP +16%, and No Organization allies gain 1.5x Lifesteal when dealing damage. When you gain Invade, also gain #Entry_1# for 2 turns",
+        "desc_pt": "No início do combate, todos os aliados ficam imunes a todos os efeitos Weak e seus PV máximos aumentam em 16%. Quando nossos personagens sem organização causam dano, a taxa de roubo de vida aumenta para 1,5x. Quando você obtém Invasion, também ganha #Entry_1# por 2 turnos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a PSY character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1134_Hp",
+      "hero_id": "1134",
+      "slot_type": "Hp",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1134_Hp",
+      "name_en": "Regeneration Cell [The Past]",
+      "name_pt": "Célula de Regeneração [Passado]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1134_Hp",
+        "name_en": "Regeneration Cell [The Past]",
+        "name_pt": "Célula de Regeneração [Passado]",
+        "desc_en": "Increase all stats of allied characters by 16%. At the start of battle, apply 2 #Entry_1# to all enemies, and reduce all enemies' ATK-related stats by 25% for 1 turn. When your HP ratio first drops below 50%, increase your damage dealt by 80% for 1 turn, and increase non-active skill coefficient by 150%.",
+        "desc_pt": "Aumenta todos os atributos dos aliados em 16%. No início da batalha, aplique 2 #Entry_1# a todos os inimigos e reduza os atributos relacionados ao ATQ de todos os inimigos em 25% por 1 turno. Quando sua proporção de HP cair pela primeira vez abaixo de 50%, aumente seu dano causado em 80% por 1 turno e aumente o coeficiente de habilidade não ativa em 150%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a PSY character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1135_Def",
+      "hero_id": "1135",
+      "slot_type": "Def",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1135_Def",
+      "name_en": "Bulwark Cell [Overpower]",
+      "name_pt": "Célula de Defesa [Pressão]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1135_Def",
+        "name_en": "Bulwark Cell [Overpower]",
+        "name_pt": "Célula de Defesa [Pressão]",
+        "desc_en": "Increase allied Aogiri Tree characters' basic stats by 16%, and DEF-related stats by 16% for 1 turn. At the start of battle, apply 2 stacks of #Entry_1# to all enemies and reduce their Lifesteal Rate by 50%. When your #Entry_1# damage takes effect, increase the target's extra damage taken by 60% for 1 turn, up to 2 stacks. When an allied character with #Entry_2# dies, remove all debuffs and Weak effects from yourself, restore 40% of your Max HP, and increase your skill level. This recovery effect is not affected by Recovery Rate.",
+        "desc_pt": "Aumenta as estatísticas básicas dos aliados da Árvore Aogiri em 16% e as estatísticas relacionadas à defesa em 16% por 1 turno. No início da batalha, aplique 2 acúmulos de #Entry_1# a todos os inimigos e reduza a taxa de roubo de vida em 50%. Quando seu dano de #Entry_1# for aplicado, aumente o dano extra recebido pelo alvo em 60% por 1 turno, até 2 acúmulos. Quando um aliado com #Entry_2# morrer, remova todos os debuffs e efeitos Weak de você mesmo, restaure 40% do seu HP Máximo e aumente seu nível de habilidade. Este efeito de recuperação não é afetado pela taxa de Recuperação.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a WIT character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1135_Hp",
+      "hero_id": "1135",
+      "slot_type": "Hp",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1135_Hp",
+      "name_en": "Regeneration Cell [Overpower]",
+      "name_pt": "Célula de Regeneração [Pressão]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1135_Hp",
+        "name_en": "Regeneration Cell [Overpower]",
+        "name_pt": "Célula de Regeneração [Pressão]",
+        "desc_en": "Increases HP-related stats of allied Aogiri Tree characters by 12%. When an enemy with Blood Wither casts an active skill, restore 5% Max HP to the allied Aogiri Tree character with the lowest HP percentage. When an allied Aogiri Tree character receives fatal damage for the first time, if you possess #Entry_1#, keep the unit at 1 HP, consume #Entry_1#, remove all control effects and Weak effect from self, and instantly cast a Lv.1 active skill",
+        "desc_pt": "Aumente as habilidades relacionadas à vida do nosso personagem Árvore Aogiri em 12%. Quando o personagem inimigo com Definhamento Sanguíneo libera habilidades ativas, aumente nosso personagem Árvore Aogiri Restauração com a menor proporção PV para seu próprio máximo PV de 5% PV. Quando nosso personagem Árvore Aogiri recebe dano fatal pela primeira vez, se ele tiver#Entry_1#, o personagem reterá 1 ponto PV e então será liberado#Entry_1#, remova imediatamente todos os efeitos de controle e efeito Weak de si mesmo e libere imediatamente habilidades ativas de nível 1",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a WIT character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1136_Hp",
+      "hero_id": "1136",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1136_Hp",
+      "name_en": "Regeneration Cell [Special Class Ghoul Investigator]",
+      "name_pt": "Célula de Regeneração [Investigadora Especial]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1136_Hp",
+        "name_en": "Regeneration Cell [Special Class Ghoul Investigator]",
+        "name_pt": "Célula de Regeneração [Investigadora Especial]",
+        "desc_en": "[Effective also in back-up state] [Effective also in Assistance] The ally with the highest initial ATK gains 8% extra DEF-related stats. When this ally's HP first drops below 40%, they take 10% less damage for 1 turn, and you gain a shield equal to 10% of your Max HP for 1 turn",
+        "desc_pt": "[Reforço também se aplica][Assistência também se aplica] Os atributos relacionados à DEF do personagem aliado com o maior ATK inicial aumentam em 8%. Quando o HP desse personagem cair abaixo de 40% pela primeira vez, o dano recebido por ele será reduzido em 10% por 1 turno, e ele receberá um escudo equivalente a 10% do seu HP máx. por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1137_Atk",
+      "hero_id": "1137",
+      "slot_type": "Atk",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1137_Atk",
+      "name_en": "Assault Cell [Prisoner]",
+      "name_pt": "Célula de Assalto [Prisioneiro]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1137_Atk",
+        "name_en": "Assault Cell [Prisoner]",
+        "name_pt": "Célula de Assalto [Prisioneiro]",
+        "desc_en": "[Effective also in back-up state] When battle starts, reduce damage taken by Aogiri Tree allies by 40% for 1 turn. When their HP first drops below 30%, clear all crowd control, Weakened and #Entry_1# effects on them. Upon your first active skill cast, force the Aogiri Tree ally with the highest ATK to cast an active skill of the same level. When you enter the battlefield from the back-up slot, instantly cast your Lv.2 Active Skill",
+        "desc_pt": "[Reforço também se aplica] Quando a batalha começar, faça nosso personagem Árvore Aogiri1Recebeu Redução de Dano durante a rodada40%, PV caiu abaixo pela primeira vez30%Libere todos os controles, fraquezas e#Entry_1#Efeito: Ao liberar habilidades ativas pela primeira vez, você imediatamente fará com que nosso personagem ATQ mais alto, Árvore Aogiri, libere habilidades ativas do mesmo nível. Ao sair da posição de preenchimento, você os liberará imediatamente.2Nível de habilidades ativas",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a SPD character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1138_Atk",
+      "hero_id": "1138",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1138_Atk",
+      "name_en": "Assault Cell [Halloween]",
+      "name_pt": "Célula de Assalto [Halloween]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1138_Atk",
+        "name_en": "Assault Cell [Halloween]",
+        "name_pt": "Célula de Assalto [Halloween]",
+        "desc_en": "When battle starts, raise the skill level of your highest-ATK CCG character and self. When any character is defeated, apply #Entry_1# to all enemies. Upon death, clear all Misfortune effects from all enemies and grant them #Entry_2# for 1 turn",
+        "desc_pt": "Ao iniciar a batalha, aumenta o nível de habilidade do Combatente da CCG com maior ATQ do seu lado e o seu próprio. Quando qualquer personagem morrer em campo, aplica #Entry_1# a todos os inimigos. Ao morrer, remove todos os efeitos de Infortúnio de todos os inimigos e concede a todos os inimigos o efeito #Entry_2# por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1139_Def",
+      "hero_id": "1139",
+      "slot_type": "Def",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1139_Def",
+      "name_en": "Bulwark Cell [Halloween]",
+      "name_pt": "Célula de Defesa [Halloween]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1139_Def",
+        "name_en": "Bulwark Cell [Halloween]",
+        "name_pt": "Célula de Defesa [Halloween]",
+        "desc_en": "[Effective also in back-up state] When battle starts, grant the ally with the highest initial ATK immunity to Disruption and Weak effects for 1 turn, and increase all their stats by 10%, and increase their Break Rate by 5%. When this unit first gains 3 stacks of #Entry_1#, restore 30% of their Max HP and grant a shield equal to 30% of its Max HP for 1 turn",
+        "desc_pt": "[Reforço também se aplica] Quando a batalha começar, o personagem com a inicial ATQ mais alta receberá ImunidadeInterrupção e efeitos Fracos por 1 rodada, e todas as habilidades desse personagem serão aumentadas em 10%, e sua taxa de ruptura aumenta 5%. Quando o personagem consegue 3 pela primeira vez#Entry_1#Quando, o personagem Restauração ganha 30% do máximo PV PV e ganha 30% do máximo PV Escudo em 1 rodada.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a SPD character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1140_Atk",
+      "hero_id": "1140",
+      "slot_type": "Atk",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1140_Atk",
+      "name_en": "Assault Cell [Christmas]",
+      "name_pt": "Célula de Assalto [Natal]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1140_Atk",
+        "name_en": "Assault Cell [Christmas]",
+        "name_pt": "Célula de Assalto [Natal]",
+        "desc_en": "When battle starts, raise your skill level to Lv.3 and gain 3 stacks of #Entry_1#. While you remain on the field, all allies cannot take damage more than 55% of their Max HP from a single skill hit, and are immune to all skill level reduction effects",
+        "desc_pt": "Quando a batalha começar, aumente suas habilidades para3nível e obter3individual#Entry_1#, quando você estiver no local, o dano de habilidade único sofrido por todos nós não deve exceder o máximo do personagem PV55%e Imunidadetodos os efeitos Redução de Nível de Habilidade",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a STR character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1142_Hp",
+      "hero_id": "1142",
+      "slot_type": "Hp",
+      "rc_type": "T2",
+      "rarity": 6,
+      "icon": "Equip_Special_1142_Hp",
+      "name_en": "Regeneration Cell [Elegant Deception]",
+      "name_pt": "Célula de Regeneração [Trapaça da Elegância]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1142_Hp",
+        "name_en": "Regeneration Cell [Elegant Deception]",
+        "name_pt": "Célula de Regeneração [Trapaça da Elegância]",
+        "desc_en": "At the start of battle, grants the user and the allied character with the highest ATK immunity to effects that prevent HP recovery. Grants allied No Organization characters immunity to Disruption and Weak effects for 1 turn and increases all their stats by 10%. After an allied character takes action, increases all allies' active skill damage by 15% and non-active skill damage by 20% for 1 turn, stacking up to 2 times. At the start of the enemy turn, the user immediately uses their level 2 active skill and reduces the next instance of AoE skill damage taken by all allies by 40%.",
+        "desc_pt": "No início da batalha, o usuário e o personagem aliado com o maior ATQ ficam imunes a efeitos que impedem a recuperação de PV. Personagens aliados Sem Organização ficam imunes aos efeitos Interrupção e Weak por 1 rodada, e todos os seus atributos aumentam em 10%. Após um personagem aliado agir, aumenta por 1 rodada o dano das habilidades ativas de todos os aliados em 15% e o dano das habilidades não ativas em 20%, acumulando até 2 vezes. No início do turno inimigo, o usuário usa imediatamente sua habilidade ativa de nível 2 e reduz em 40% o próximo dano de habilidade em área sofrido por todos os aliados.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T2_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a SPD character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem VEL, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1146_Def",
+      "hero_id": "1146",
+      "slot_type": "Def",
+      "rc_type": "T4",
+      "rarity": 6,
+      "icon": "Equip_Special_1146_Def",
+      "name_en": "Bulwark Cell [Invincible Investigator]",
+      "name_pt": "Célula de Defesa [Investigador Invencível]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1146_Def",
+        "name_en": "Bulwark Cell [Invincible Investigator]",
+        "name_pt": "Célula de Defesa [Investigador Invencível]",
+        "desc_en": "Increase all stats of allied CCG characters by 14%, reduce own damage taken by 15%, and gain immunity to Disruption effects. After an enemy character with the Warrior annotation acts, grant self 1 #Entry_1#, stacking up to 3 times, remove all enemies' immunity to skill level reduction effects, and reduce all enemies' skill levels. When #Entry_1# reaches 3 stacks, grant self #Entry_2# for 1 turn.",
+        "desc_pt": "Aumenta todos os atributos dos personagens CCG aliados em 14%, reduz o dano que você recebe em 15% e concede imunidade a efeitos de Perturbação. Depois que um personagem inimigo com a anotação \"Guerreiro\" agir, você obtém 1 #Entry_1# (máx. 3 acúmulos), remove a imunidade de todos os inimigos a efeitos de redução de nível de habilidade e reduz o nível de habilidade de todos os inimigos. Ao atingir 3 acúmulos de #Entry_1#, você obtém #Entry_2# por 1 turno.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T4_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a WIT character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem INT, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1149_Hp",
+      "hero_id": "1149",
+      "slot_type": "Hp",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1149_Hp",
+      "name_en": "Regeneration Cell [Anteiku]",
+      "name_pt": "Célula de Regeneração [Anteiku]",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1149_Hp",
+        "name_en": "Regeneration Cell [Anteiku]",
+        "name_pt": "Célula de Regeneração [Anteiku]",
+        "desc_en": "[Effective also in back-up state][Effective also in Aid state] At the start of battle and our turn, grant all allies #Entry_1#. For every 25% below 100% HP of the ally with the lowest HP ratio, reduce all enemies' ATK by 4%, up to a maximum of 16%.",
+        "desc_pt": "[Reforço também se aplica][Assistência também se aplica] No início da batalha e no início do nosso turno, concede a todos os aliados #Entry_1#. Para cada 25% de PV a menos do personagem aliado com a menor proporção de PV, reduz o ATQ de todos os inimigos em 4%, até um máximo de 16%.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a STR character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1160_Atk",
+      "hero_id": "1160",
+      "slot_type": "Atk",
+      "rc_type": "T3",
+      "rarity": 6,
+      "icon": "Equip_Special_1160_Atk",
+      "name_en": "Assault Cell [Flame Strike]",
+      "name_pt": "Célula de Assalto [Golpe Flamejante]",
+      "main_attr_types": [
+        "AtkFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1160_Atk",
+        "name_en": "Assault Cell [Flame Strike]",
+        "name_pt": "Célula de Assalto [Golpe Flamejante]",
+        "desc_en": "After an allied character uses a non-active skill, grant that character #Entry_1# for 1 turn. Stacks up to 3 times. At the start of battle, if all allies are Anteiku characters, increase all allies' All Stats by 10%, and inflict the enemy characters with the highest ATK and lowest HP with #Entry_2# for 3 turns.",
+        "desc_pt": "Após um personagem aliado usar uma habilidade não ativa, conceda a esse personagem #Entry_1# por 1 turno, acumulando até 3 vezes. No início da batalha, se todos os aliados forem personagens Anteiku, aumente todos os atributos de todos os aliados em 10%, e aplique #Entry_2# aos personagens inimigos com o maior ATQ e menor PV por 3 turnos.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T3_atk",
+        "name_en": "ATK-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de ATQ",
+        "desc_en": "When equipped by a PSY character, ATK-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem PSI, aumenta o Atributo de ATQ em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1164_Def",
+      "hero_id": "1164",
+      "slot_type": "Def",
+      "rc_type": "T0",
+      "rarity": 6,
+      "icon": "Equip_Special_1164_Def",
+      "name_en": "Bulwark Cell [3M Downloads]",
+      "name_pt": "Célula de Defesa [3 milhões de downloads]",
+      "main_attr_types": [
+        "DefFixed"
+      ],
+      "unique_skill": {
+        "id": "EquipLR_1164_Def",
+        "name_en": "Bulwark Cell [3M Downloads]",
+        "name_pt": "Célula de Defesa [3 milhões de downloads]",
+        "desc_en": "When our turn starts, consume all of your own skills in the skill area and immediately cast a Lv.3 active skill. For each active skill consumed, increase all allies' next active skill damage by 4%, up to 12%. When an allied character with Camouflage takes a single instance of damage exceeding 40% of their Max HP, apply #Entry_1# to the target.",
+        "desc_pt": "No início do nosso turno, consuma todas as suas habilidades na área de habilidades e use imediatamente uma habilidade ativa de nível 3. Para cada habilidade ativa consumida, aumente o dano da próxima habilidade ativa de todos os aliados em 4%, até 12%. Quando um personagem aliado com Camuflagem sofrer dano único superior a 40% do seu HP Máximo, aplique #Entry_1# ao alvo.",
+        "effects": []
+      },
+      "rc_type_skill": {
+        "id": "Equip_T0_def",
+        "name_en": "DEF-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de DEF",
+        "desc_en": "When equipped by a STR character, DEF-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem FRÇ, aumenta o Atributo de DEF em 5% em batalha.",
+        "effects": []
+      }
+    },
+    {
+      "id": "EquipLR_1168_Hp",
+      "hero_id": "1168",
+      "slot_type": "Hp",
+      "rc_type": "T5",
+      "rarity": 6,
+      "icon": "Equip_Special_1168_Hp",
+      "name_en": "",
+      "name_pt": "",
+      "main_attr_types": [
+        "HpFixed"
+      ],
+      "unique_skill": null,
+      "rc_type_skill": {
+        "id": "Equip_T5_hp",
+        "name_en": "HP-Related Stats Boost",
+        "name_pt": "Reforço de Atributos de PV",
+        "desc_en": "When equipped by a DST character, HP-related stats increase by 5% during battle.",
+        "desc_pt": "Equipar personagem DES, aumenta o Atributo de PV em 5% em batalha.",
+        "effects": []
+      }
+    }
+  ]
+}
