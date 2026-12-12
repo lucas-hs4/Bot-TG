@@ -35,6 +35,7 @@ GLOBAL_ORDER = [
     "DECOMPOR_CONFIRM_MODAL",
     "POPUP_RECRUIT_DIAMANTES",
     "POPUP_RECRUIT_BILHETE",
+    "POPUP_REEMBOLSO_10X",
     "POPUP_DICA",
     "FONTE_CONFIRM_MODAL",
     "GOLD_SELL_MODAL",
@@ -167,9 +168,8 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
     act_iguaria_2["verify_min_diff"] = 4.0
     act_iguaria_2["verify_delay_ms"] = 600
 
-    act_anteiku = find_d(lambda a: a.get("roi") == [420, 615, 60, 50])
-    act_ranking_pico = find_d(lambda a: a.get("if_template") == "lobby/pico_ranking_alert.png")
-    act_ranking_dot = find_d(lambda a: a.get("roi") == [330, 615, 52, 48])
+    act_ranking_core = find_d(lambda a: a.get("roi") == [430, 615, 45, 45] and "if_flag" not in a)
+    act_ranking_pico = find_d(lambda a: a.get("if_template") == "lobby/pico_ranking_alert.png" and "if_flag" not in a)
     act_recrutar = find_d(lambda a: a.get("if_template") == "lobby/recrutar_alert_badge.png")
     act_batalha_corrente = find_d(lambda a: a.get("roi") == [1215, 455, 58, 70] and "if_flag" not in a)
     act_investigacao = find_d(lambda a: a.get("if_template") == "lobby/btn_investigacao.png")
@@ -205,9 +205,8 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
         act_carnaval,
         act_iguaria_1,
         act_iguaria_2,
-        act_anteiku,
+        act_ranking_core,
         act_ranking_pico,
-        act_ranking_dot,
         act_recrutar,
         act_batalha_corrente,
         act_investigacao,

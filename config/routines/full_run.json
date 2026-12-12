@@ -564,6 +564,32 @@
       "silent_telemetry": true
     },
     {
+      "id": "POPUP_REEMBOLSO_10X",
+      "detect_template": "events/dica_reembolso_raro.png",
+      "threshold": 0.85,
+      "roi": [
+        375,
+        320,
+        350,
+        60
+      ],
+      "silent_telemetry": true,
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            747,
+            483
+          ],
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true
+        }
+      ]
+    },
+    {
       "id": "POPUP_DICA",
       "detect_template": "common/modal_dica_title.png",
       "threshold": 0.8,
@@ -5323,9 +5349,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             110,
@@ -5345,9 +5371,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             173,
@@ -5367,9 +5393,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             236,
@@ -5389,9 +5415,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             299,
@@ -5412,9 +5438,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             362,
@@ -5434,9 +5460,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             425,
@@ -5456,9 +5482,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             480,
@@ -5478,9 +5504,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "unless_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             542,
@@ -5519,9 +5545,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "if_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             232,
@@ -5541,9 +5567,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "if_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             295,
@@ -5563,9 +5589,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "if_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             358,
@@ -5585,9 +5611,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "if_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             421,
@@ -5607,9 +5633,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "if_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             484,
@@ -5629,9 +5655,9 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
+          "if_template": "common/red_alert_core.png",
           "if_flag": "event_swiped",
-          "threshold": 0.82,
+          "threshold": 0.8,
           "roi": [
             210,
             547,
@@ -9568,13 +9594,13 @@
           "verify_delay_ms": 600
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.85,
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
           "roi": [
-            420,
+            430,
             615,
-            60,
-            50
+            45,
+            45
           ],
           "action": "tap_point",
           "point": [
@@ -9600,27 +9626,6 @@
           "action": "tap_point",
           "point": [
             410,
-            650
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.82,
-          "roi": [
-            330,
-            615,
-            52,
-            48
-          ],
-          "action": "tap_point",
-          "point": [
-            320,
             650
           ],
           "once": true,
@@ -9818,7 +9823,10 @@
             "CURRENT_BATTLE",
             "TWIN_BATTLE",
             "CONQUISTAS_HUB",
-            "EVENT_SCREEN"
+            "EVENT_SCREEN",
+            "CHAR_EVENT_SCREEN",
+            "CHAR_DAILY_PLAN_SCREEN",
+            "RANKING_SCREEN"
           ],
           "label": "Iniciando 2ª passada",
           "clear_flags": [
@@ -10045,6 +10053,50 @@
           "point": [
             1215,
             525
+          ],
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "if_flag": "lobby_pass2"
+        },
+        {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            430,
+            615,
+            45,
+            45
+          ],
+          "action": "tap_point",
+          "point": [
+            410,
+            650
+          ],
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "if_flag": "lobby_pass2"
+        },
+        {
+          "if_template": "lobby/pico_ranking_alert.png",
+          "threshold": 0.85,
+          "roi": [
+            395,
+            605,
+            75,
+            50
+          ],
+          "action": "tap_point",
+          "point": [
+            410,
+            650
           ],
           "once": true,
           "wait_ms": [
