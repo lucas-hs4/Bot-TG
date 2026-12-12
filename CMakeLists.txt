@@ -20,10 +20,12 @@ add_executable(tgbot
     src/core/StatusTracker.cpp
     src/vision/ScreenDetector.cpp
     src/vision/TesseractOcrEngine.cpp
+    src/vision/ImageUtils.cpp
     src/fsm/RoutineDef.cpp
     src/fsm/StateMachine.cpp
     src/fsm/AutoCombatHandler.cpp
     src/tactical/KnowledgeBase.cpp
+    src/tactical/GameState.cpp
 )
 
 target_include_directories(tgbot PRIVATE
