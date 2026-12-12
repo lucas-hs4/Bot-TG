@@ -84,6 +84,17 @@ bool ScreenDetector::hasTemplate(const std::string& name) const {
     return templates_.find(name) != templates_.end();
 }
 
+std::vector<std::string> ScreenDetector::listTemplatesWithPrefix(const std::string& prefix) const {
+    std::vector<std::string> keys;
+    for (const auto& [k, _] : templates_) {
+        if (k.rfind(prefix, 0) == 0) {
+            keys.push_back(k);
+        }
+    }
+    std::sort(keys.begin(), keys.end());
+    return keys;
+}
+
 MatchResult ScreenDetector::findTemplate(const cv::Mat& frame,
                                          const std::string& templateName,
                                          double threshold,

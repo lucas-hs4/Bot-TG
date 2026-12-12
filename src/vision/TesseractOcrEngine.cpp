@@ -65,8 +65,22 @@ OcrResult TesseractOcrEngine::readText(const cv::Mat& frame,
     }
     cv::copyMakeBorder(bin, bin, 12, 12, 12, 12, cv::BORDER_CONSTANT, cv::Scalar(255));
 
+    return readTextPreprocessed(bin, whitelist);
+}
+
+OcrResult TesseractOcrEngine::readTextPreprocessed(const cv::Mat& preprocessedGray,
+                                                   const std::string& whitelist) {
+    if (!initialized_ || preprocessedGray.empty() || preprocessedGray.type() != CV_8UC1) {
+        return {};
+    }
+
     api_->SetVariable("tessedit_char_whitelist", whitelist.c_str());
-    api_->SetImage(bin.data, bin.cols, bin.rows, 1, static_cast<int>(bin.step));
+    api_->SetImage(
+        preprocessedGray.data,
+        preprocessedGray.cols,
+        preprocessedGray.rows,
+        1,
+        static_cast<int>(preprocessedGray.step));
     api_->SetSourceResolution(300);
 
     std::unique_ptr<char[]> rawText(api_->GetUTF8Text());

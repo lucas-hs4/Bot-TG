@@ -32,7 +32,9 @@ void printCliHelp() {
               << " --inspect-out <saida.png>  Caminho da imagem anotada (padrao: debug/inspect_<stem>.png)\n"
               << " --state <STATE_ID>         Forca inspecao das acoes de um estado especifico\n"
               << " --check-knowledge          Valida config/knowledge/ offline (sem ADB) e encerra\n"
-              << " --knowledge-dir <pasta>    Pasta da base de conhecimento (padrao: config/knowledge)\n";
+              << " --knowledge-dir <pasta>    Pasta da base de conhecimento (padrao: config/knowledge)\n"
+              << " --inspect-battle <img.png> Inspeciona 1 frame de batalha offline (sem ADB)\n"
+              << " --team <1..5>              Filtra cartas pelo time do roster em --inspect-battle\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -97,7 +99,20 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
         } else if (arg == "--knowledge-dir") {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
-            opts.knowledgeDir = std::string(*val); 
+            opts.knowledgeDir = std::string(*val);
+        } else if (arg == "--inspect-battle") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.inspectBattleImage = std::string(*val);
+        } else if (arg == "--team") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            try {
+                opts.inspectBattleTeam = std::stoi(std::string(*val));
+            } catch (...) {
+                Logger::instance().error("Valor invalido para --team: " + std::string(*val));
+                return std::nullopt;
+            }
         } else {
             Logger::instance().error("Argumento desconhecido: " + std::string(arg));
             return std::nullopt;

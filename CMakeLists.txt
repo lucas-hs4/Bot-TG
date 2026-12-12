@@ -21,6 +21,7 @@ add_executable(tgbot
     src/vision/ScreenDetector.cpp
     src/vision/TesseractOcrEngine.cpp
     src/vision/ImageUtils.cpp
+    src/vision/BattlePerception.cpp
     src/fsm/RoutineDef.cpp
     src/fsm/StateMachine.cpp
     src/fsm/AutoCombatHandler.cpp

@@ -52,6 +52,7 @@ struct HandCard {
     int starRank = 0;
     bool hasUniversalWeak = false;
     bool isPowerBurst = false;
+    bool isEnergyCard = false;
     bool isUsable = true;
     double matchConfidence = 0.0;
 };

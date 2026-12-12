@@ -20,6 +20,9 @@ public:
     virtual OcrResult readText(const cv::Mat& frame,
                                const cv::Rect& roi,
                                const std::string& whitelist = "") = 0;
+
+    virtual OcrResult readTextPreprocessed(const cv::Mat& preprocessedGray,
+                                           const std::string& whitelist = "") = 0;
 };
 
 }

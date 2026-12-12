@@ -47,6 +47,12 @@ void appendUnitSummary(std::ostringstream& oss, const UnitState& u) {
     if (u.hpCurrent.has_value() && u.hpMax.has_value()) {
         oss << " (" << *u.hpCurrent << "/" << *u.hpMax << ")";
     }
+    if (u.atkTotal.has_value()) {
+        oss << " ATK=" << *u.atkTotal;
+    }
+    if (u.defTotal.has_value()) {
+        oss << " DEF=" << *u.defTotal;
+    }
     if (u.shieldRatio > 0.0) {
         oss << " SHD=" << (u.shieldRatio * 100.0) << "%";
     }
@@ -143,9 +149,13 @@ std::string BattleState::debugSummary() const {
             oss << "EMPTY\n";
             continue;
         }
-        oss << "char#" << c.ownerCharacterId
-            << " (unit=" << c.ownerUnitSlot << ")"
-            << " " << c.starRank << "*";
+        if (c.isEnergyCard) {
+            oss << "[ENERGY]";
+        } else {
+            oss << "char#" << c.ownerCharacterId
+                << " (unit=" << c.ownerUnitSlot << ")";
+        }
+        oss << " " << c.starRank << "*";
         if (c.isPowerBurst)     oss << " [PB]";
         if (c.hasUniversalWeak) oss << " [U-WEAK]";
         if (!c.isUsable)        oss << " [LOCKED]";

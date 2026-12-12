@@ -26,6 +26,9 @@ public:
                        const cv::Rect& roi,
                        const std::string& whitelist = "") override;
 
+    OcrResult readTextPreprocessed(const cv::Mat& preprocessedGray,
+                                   const std::string& whitelist = "") override;
+
 private:
     std::unique_ptr<tesseract::TessBaseAPI> api_;
     bool initialized_ = false;

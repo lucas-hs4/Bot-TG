@@ -1,6 +1,8 @@
 #include <filesystem>
 #include "tactical/KnowledgeBase.hpp"
 #include <csignal>
+#include <filesystem>
+#include <iostream>
 #include <string>
 
 #include <opencv2/imgcodecs.hpp>
@@ -14,6 +16,7 @@
 #include "fsm/RoutineDef.hpp"
 #include "fsm/StateMachine.hpp"
 #include "fsm/AutoCombatHandler.hpp"
+#include "vision/BattlePerception.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "vision/TesseractOcrEngine.hpp"
 
@@ -69,6 +72,90 @@ int main(int argc, char* argv[]) {
                  "erros=" + std::to_string(report.errors.size()) +
                  " | avisos=" + std::to_string(report.warnings.size()));
         return report.ok() ? 0 : 1;
+    }
+
+    if (!cliOpt->inspectBattleImage.empty()) {
+        const cv::Mat frame = cv::imread(cliOpt->inspectBattleImage, cv::IMREAD_COLOR);
+        if (frame.empty()) {
+            log.error("Falha ao abrir imagem para --inspect-battle: " + cliOpt->inspectBattleImage);
+            return 1;
+        }
+
+        tgbot::ScreenDetector detector;
+        detector.loadTemplatesFromDir("assets/templates");
+
+        tgbot::TesseractOcrEngine ocrEngine;
+        const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+
+        tgbot::KnowledgeBase kb;
+        const bool kbLoaded = kb.loadFromDir(cliOpt->knowledgeDir);
+
+        tgbot::BattlePerceptionOptions opts;
+        if (kbLoaded && cliOpt->inspectBattleTeam > 0) {
+            for (const auto& team : kb.roster().teams) {
+                if (team.slot == cliOpt->inspectBattleTeam) {
+                    opts.supremeSkillId = team.awakenedPowerId;
+                    for (const auto& u : team.mainLineup) {
+                        try {
+                            opts.allowedAllyIds.push_back(std::stoi(u.id));
+                        } catch (...) {
+                        }
+                    }
+                    if (team.reinforcement.has_value()) {
+                        try {
+                            opts.allowedAllyIds.push_back(std::stoi(team.reinforcement->id));
+                        } catch (...) {
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        tgbot::BattlePerception perception;
+        const tgbot::BattleState state = perception.analyzeBattleFrame(
+            frame, detector, ocrReady ? &ocrEngine : nullptr, kbLoaded ? &kb : nullptr, opts);
+        const tgbot::CharacterDetailsSnapshot modal = perception.analyzeCharacterDetailsModal(
+            frame, detector, ocrReady ? &ocrEngine : nullptr);
+
+        std::cout << state.debugSummary();
+        if (modal.modalOpen) {
+            std::cout << "=== CharacterDetailsModal ===\n"
+                      << "  Title conf: " << modal.modalConfidence << "\n"
+                      << "  Weak: " << modal.weakCurrent << "/" << modal.weakMax << "\n"
+                      << "  ATK: " << (modal.atkTotal ? std::to_string(*modal.atkTotal) : "<none>")
+                      << " (raw='" << modal.rawAtkText << "')\n"
+                      << "  DEF: " << (modal.defTotal ? std::to_string(*modal.defTotal) : "<none>")
+                      << " (raw='" << modal.rawDefText << "')\n"
+                      << "  HP: " << (modal.hpCurrent ? std::to_string(*modal.hpCurrent) : "<none>")
+                      << "/" << (modal.hpMax ? std::to_string(*modal.hpMax) : "<none>")
+                      << " (raw='" << modal.rawHpText << "')\n"
+                      << "  Buff slots occupied: " << modal.occupiedBuffSlots << "/8 [";
+            for (std::size_t i = 0; i < modal.occupiedBuffIndices.size(); ++i) {
+                if (i > 0) std::cout << ",";
+                std::cout << modal.occupiedBuffIndices[i];
+            }
+            std::cout << "]\n";
+        }
+
+        std::filesystem::path outPath;
+        if (!cliOpt->inspectOut.empty()) {
+            outPath = std::filesystem::path(cliOpt->inspectOut);
+        } else {
+            const std::filesystem::path inPath(cliOpt->inspectBattleImage);
+            outPath = std::filesystem::path("debug") / ("inspect_battle_" + inPath.stem().string() + ".png");
+        }
+        if (outPath.has_parent_path()) {
+            std::error_code ec;
+            std::filesystem::create_directories(outPath.parent_path(), ec);
+        }
+        const cv::Mat overlay = perception.renderBattleDebugOverlay(frame, state, modal);
+        if (!cv::imwrite(outPath.string(), overlay)) {
+            log.error("Falha ao salvar overlay em: " + outPath.string());
+            return 1;
+        }
+        log.info("Overlay salvo em: " + outPath.string());
+        return 0;
     }
 
     auto cfgOpt = tgbot::ConfigLoader::loadDeviceConfig(cliOpt->configPath);

@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <opencv2/core.hpp>
 
@@ -18,6 +19,7 @@ class ScreenDetector {
 public:
     bool loadTemplatesFromDir(const std::filesystem::path& rootDir);
     bool hasTemplate(const std::string& name) const;
+    std::vector<std::string> listTemplatesWithPrefix(const std::string& prefix) const;
     std::size_t templateCount() const noexcept { return templates_.size(); }
 
     MatchResult findTemplate(const cv::Mat& frame,
