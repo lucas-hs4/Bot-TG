@@ -34,7 +34,8 @@ void printCliHelp() {
               << " --check-knowledge          Valida config/knowledge/ offline (sem ADB) e encerra\n"
               << " --knowledge-dir <pasta>    Pasta da base de conhecimento (padrao: config/knowledge)\n"
               << " --inspect-battle <img.png> Inspeciona 1 frame de batalha offline (sem ADB)\n"
-              << " --team <1..5>              Filtra cartas pelo time do roster em --inspect-battle\n";
+              << " --team <1..5>              Filtra cartas pelo time do roster em --inspect-battle\n"
+              << " --catalog-buffs            Cataloga buffs desconhecidos em debug/unknown_buffs/\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -53,6 +54,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
         }
         if (arg == "--check-knowledge") {
             opts.checkKnowledge = true;
+            continue;
+        }
+        if (arg == "--catalog-buffs") {
+            opts.catalogBuffs = true;
             continue;
         }
 

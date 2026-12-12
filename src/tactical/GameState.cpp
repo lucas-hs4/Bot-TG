@@ -121,8 +121,12 @@ std::string BattleState::debugSummary() const {
         oss << "/" << maxTurns;
     }
     oss << " | Wave: " << waveCurrent << "/" << waveTotal << '\n';
-    oss << "  Action Slots (VAZIO): " << remainingActionSlots()
-        << " remaining (" << usedActionSlots << "/" << maxActionSlots << " used)\n";
+    if (actionSlotsOccluded) {
+        oss << "  Action Slots (VAZIO): OCCLUDED (modal open)\n";
+    } else {
+        oss << "  Action Slots (VAZIO): " << remainingActionSlots()
+            << " remaining (" << usedActionSlots << "/" << maxActionSlots << " used)\n";
+    }
     oss << "  Supreme: " << std::fixed << std::setprecision(1) << (supremeGaugeRatio * 100.0) << "%"
         << (supremeSkillReady ? " [READY]" : "");
     if (!supremeSkillId.empty()) {
@@ -157,6 +161,7 @@ std::string BattleState::debugSummary() const {
         }
         oss << " " << c.starRank << "*";
         if (c.isPowerBurst)     oss << " [PB]";
+        if (c.hasWeakBadge)     oss << " [WEAK]";
         if (c.hasUniversalWeak) oss << " [U-WEAK]";
         if (!c.isUsable)        oss << " [LOCKED]";
         oss << " conf=" << std::fixed << std::setprecision(2) << c.matchConfidence << '\n';

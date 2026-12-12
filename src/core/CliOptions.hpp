@@ -19,6 +19,7 @@ struct CliOptions {
     std::string knowledgeDir = "config/knowledge";
     std::string inspectBattleImage;
     int inspectBattleTeam = 0;
+    bool catalogBuffs = false;
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);

@@ -50,6 +50,7 @@ struct HandCard {
     int ownerCharacterId = 0;
     int ownerUnitSlot = -1;
     int starRank = 0;
+    bool hasWeakBadge = false;
     bool hasUniversalWeak = false;
     bool isPowerBurst = false;
     bool isEnergyCard = false;
@@ -82,6 +83,11 @@ struct UnitState {
 
     ActionIntentType nextIntent = ActionIntentType::Unknown;
     std::vector<BuffInstance> buffs;
+
+    int screenBarX = 0;
+    int screenBarY = 0;
+    int screenBarW = 0;
+    int screenBarH = 0;
 };
 
 struct BattleState {
@@ -94,6 +100,7 @@ struct BattleState {
 
     int maxActionSlots = 4;
     int usedActionSlots = 0;
+    bool actionSlotsOccluded = false;
     double supremeGaugeRatio = 0.0;
     bool supremeSkillReady = false;
     std::string supremeSkillId;

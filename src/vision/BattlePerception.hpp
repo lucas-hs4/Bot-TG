@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,6 +14,13 @@
 #include "vision/ScreenDetector.hpp"
 
 namespace tgbot {
+
+struct DetectedBuffSlot {
+    int slotIndex = -1;
+    std::string matchedBuffId;
+    double matchConfidence = 0.0;
+    std::string iconHash;
+};
 
 struct CharacterDetailsSnapshot {
     bool modalOpen = false;
@@ -28,6 +36,10 @@ struct CharacterDetailsSnapshot {
     std::string rawHpText;
     int occupiedBuffSlots = 0;
     std::vector<int> occupiedBuffIndices;
+    std::vector<DetectedBuffSlot> detectedBuffs;
+    bool tooltipOpen = false;
+    std::string tooltipTitle;
+    std::string tooltipBody;
 };
 
 struct BattlePerceptionOptions {
@@ -53,6 +65,10 @@ struct BattleLayout {
     static constexpr int kVazioW = 40;
     static constexpr int kVazioH = 17;
 
+    static inline const cv::Rect kFieldRoi{60, 140, 1060, 325};
+    static constexpr double kHpBarFullWidth = 87.0;
+    static constexpr int kTrunkOffsetY = 65;
+
     static inline const cv::Rect kSupremeTextRoi{206, 654, 52, 22};
     static inline const cv::Rect kSupremeOrbRoi{174, 545, 116, 114};
     static inline const cv::Rect kWaveRoi{1120, 634, 115, 38};
@@ -60,6 +76,7 @@ struct BattleLayout {
     static inline const cv::Rect kAutoRoi{172, 72, 78, 40};
 
     static inline const cv::Rect kModalTitleRoi{285, 180, 420, 44};
+    static inline const cv::Rect kModalCloseBtnRoi{958, 184, 38, 34};
     static constexpr std::array<int, 4> kModalWeakX = {315, 334, 353, 372};
     static constexpr int kModalWeakY = 326;
     static constexpr int kModalWeakW = 17;
@@ -75,6 +92,10 @@ struct BattleLayout {
     static constexpr int kModalBuffH = 26;
     static constexpr int kModalBuffStepX = 30;
     static constexpr int kModalBuffCount = 8;
+
+    static inline const cv::Rect kTooltipBoxRoi{312, 486, 254, 126};
+    static inline const cv::Rect kTooltipTitleRoi{322, 494, 234, 28};
+    static inline const cv::Rect kTooltipBodyRoi{322, 526, 234, 80};
 
     static cv::Rect cardSlotRect(int idx) noexcept {
         return {kCardX[static_cast<std::size_t>(idx)], kCardY, kCardW, kCardH};
@@ -104,6 +125,15 @@ public:
     CharacterDetailsSnapshot analyzeCharacterDetailsModal(const cv::Mat& frame,
                                                           const ScreenDetector& detector,
                                                           IOcrEngine* ocr) const;
+
+    cv::Point computeTrunkLongPressPoint(const UnitState& unit) const noexcept;
+
+    bool catalogUnknownBuff(const cv::Mat& frame,
+                            int buffSlotIndex,
+                            const DetectedBuffSlot& buff,
+                            const std::string& tooltipTitle,
+                            const std::string& tooltipBody,
+                            const std::filesystem::path& outputRoot = "debug/unknown_buffs") const;
 
     cv::Mat renderBattleDebugOverlay(const cv::Mat& frame,
                                      const BattleState& state,

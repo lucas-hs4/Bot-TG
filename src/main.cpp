@@ -136,6 +136,28 @@ int main(int argc, char* argv[]) {
                 std::cout << modal.occupiedBuffIndices[i];
             }
             std::cout << "]\n";
+            for (const auto& b : modal.detectedBuffs) {
+                std::cout << "    buff[" << b.slotIndex << "]: ";
+                if (!b.matchedBuffId.empty()) {
+                    std::cout << b.matchedBuffId << " (conf=" << b.matchConfidence << ")";
+                } else {
+                    std::cout << "unknown:" << b.iconHash;
+                }
+                std::cout << "\n";
+            }
+            if (modal.tooltipOpen) {
+                std::cout << "  Tooltip Title: '" << modal.tooltipTitle << "'\n"
+                          << "  Tooltip Body:  '" << modal.tooltipBody << "'\n";
+            }
+            if (cliOpt->catalogBuffs && !modal.detectedBuffs.empty()) {
+                const auto& firstUnknown = modal.detectedBuffs.front();
+                if (firstUnknown.matchedBuffId.empty()) {
+                    const bool saved = perception.catalogUnknownBuff(
+                        frame, firstUnknown.slotIndex, firstUnknown, modal.tooltipTitle, modal.tooltipBody);
+                    log.info("Catalogacao offline buff[0] (" + firstUnknown.iconHash + "): " +
+                             (saved ? "OK" : "FALHA"));
+                }
+            }
         }
 
         std::filesystem::path outPath;
