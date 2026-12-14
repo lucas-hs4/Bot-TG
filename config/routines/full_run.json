@@ -963,7 +963,7 @@
     {
       "id": "POPUP_ASSISTENCIA_EQUIPE",
       "detect_template": "common/popup_assistencia_equipe_title.png",
-      "threshold": 0.85,
+      "threshold": 0.72,
       "roi": [
         380,
         225,
@@ -1316,6 +1316,16 @@
       ],
       "actions": [
         {
+          "action": "wait",
+          "once": true,
+          "per_visit": true,
+          "wait_ms": [
+            1300,
+            1600
+          ],
+          "label": "Aguardando animacao do Chefe Mundial"
+        },
+        {
           "if_template": "combat/world_boss_glow_top.png",
           "threshold": 0.82,
           "roi": [
@@ -1449,7 +1459,12 @@
             40,
             35
           ],
-          "dim_max_luma": 38.0
+          "dim_max_luma": 38.0,
+          "expected_next_states": [
+            "FORMATION_SCREEN",
+            "BATTLE_ACTIVE",
+            "LOADING_SCENE_SCREEN"
+          ]
         },
         {
           "action": "tap",
@@ -1485,7 +1500,6 @@
             700,
             1000
           ],
-          "wait_stable": true,
           "label": "Fechando banner do Chefe Mundial"
         }
       ],
@@ -3024,7 +3038,12 @@
             1400,
             2000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "expected_next_states": [
+            "EVENTO_INSTANCIA_CONFIG",
+            "FORMATION_SCREEN",
+            "LOADING_SCENE_SCREEN"
+          ]
         },
         {
           "action": "tap",
@@ -4138,9 +4157,9 @@
       "threshold": 0.9,
       "roi": [
         4,
-        420,
-        195,
-        230
+        360,
+        220,
+        300
       ],
       "expected_next": [
         "SHOP_LIMITED_PASS",
@@ -4497,17 +4516,11 @@
             1000
           ],
           "target_threshold": 0.72,
-          "wait_stable": true
+          "wait_stable": true,
+          "set_flag": "shop_event_tab_open"
         },
         {
-          "if_template": "shop/pacote_evento_top.png",
-          "threshold": 0.8,
-          "roi": [
-            325,
-            110,
-            220,
-            48
-          ],
+          "if_flag": "shop_event_tab_open",
           "action": "swipe",
           "from": [
             450,
@@ -4518,7 +4531,7 @@
             200
           ],
           "duration_ms": 900,
-          "once": true,
+          "max_runs": 2,
           "wait_ms": [
             600,
             900
@@ -4544,7 +4557,10 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ]
         },
         {
           "if_template": "@red_alert",
@@ -4565,13 +4581,16 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ]
         },
         {
           "if_template": "@red_alert",
           "target_template": "shop/tab_passe_tarefa_sidebar.png",
           "threshold": 0.85,
-          "target_threshold": 0.78,
+          "target_threshold": 0.72,
           "roi": [
             15,
             530,
@@ -4584,7 +4603,13 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ],
+          "expected_next_states": [
+            "SHOP_TASK_PASS"
+          ]
         },
         {
           "action": "swipe",
@@ -4602,18 +4627,21 @@
             600,
             900
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ]
         },
         {
           "if_template": "@red_alert",
           "target_template": "shop/tab_passe_tarefa_sidebar.png",
           "threshold": 0.85,
-          "target_threshold": 0.78,
+          "target_threshold": 0.72,
           "roi": [
             15,
-            425,
+            380,
             255,
-            75
+            160
           ],
           "action": "tap",
           "once": true,
@@ -4621,7 +4649,13 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ],
+          "expected_next_states": [
+            "SHOP_TASK_PASS"
+          ]
         },
         {
           "if_template": "@red_alert",
@@ -4642,7 +4676,10 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ]
         },
         {
           "if_template": "@red_alert",
@@ -4660,7 +4697,10 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ]
         },
         {
           "action": "tap",
@@ -4676,7 +4716,10 @@
             1300
           ],
           "wait_stable": true,
-          "bypass_financial_guard": true
+          "bypass_financial_guard": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ]
         }
       ],
       "financial_guard": true,
@@ -5095,6 +5138,37 @@
       "display_name": "Eventos"
     },
     {
+      "id": "EVENT_RODA_FECHANDO_MODAL",
+      "display_name": "Evento (Aviso Roda da Fortuna)",
+      "silent_telemetry": true,
+      "detect_template": "events/roda_fortuna_fechando_title.png",
+      "threshold": 0.85,
+      "roi": [
+        350,
+        150,
+        620,
+        85
+      ],
+      "expected_next": [
+        "EVENT_SCREEN"
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            1022,
+            177
+          ],
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "label": "Fechando aviso da Roda da Fortuna"
+        }
+      ]
+    },
+    {
       "id": "EVENT_SCREEN",
       "detect_template": "events/event_title.png",
       "threshold": 0.8,
@@ -5105,6 +5179,7 @@
         55
       ],
       "expected_next": [
+        "EVENT_RODA_FECHANDO_MODAL",
         "PACOTE_CRIACAO_MODAL",
         "AGITE_MISSOES_MODAL",
         "EVENT_MISSIONS_MODAL",
@@ -8316,14 +8391,14 @@
           "threshold": 0.85,
           "roi": [
             165,
-            310,
+            115,
             145,
-            65
+            515
           ],
-          "action": "tap_point",
-          "point": [
-            130,
-            380
+          "action": "tap",
+          "tap_offset": [
+            -70,
+            25
           ],
           "once": true,
           "wait_ms": [
@@ -8333,17 +8408,18 @@
           "label": "Recrutamento grátis"
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
           "roi": [
-            235,
-            315,
-            50,
-            50
+            220,
+            115,
+            65,
+            515
           ],
-          "action": "tap_point",
-          "point": [
-            130,
-            380
+          "action": "tap",
+          "tap_offset": [
+            -110,
+            25
           ],
           "once": true,
           "wait_ms": [
@@ -8853,12 +8929,11 @@
         },
         {
           "ocr_roi": [
-            850,
+            715,
             550,
-            245,
+            390,
             32
           ],
-          "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz",
           "ocr_max_number": 9,
           "action": "tap_point",
           "point": [
@@ -8882,12 +8957,11 @@
             78
           ],
           "ocr_roi": [
-            850,
+            715,
             550,
-            245,
+            390,
             32
           ],
-          "ocr_whitelist": "0123456789/ abcdefghijklmnopqrstuvwxyz",
           "ocr_min_number": 10,
           "action": "tap",
           "once": true,
@@ -9249,7 +9323,10 @@
             70
           ],
           "verify_min_diff": 1.5,
-          "verify_delay_ms": 850
+          "verify_delay_ms": 850,
+          "expected_next_states": [
+            "MAIL_SCREEN"
+          ]
         },
         {
           "if_template": "lobby/btn_friends.png",
@@ -9275,7 +9352,10 @@
             65
           ],
           "verify_min_diff": 2.5,
-          "verify_delay_ms": 850
+          "verify_delay_ms": 850,
+          "expected_next_states": [
+            "FRIENDS_SCREEN"
+          ]
         },
         {
           "if_template": "lobby/btn_assistant_alert.png",
@@ -9318,7 +9398,10 @@
             70
           ],
           "verify_min_diff": 4.0,
-          "verify_delay_ms": 600
+          "verify_delay_ms": 600,
+          "expected_next_states": [
+            "COMBAT_HUB"
+          ]
         },
         {
           "if_template": "@red_alert",
@@ -9465,7 +9548,8 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "expect_work": false
         },
         {
           "if_template": "@red_alert",
@@ -9654,7 +9738,10 @@
             700,
             1000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "expected_next_states": [
+            "RECRUIT_SCREEN"
+          ]
         },
         {
           "if_template": "@red_alert",
@@ -9830,7 +9917,8 @@
           ],
           "label": "Iniciando 2ª passada",
           "clear_flags": [
-            "event_swiped"
+            "event_swiped",
+            "shop_event_tab_open"
           ]
         },
         {
@@ -9862,7 +9950,10 @@
           ],
           "verify_min_diff": 1.5,
           "verify_delay_ms": 850,
-          "if_flag": "lobby_pass2"
+          "if_flag": "lobby_pass2",
+          "expected_next_states": [
+            "MAIL_SCREEN"
+          ]
         },
         {
           "if_template": "@red_alert",
@@ -10016,7 +10107,8 @@
             1000
           ],
           "wait_stable": true,
-          "if_flag": "lobby_pass2"
+          "if_flag": "lobby_pass2",
+          "expect_work": false
         },
         {
           "if_template": "@red_alert",

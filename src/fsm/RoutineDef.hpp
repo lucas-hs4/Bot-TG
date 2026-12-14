@@ -95,6 +95,9 @@ struct ActionDef {
 
     std::vector<int> ifDays;
     std::vector<TimeWindow> ifTimeBetween;
+    std::vector<std::string> expectedNextStates;
+    std::optional<bool> expectWork;
+    bool isExit = false;
 };
 
 struct StateDef {

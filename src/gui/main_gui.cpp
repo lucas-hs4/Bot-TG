@@ -484,8 +484,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             ui->currentQueueStep = 0;
             if (ui->runner.isRunning()) {
                 ui->stopRequested = true;
-                ui->runner.stop();
-                appendLog(ui->hEditLog, L"[GUI] Solicitando parada do processo...");
+                EnableWindow(ui->hBtnStop, FALSE);
+                ui->runner.requestGracefulStop(hwnd, 4000);
+                appendLog(ui->hEditLog, L"[GUI] Solicitando parada limpa do processo...");
             } else {
                 ui->stopRequested = false;
                 appendLog(ui->hEditLog, L"[GUI] Nenhum processo em execucao.");

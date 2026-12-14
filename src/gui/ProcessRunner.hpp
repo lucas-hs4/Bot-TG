@@ -21,6 +21,7 @@ public:
     ProcessRunner& operator=(const ProcessRunner&) = delete;
 
     bool start(HWND targetHwnd, const std::wstring& exePath, const std::wstring& args);
+    void requestGracefulStop(HWND targetHwnd, unsigned long fallbackTimeoutMs = 4000);
     void stop();
     bool isRunning() const;
 
@@ -29,8 +30,11 @@ private:
 
     mutable std::mutex mutex_;
     HANDLE hProcess_ = nullptr;
+    DWORD processId_ = 0;
     std::atomic<bool> running_{false};
+    std::atomic<bool> stopInProgress_{false};
     std::jthread worker_;
+    std::jthread stopWorker_;
 };
 
 }

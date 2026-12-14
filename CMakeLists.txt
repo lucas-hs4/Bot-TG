@@ -18,6 +18,7 @@ add_executable(tgbot
     src/core/ConfigLoader.cpp
     src/core/CliOptions.cpp
     src/core/StatusTracker.cpp
+    src/core/RunAudit.cpp
     src/vision/ScreenDetector.cpp
     src/vision/TesseractOcrEngine.cpp
     src/vision/ImageUtils.cpp
@@ -71,4 +72,25 @@ target_link_libraries(tgbot_gui PRIVATE
 if(MSVC)
     target_compile_options(tgbot_gui PRIVATE /W4 /permissive- /utf-8)
     target_compile_definitions(tgbot_gui PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+endif()
+
+add_executable(tgbot_tests
+    tests/test_run_audit.cpp
+    src/core/RunAudit.cpp
+    src/core/Logger.cpp
+)
+
+target_include_directories(tgbot_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(tgbot_tests PRIVATE
+    opencv_core
+    opencv_imgcodecs
+    nlohmann_json::nlohmann_json
+)
+
+if(MSVC)
+    target_compile_options(tgbot_tests PRIVATE /W4 /permissive- /utf-8)
+    target_compile_definitions(tgbot_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 endif()

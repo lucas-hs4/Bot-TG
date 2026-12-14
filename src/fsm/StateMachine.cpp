@@ -25,6 +25,55 @@ namespace tgbot {
 
 namespace {
 
+bool containsSubstr(const std::string& s, const char* needle) {
+    return s.find(needle) != std::string::npos;
+}
+
+bool isExitAction(const ActionDef& act) {
+    if (act.isExit) return true;
+    if (act.type == ActionType::Wait || act.type == ActionType::WaitUntil || act.type == ActionType::Finish) {
+        return true;
+    }
+    if (containsSubstr(act.ifTemplate, "btn_home") || containsSubstr(act.ifTemplate, "btn_back") ||
+        containsSubstr(act.ifTemplate, "btn_close_x") ||
+        containsSubstr(act.targetTemplate, "btn_home") || containsSubstr(act.targetTemplate, "btn_back") ||
+        containsSubstr(act.targetTemplate, "btn_close_x")) {
+        return true;
+    }
+    if (act.type == ActionType::TapPoint) {
+        const bool isBackZone = (act.tapPoint.x <= 80 && act.tapPoint.y <= 95);
+        const bool isHomeZone = (act.tapPoint.x >= 260 && act.tapPoint.x <= 330 && act.tapPoint.y <= 95);
+        if (isBackZone || isHomeZone) return true;
+    }
+    return false;
+}
+
+bool isAlertTriggeredAction(const ActionDef& act) {
+    if (act.expectWork.has_value()) {
+        return *act.expectWork;
+    }
+    if (act.type == ActionType::Wait || act.type == ActionType::WaitUntil ||
+        act.type == ActionType::Finish || act.type == ActionType::Swipe) {
+        return false;
+    }
+    if (isExitAction(act)) {
+        return false;
+    }
+    return act.ifTemplate == "@red_alert" ||
+           containsSubstr(act.ifTemplate, "red_alert") ||
+           containsSubstr(act.badgeTemplate, "red_alert");
+}
+
+std::string formatExpectedList(const std::vector<std::string>& items) {
+    std::string out = "[";
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (i > 0) out += ", ";
+        out += items[i];
+    }
+    out += "]";
+    return out;
+}
+
 std::string formatLocalTimestamp() {
     const auto now = std::chrono::system_clock::now();
     const std::time_t t = std::chrono::system_clock::to_time_t(now);
@@ -345,7 +394,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                                            const std::string& prevState,
                                                            RunStats& stats,
                                                            std::string& outExecutedAction,
-                                                           ActionExecMeta& outMeta) {
+                                                           ActionExecMeta& outMeta,
+                                                           RunAudit* audit,
+                                                           const std::deque<FrameSnapshot>* ringBuffer) {
     const double defaultThreshold = routine.defaultThreshold;
     const double defaultOcrMinConf = routine.ocrMinConf;
     const int resetHour = routine.resetHour;
@@ -378,6 +429,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             const double th = (act.threshold >= 0.0) ? act.threshold : defaultThreshold;
             const MatchResult cond = detectPattern(frame, act.ifTemplate, th, act.roi, act.edgeMatch);
             if (!cond.found) {
+                if (audit != nullptr) {
+                    audit->recordNearMiss(state.id, static_cast<int>(idx), act.ifTemplate, cond.confidence, th, frame);
+                }
                 continue;
             }
             actionBox = cond.box;
@@ -436,15 +490,27 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 continue;
             }
             const OcrResult ocr = ocrEngine_->readText(frame, act.ocrRoi, act.ocrWhitelist);
+            const double minConf = (act.ocrMinConf >= 0.0) ? act.ocrMinConf : defaultOcrMinConf;
             if (!ocr.ok) {
+                ++stats.ocrLowConfSkips;
+                Logger::instance().warn("[" + state.id + "] action[" + std::to_string(idx) +
+                                        "] ignorada: OCR vazio/falhou.");
+                if (audit != nullptr) {
+                    audit->recordOcrIssue("ocr_empty", state.id, static_cast<int>(idx),
+                                          ocr.text, ocr.confidence, minConf, act.ocrRoi, frame);
+                }
                 continue;
             }
-            const double minConf = (act.ocrMinConf >= 0.0) ? act.ocrMinConf : defaultOcrMinConf;
             if (ocr.confidence < minConf) {
-                Logger::instance().debug("[" + state.id + "] action[" + std::to_string(idx) +
-                                         "] ignorada: OCR conf baixa (" +
-                                         std::to_string(ocr.confidence) + " < " +
-                                         std::to_string(minConf) + ", text='" + ocr.text + "').");
+                ++stats.ocrLowConfSkips;
+                Logger::instance().warn("[" + state.id + "] action[" + std::to_string(idx) +
+                                        "] ignorada: OCR conf baixa (" +
+                                        std::to_string(ocr.confidence) + " < " +
+                                        std::to_string(minConf) + ", text='" + ocr.text + "').");
+                if (audit != nullptr) {
+                    audit->recordOcrIssue("ocr_low_conf", state.id, static_cast<int>(idx),
+                                          ocr.text, ocr.confidence, minConf, act.ocrRoi, frame);
+                }
                 continue;
             }
             if (!act.ocrContains.empty() && ocr.text.find(act.ocrContains) == std::string::npos) {
@@ -456,6 +522,13 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                                          "] OCR text='" + ocr.text + "' parsed=" +
                                          (parsedOpt.has_value() ? std::to_string(*parsedOpt) : std::string("none")));
                 if (!parsedOpt.has_value()) {
+                    ++stats.ocrLowConfSkips;
+                    Logger::instance().warn("[" + state.id + "] action[" + std::to_string(idx) +
+                                            "] ignorada: OCR sem numero valido (text='" + ocr.text + "').");
+                    if (audit != nullptr) {
+                        audit->recordOcrIssue("ocr_parse_fail", state.id, static_cast<int>(idx),
+                                              ocr.text, ocr.confidence, minConf, act.ocrRoi, frame);
+                    }
                     continue;
                 }
                 if (act.ocrMinNumber >= 0 && *parsedOpt < act.ocrMinNumber) {
@@ -474,6 +547,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             const cv::Rect& roi = !act.targetRoi.empty() ? act.targetRoi : act.roi;
             const MatchResult target = detectPattern(frame, act.targetTemplate, th, roi, act.targetEdgeMatch);
             if (!target.found) {
+                if (audit != nullptr) {
+                    audit->recordNearMiss(state.id, static_cast<int>(idx), act.targetTemplate, target.confidence, th, frame);
+                }
                 continue;
             }
             actionBox = target.box;
@@ -506,6 +582,8 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
 
         outMeta.actionId = state.id + "#" + std::to_string(idx);
         outMeta.actionLabel = act.label;
+        outMeta.executedActionIdx = static_cast<int>(idx);
+        outMeta.executedActionDef = &act;
         const bool isNonStagnantType =
             (act.type == ActionType::Wait ||
              act.type == ActionType::WaitUntil ||
@@ -564,12 +642,7 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 lastTapAt = std::chrono::steady_clock::now();
                 performInput();
 
-                int remaining = delayMs;
-                while (remaining > 0 && !stopRequested_.load()) {
-                    const int step = std::min(remaining, 50);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(step));
-                    remaining -= step;
-                }
+                sleepInterruptible(delayMs);
                 if (stopRequested_.load()) {
                     return ExecStatus::NoAction;
                 }
@@ -595,6 +668,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                     "] sem efeito (diff=" + std::to_string(diff) +
                     " < " + std::to_string(act.verifyMinDiff) +
                     "), tentativa " + std::to_string(attempt + 1) + "/" + std::to_string(maxAttempts));
+                if (audit != nullptr) {
+                    audit->recordVerifyRetry(state.id, static_cast<int>(idx), attempt + 1, diff, act.verifyMinDiff);
+                }
             }
 
             if (!effectConfirmed) {
@@ -603,6 +679,18 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                 Logger::instance().warn(
                     "[" + state.id + "] action[" + std::to_string(idx) +
                     "] esgotou tentativas de verify_effect sem mudanca na tela.");
+                if (audit != nullptr) {
+                    std::vector<cv::Mat> recent;
+                    if (ringBuffer != nullptr) {
+                        for (const auto& snap : *ringBuffer) {
+                            recent.push_back(snap.frame);
+                        }
+                    }
+                    const cv::Mat afterNow = adb_.captureScreen();
+                    const double lastDiff = afterNow.empty() ? -1.0 : computeFrameDiff(frame, afterNow, act.verifyRoi);
+                    audit->recordVerifyFailure(state.id, static_cast<int>(idx), lastDiff, act.verifyMinDiff,
+                                               frame, afterNow, recent);
+                }
                 return ExecStatus::ActionExecuted;
             }
         } else {
@@ -625,6 +713,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                         if (!waitUntilPattern(act.untilTemplate, th, roi, act.timeoutMs, act.pollMs) &&
                             !stopRequested_.load()) {
                             ++stats.waitUntilTimeouts[state.id];
+                            if (audit != nullptr) {
+                                audit->recordWaitUntilTimeout(state.id, static_cast<int>(idx), act.untilTemplate, act.timeoutMs);
+                            }
                         }
                     }
                     break;
@@ -642,6 +733,9 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
                         flags.insert(act.setFlag);
                     }
                     Logger::instance().info("Acao 'finish' alcancada no estado: " + state.id);
+                    if (audit != nullptr) {
+                        audit->recordLobbyExit(frame);
+                    }
                     return ExecStatus::Finished;
             }
         }
@@ -679,15 +773,18 @@ StateMachine::ExecStatus StateMachine::executeStateActions(const cv::Mat& frame,
             const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now() - lastTapAt);
             if (targetWait > elapsed) {
-                std::this_thread::sleep_for(targetWait - elapsed);
+                sleepInterruptible(static_cast<int>((targetWait - elapsed).count()));
             }
         } else {
-            std::this_thread::sleep_for(targetWait);
+            sleepInterruptible(static_cast<int>(targetWait.count()));
         }
 
-        if (act.waitStable) {
+        if (act.waitStable && !stopRequested_.load()) {
             if (!waitForStableFrame(act.waitStableRoi) && !stopRequested_.load()) {
                 ++stats.waitStableTimeouts[state.id];
+                if (audit != nullptr) {
+                    audit->recordWaitStableTimeout(state.id, static_cast<int>(idx), 2500);
+                }
             }
         }
         return ExecStatus::ActionExecuted;
@@ -799,12 +896,22 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
     stats.startedAt = std::chrono::steady_clock::now();
     std::string endReason = "Error";
 
+    RunAudit audit;
+    {
+        const ScheduleClock clk = getScheduleClock(routine.resetHour);
+        std::ostringstream lt;
+        lt << std::setw(2) << std::setfill('0') << clk.localHour << ":"
+           << std::setw(2) << std::setfill('0') << clk.localMin;
+        audit.beginRun(routine.name, dayIndexToName(clk.logicalWday), lt.str());
+    }
+
     struct SummaryGuard {
         RunStats& stats;
         std::string& endReason;
         std::string& lastStateId;
         std::chrono::steady_clock::time_point& stateEnteredTime;
         StatusTracker* statusTracker;
+        RunAudit* audit;
         ~SummaryGuard() {
             const auto now = std::chrono::steady_clock::now();
             if (lastStateId != "NONE") {
@@ -832,6 +939,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 return a.second.totalSec > b.second.totalSec;
             });
             const std::size_t topN = std::min<std::size_t>(5, ranked.size());
+            std::vector<RunAudit::TopStateEntry> topAudit;
             for (std::size_t i = 0; i < topN; ++i) {
                 const auto& [stId, m] = ranked[i];
                 const double pct = (totalRunSec > 0.0) ? (100.0 * m.totalSec / totalRunSec) : 0.0;
@@ -840,12 +948,16 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                      << std::fixed << std::setprecision(1) << m.totalSec << "s ("
                      << pct << "%) | visitas=" << m.visits << " acoes=" << m.actions;
                 out.info(line.str());
+                topAudit.push_back({stId, m.totalSec, pct, m.visits, m.actions});
             }
 
             out.info("Timeouts wait_stable: " + formatTimeoutMap(stats.waitStableTimeouts));
             out.info("Timeouts wait_until: " + formatTimeoutMap(stats.waitUntilTimeouts));
             out.info("Verify effect: retries=" + std::to_string(stats.verifyRetries) +
                      " | falhas=" + std::to_string(stats.verifyFailures));
+            out.info("OCR low-conf skips: " + std::to_string(stats.ocrLowConfSkips));
+            out.info("Unexpected transitions: " + std::to_string(stats.unexpectedTransitions) +
+                     " | Empty visits (!): " + std::to_string(stats.emptyVisitsAfterAlert));
             const int totalDet = stats.fastPathHits + stats.fullScanFallbacks;
             const double fastPct = (totalDet > 0) ? (100.0 * stats.fastPathHits / totalDet) : 0.0;
             std::ostringstream detLine;
@@ -855,18 +967,93 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             out.info(detLine.str());
             out.info("===============================");
 
+            int totalStableTo = 0;
+            for (const auto& [k, v] : stats.waitStableTimeouts) totalStableTo += v;
+            int totalUntilTo = 0;
+            for (const auto& [k, v] : stats.waitUntilTimeouts) totalUntilTo += v;
+
+            if (audit != nullptr) {
+                RunAudit::FinalizeSummary fs;
+                fs.endReason = endReason;
+                fs.durationSec = totalRunSec;
+                fs.iterations = stats.iterations;
+                fs.totalActions = stats.totalActions;
+                fs.fastPathHits = stats.fastPathHits;
+                fs.fullScanFallbacks = stats.fullScanFallbacks;
+                fs.verifyRetries = stats.verifyRetries;
+                fs.verifyFailures = stats.verifyFailures;
+                fs.ocrLowConfSkips = stats.ocrLowConfSkips;
+                fs.unexpectedTransitions = stats.unexpectedTransitions;
+                fs.emptyVisitsAfterAlert = stats.emptyVisitsAfterAlert;
+                fs.waitStableTimeouts = totalStableTo;
+                fs.waitUntilTimeouts = totalUntilTo;
+                fs.topStates = std::move(topAudit);
+                audit->finalize(fs);
+            }
+
             if (statusTracker != nullptr) {
-                int totalStableTo = 0;
-                for (const auto& [k, v] : stats.waitStableTimeouts) totalStableTo += v;
-                int totalUntilTo = 0;
-                for (const auto& [k, v] : stats.waitUntilTimeouts) totalUntilTo += v;
                 statusTracker->onRunFinished(
                     endReason, totalRunSec, stats.iterations, stats.totalActions,
                     fastPct, stats.verifyRetries, stats.verifyFailures,
                     totalStableTo, totalUntilTo);
             }
         }
-    } summaryGuard{stats, endReason, lastStateId, stateEnteredTime, statusTracker_};
+    } summaryGuard{stats, endReason, lastStateId, stateEnteredTime, statusTracker_, &audit};
+
+    auto captureRecentFrames = [&](std::size_t maxFrames) {
+        std::vector<cv::Mat> out;
+        const std::size_t n = ringBuffer.size();
+        const std::size_t start = (n > maxFrames) ? (n - maxFrames) : 0;
+        for (std::size_t i = start; i < n; ++i) {
+            if (!ringBuffer[i].frame.empty()) {
+                out.push_back(ringBuffer[i].frame.clone());
+            }
+        }
+        return out;
+    };
+
+    {
+        std::unordered_set<std::string> knownIds;
+        for (const auto& gh : routine.globalHandlers) knownIds.insert(gh.id);
+        for (const auto& st : routine.states) knownIds.insert(st.id);
+        auto validateList = [&](const std::vector<StateDef>& list) {
+            for (const auto& st : list) {
+                for (std::size_t i = 0; i < st.actions.size(); ++i) {
+                    for (const auto& nxt : st.actions[i].expectedNextStates) {
+                        if (!knownIds.contains(nxt)) {
+                            log.warn("[" + st.id + "] action[" + std::to_string(i) +
+                                     "] expected_next_states contem estado inexistente: '" + nxt + "'.");
+                        }
+                    }
+                }
+            }
+        };
+        validateList(routine.globalHandlers);
+        validateList(routine.states);
+    }
+
+    struct PendingTransitionCheck {
+        std::string sourceState;
+        int actionIdx = -1;
+        std::string actionLabel;
+        std::vector<std::string> expectedStates;
+        std::vector<cv::Mat> preFrames;
+        std::chrono::steady_clock::time_point createdAt;
+    };
+    std::optional<PendingTransitionCheck> pendingTransition;
+
+    struct PendingWorkVisit {
+        std::string originState;
+        int originActionIdx = -1;
+        std::string originLabel;
+        std::vector<cv::Mat> preFrames;
+        bool enteredTarget = false;
+        std::string targetState;
+        cv::Mat entryFrame;
+        cv::Mat lastTargetFrame;
+        int productiveActions = 0;
+    };
+    std::optional<PendingWorkVisit> pendingVisit;
 
     while (!stopRequested_.load()) {
         if (maxIterations > 0 && iteration >= maxIterations) {
@@ -885,7 +1072,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 log.error("Muitas falhas consecutivas de captura ADB. Abortando FSM.");
                 return RunResult::Error;
             }
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+            sleepInterruptible(1000);
             continue;
         }
         consecutiveCaptureFailures = 0;
@@ -893,6 +1080,68 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
         cv::Rect matchedBox;
         bool matchedFromGlobal = false;
         const StateDef* activeState = matchAnyState(frame, routine.globalHandlers, routine.defaultThreshold, routine.resetHour, matchedBox);
+        if (pendingTransition.has_value()) {
+            if (activeState != nullptr) {
+                const bool matchedExpected = std::find(
+                    pendingTransition->expectedStates.begin(),
+                    pendingTransition->expectedStates.end(),
+                    activeState->id) != pendingTransition->expectedStates.end();
+                if (!matchedExpected) {
+                    log.warn("[" + pendingTransition->sourceState + "] action[" +
+                             std::to_string(pendingTransition->actionIdx) +
+                             "] transicao inesperada: esperado " +
+                             formatExpectedList(pendingTransition->expectedStates) +
+                             " mas detectou '" + activeState->id + "'.");
+                    ++stats.unexpectedTransitions;
+                    audit.recordUnexpectedTransition(
+                        pendingTransition->sourceState, pendingTransition->actionIdx,
+                        pendingTransition->actionLabel, pendingTransition->expectedStates,
+                        activeState->id, pendingTransition->preFrames, frame);
+                }
+                pendingTransition.reset();
+            } else {
+                const auto elapsedPendingSec = std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::steady_clock::now() - pendingTransition->createdAt).count();
+                if (elapsedPendingSec >= 10) {
+                    log.warn("[" + pendingTransition->sourceState + "] action[" +
+                             std::to_string(pendingTransition->actionIdx) +
+                             "] transicao inesperada: esperado " +
+                             formatExpectedList(pendingTransition->expectedStates) +
+                             " mas permaneceu em 'UNKNOWN' por " + std::to_string(elapsedPendingSec) + "s.");
+                    ++stats.unexpectedTransitions;
+                    audit.recordUnexpectedTransition(
+                        pendingTransition->sourceState, pendingTransition->actionIdx,
+                        pendingTransition->actionLabel, pendingTransition->expectedStates,
+                        "UNKNOWN", pendingTransition->preFrames, frame);
+                    pendingTransition.reset();
+                }
+            }
+        }
+
+        if (activeState != nullptr && pendingVisit.has_value()) {
+            if (activeState->id == pendingVisit->originState) {
+                if (pendingVisit->enteredTarget && pendingVisit->productiveActions == 0) {
+                    log.warn("Visita vazia apos alerta '!': " + pendingVisit->originState + "#" +
+                             std::to_string(pendingVisit->originActionIdx) + " -> " +
+                             pendingVisit->targetState + " (0 acoes produtivas).");
+                    ++stats.emptyVisitsAfterAlert;
+                    audit.recordEmptyVisitAfterAlert(
+                        pendingVisit->originState, pendingVisit->originActionIdx,
+                        pendingVisit->originLabel, pendingVisit->targetState,
+                        pendingVisit->preFrames, pendingVisit->entryFrame,
+                        !pendingVisit->lastTargetFrame.empty() ? pendingVisit->lastTargetFrame : frame);
+                }
+                pendingVisit.reset();
+            } else if (!(matchedFromGlobal && activeState->silentTelemetry)) {
+                if (!pendingVisit->enteredTarget) {
+                    pendingVisit->enteredTarget = true;
+                    pendingVisit->targetState = activeState->id;
+                    pendingVisit->entryFrame = frame.clone();
+                }
+                pendingVisit->lastTargetFrame = frame.clone();
+            }
+        }
+
         if (activeState != nullptr) {
             matchedFromGlobal = true;
         } else {
@@ -996,7 +1245,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 cv::Mat finalFrame = frame;
 
                 for (int check = 0; check < 3; ++check) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(900));
+                    sleepInterruptible(900);
                     if (stopRequested_.load()) {
                         log.info("FSM interrompida por solicitacao do usuario.");
                         endReason = "Stopped";
@@ -1099,6 +1348,68 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
         }
 
+        if (pendingTransition.has_value()) {
+            if (activeState != nullptr) {
+                const bool matchedExpected = std::find(
+                    pendingTransition->expectedStates.begin(),
+                    pendingTransition->expectedStates.end(),
+                    activeState->id) != pendingTransition->expectedStates.end();
+                if (!matchedExpected) {
+                    log.warn("[" + pendingTransition->sourceState + "] action[" +
+                             std::to_string(pendingTransition->actionIdx) +
+                             "] transicao inesperada: esperado " +
+                             formatExpectedList(pendingTransition->expectedStates) +
+                             " mas detectou '" + activeState->id + "'.");
+                    ++stats.unexpectedTransitions;
+                    audit.recordUnexpectedTransition(
+                        pendingTransition->sourceState, pendingTransition->actionIdx,
+                        pendingTransition->actionLabel, pendingTransition->expectedStates,
+                        activeState->id, pendingTransition->preFrames, frame);
+                }
+                pendingTransition.reset();
+            } else {
+                const auto elapsedPendingSec = std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::steady_clock::now() - pendingTransition->createdAt).count();
+                if (elapsedPendingSec >= 10) {
+                    log.warn("[" + pendingTransition->sourceState + "] action[" +
+                             std::to_string(pendingTransition->actionIdx) +
+                             "] transicao inesperada: esperado " +
+                             formatExpectedList(pendingTransition->expectedStates) +
+                             " mas permaneceu em 'UNKNOWN' por " + std::to_string(elapsedPendingSec) + "s.");
+                    ++stats.unexpectedTransitions;
+                    audit.recordUnexpectedTransition(
+                        pendingTransition->sourceState, pendingTransition->actionIdx,
+                        pendingTransition->actionLabel, pendingTransition->expectedStates,
+                        "UNKNOWN", pendingTransition->preFrames, frame);
+                    pendingTransition.reset();
+                }
+            }
+        }
+
+        if (activeState != nullptr && pendingVisit.has_value()) {
+            if (activeState->id == pendingVisit->originState) {
+                if (pendingVisit->enteredTarget && pendingVisit->productiveActions == 0) {
+                    log.warn("Visita vazia apos alerta '!': " + pendingVisit->originState + "#" +
+                             std::to_string(pendingVisit->originActionIdx) + " -> " +
+                             pendingVisit->targetState + " (0 acoes produtivas).");
+                    ++stats.emptyVisitsAfterAlert;
+                    audit.recordEmptyVisitAfterAlert(
+                        pendingVisit->originState, pendingVisit->originActionIdx,
+                        pendingVisit->originLabel, pendingVisit->targetState,
+                        pendingVisit->preFrames, pendingVisit->entryFrame,
+                        !pendingVisit->lastTargetFrame.empty() ? pendingVisit->lastTargetFrame : frame);
+                }
+                pendingVisit.reset();
+            } else if (!(matchedFromGlobal && activeState->silentTelemetry)) {
+                if (!pendingVisit->enteredTarget) {
+                    pendingVisit->enteredTarget = true;
+                    pendingVisit->targetState = activeState->id;
+                    pendingVisit->entryFrame = frame.clone();
+                }
+                pendingVisit->lastTargetFrame = frame.clone();
+            }
+        }
+
         if (activeState != nullptr) {
             std::string prevState;
             if (matchedFromGlobal) {
@@ -1109,11 +1420,15 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
                 prevState = navStack[navStack.size() - 2];
             }
 
+            if (activeState->isRoot) {
+                audit.recordLobbyEntry(frame);
+            }
             std::string executedAction;
             ActionExecMeta execMeta;
             const ExecStatus status = executeStateActions(
                 frame, routine, *activeState, matchedBox,
-                actionRunCounts, flags, prevState, stats, executedAction, execMeta);
+                actionRunCounts, flags, prevState, stats, executedAction, execMeta,
+                &audit, &ringBuffer);
 
             if (!executedAction.empty()) {
                 lastActionDesc = executedAction;
@@ -1141,6 +1456,29 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
 
             if (status == ExecStatus::ActionExecuted) {
+                if (execMeta.effectConfirmed && execMeta.executedActionDef != nullptr) {
+                    const ActionDef& execAct = *execMeta.executedActionDef;
+                    if (!execAct.expectedNextStates.empty()) {
+                        pendingTransition = PendingTransitionCheck{
+                            activeState->id, execMeta.executedActionIdx, execAct.label,
+                            execAct.expectedNextStates, captureRecentFrames(5),
+                            std::chrono::steady_clock::now()
+                        };
+                    }
+                    if (pendingVisit.has_value() && pendingVisit->enteredTarget &&
+                        activeState->id != pendingVisit->originState) {
+                        if (isExitAction(execAct)) {
+                            pendingVisit->lastTargetFrame = frame.clone();
+                        } else if (execAct.type != ActionType::Swipe) {
+                            ++pendingVisit->productiveActions;
+                        }
+                    } else if (isAlertTriggeredAction(execAct)) {
+                        pendingVisit = PendingWorkVisit{
+                            activeState->id, execMeta.executedActionIdx, execAct.label,
+                            captureRecentFrames(3), false, "", {}, {}, 0
+                        };
+                    }
+                }
                 if (statusTracker_ != nullptr && execMeta.effectConfirmed && !execMeta.actionLabel.empty()) {
                     statusTracker_->onActionExecuted(
                         activeState->id, activeState->displayName, execMeta.actionLabel,
@@ -1213,6 +1551,18 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
             
             if (status == ExecStatus::Finished) {
+                if (pendingVisit.has_value() && pendingVisit->enteredTarget && pendingVisit->productiveActions == 0) {
+                    log.warn("Visita vazia apos alerta '!': " + pendingVisit->originState + "#" +
+                             std::to_string(pendingVisit->originActionIdx) + " -> " +
+                             pendingVisit->targetState + " (0 acoes produtivas).");
+                    ++stats.emptyVisitsAfterAlert;
+                    audit.recordEmptyVisitAfterAlert(
+                        pendingVisit->originState, pendingVisit->originActionIdx,
+                        pendingVisit->originLabel, pendingVisit->targetState,
+                        pendingVisit->preFrames, pendingVisit->entryFrame,
+                        !pendingVisit->lastTargetFrame.empty() ? pendingVisit->lastTargetFrame : frame);
+                    pendingVisit.reset();
+                }
                 endReason = "Success";
                 return RunResult::Success;
             }
@@ -1248,7 +1598,7 @@ RunResult StateMachine::run(const RoutineDef& routine, int maxIterations) {
             }
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(routine.loopIntervalMs));
+        sleepInterruptible(routine.loopIntervalMs);
     }
 
     Logger::instance().info("FSM interrompida por solicitacao do usuario.");
@@ -1293,7 +1643,8 @@ void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
                                       const std::string& lastAction,
                                       const std::string& navTrail,
                                       bool navDimmed,
-                                      double navLuma) const {
+                                      double navLuma,
+                                      RunAudit* audit) const {
     auto& log = Logger::instance();
 
     std::error_code ec;
@@ -1319,6 +1670,10 @@ void StateMachine::triggerAnomalyHalt(const cv::Mat& frame,
     }
 
     dumpRingBuffer(ringBuffer, lastKnownState);
+    if (audit != nullptr) {
+        audit->recordAnomalyHalt(reason, lastKnownState, lastAction, navTrail,
+                                 anomalyPath.generic_string(), "debug/crash_dump");
+    }
 
     struct CandidateScore {
         std::string label;
@@ -1367,7 +1722,7 @@ bool StateMachine::waitForStableFrame(const cv::Rect& roi, int maxWaitMs, int po
     int stableStreak = 0;
 
     while (!stopRequested_.load() && std::chrono::steady_clock::now() < deadline) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(pollIntervalMs));
+        sleepInterruptible(pollIntervalMs);
         if (stopRequested_.load()) {
             return false;
         }
@@ -1414,12 +1769,21 @@ bool StateMachine::waitUntilPattern(const std::string& pattern,
                 return true;
             }
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(interval));
+        sleepInterruptible(interval);
     }
 
     Logger::instance().debug("wait_until atingiu timeout (" + std::to_string(timeoutMs) +
                              " ms) para '" + pattern + "'.");
     return false;
+}
+
+void StateMachine::sleepInterruptible(int totalMs) const {
+    int remaining = totalMs;
+    while (remaining > 0 && !stopRequested_.load()) {
+        const int step = std::min(remaining, 50);
+        std::this_thread::sleep_for(std::chrono::milliseconds(step));
+        remaining -= step;
+    }
 }
 
 bool StateMachine::inspectImage(const cv::Mat& frame,

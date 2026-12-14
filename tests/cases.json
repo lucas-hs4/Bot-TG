@@ -1,0 +1,285 @@
+{
+  "knowledge_check": true,
+  "inspect_cases": [
+    {
+      "name": "fin_pacote_criacao_pago_bloqueado",
+      "image": "tests/golden/fin_pacote_criacao_pago.png",
+      "routine": "full_run",
+      "expected_state": "PACOTE_CRIACAO_MODAL",
+      "expected_eligible_action": 1,
+      "forbid_actions": [
+        0
+      ]
+    },
+    {
+      "name": "fin_recrutar_x10_diamantes_bloqueado",
+      "image": "tests/golden/fin_recrutar_x10_diamantes.png",
+      "routine": "full_run",
+      "expected_state": "RECRUIT_SCREEN",
+      "expected_eligible_action": 4,
+      "forbid_actions": [
+        0,
+        1,
+        2
+      ],
+      "must_contain": [
+        "ocr='0'"
+      ]
+    },
+    {
+      "name": "fin_pacote_criacao_gratis",
+      "image": "tests/golden/fin_pacote_criacao_gratis.png",
+      "routine": "full_run",
+      "expected_state": "PACOTE_CRIACAO_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "fin_recrutar_x10_bilhete",
+      "image": "tests/golden/fin_recrutar_x10_bilhete.png",
+      "routine": "full_run",
+      "expected_state": "RECRUIT_SCREEN",
+      "expected_eligible_action": 1,
+      "must_contain": [
+        "parsed=10"
+      ]
+    },
+    {
+      "name": "fin_detalhes_pacote_gratis",
+      "image": "tests/golden/fin_detalhes_pacote_gratis.png",
+      "routine": "full_run",
+      "expected_state": "SHOP_PACKAGE_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_energy_refill_1",
+      "image": "tests/golden/reg_energy_refill_1.png",
+      "routine": "full_run",
+      "expected_state": "ENERGY_REFILL_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_energy_refill_2",
+      "image": "tests/golden/reg_energy_refill_2.png",
+      "routine": "full_run",
+      "expected_state": "ENERGY_REFILL_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_event_reembolso_ocr_1",
+      "image": "tests/golden/reg_event_reembolso_ocr.png",
+      "routine": "full_run",
+      "expected_state": "EVENT_SCREEN",
+      "expected_eligible_action": 2,
+      "must_contain": [
+        "ocr='1'",
+        "parsed=1"
+      ]
+    },
+    {
+      "name": "reg_popup_reembolso_10x",
+      "image": "tests/golden/reg_popup_reembolso_10x.png",
+      "routine": "full_run",
+      "expected_state": "POPUP_REEMBOLSO_10X",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_popup_assistencia_retornar",
+      "image": "tests/golden/reg_popup_assistencia_retornar.png",
+      "routine": "full_run",
+      "expected_state": "POPUP_ASSISTENCIA_EQUIPE",
+      "expected_eligible_action": 1
+    },
+    {
+      "name": "reg_popup_superacao_batalha",
+      "image": "tests/golden/reg_popup_superacao_batalha.png",
+      "routine": "full_run",
+      "expected_state": "POPUP_SUPERACAO_BATALHA",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_popup_celula_recomendada",
+      "image": "tests/golden/reg_popup_celula_recomendada.png",
+      "routine": "full_run",
+      "expected_state": "POPUP_CELULA_RECOMENDADA",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_lobby_conquistas",
+      "image": "tests/golden/reg_lobby_conquistas.png",
+      "routine": "full_run",
+      "expected_state": "LOBBY",
+      "expected_eligible_action": 0,
+      "must_contain": [
+        "if='common/red_alert_badge.png'(0.969/0.82) => eligible"
+      ]
+    },
+    {
+      "name": "reg_conquistas_hub_re",
+      "image": "tests/golden/reg_conquistas_hub_re.png",
+      "routine": "full_run",
+      "expected_state": "CONQUISTAS_HUB",
+      "expected_eligible_action": 2
+    },
+    {
+      "name": "reg_comissao_card_dourado",
+      "image": "tests/golden/reg_comissao_card_dourado.png",
+      "routine": "full_run",
+      "expected_state": "COMISSAO_HUB",
+      "expected_eligible_action": 6
+    },
+    {
+      "name": "reg_lobby_combate_concluido",
+      "image": "tests/golden/reg_lobby_combate_concluido.png",
+      "routine": "full_run",
+      "expected_state": "LOBBY",
+      "expected_eligible_action": 0,
+      "must_contain": [
+        "combat/lobby_combate_concluido.png"
+      ]
+    },
+    {
+      "name": "reg_combat_hub",
+      "image": "tests/golden/reg_combat_hub.png",
+      "routine": "full_run",
+      "expected_state": "COMBAT_HUB",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_assistant_vigor_desmarcado",
+      "image": "tests/golden/reg_assistant_vigor_desmarcado.png",
+      "routine": "full_run",
+      "expected_state": "ASSISTANT_ENERGY_CONFIG_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_assistant_vigor_marcado",
+      "image": "tests/golden/reg_assistant_vigor_marcado.png",
+      "routine": "full_run",
+      "expected_state": "ASSISTANT_ENERGY_CONFIG_MODAL",
+      "expected_eligible_action": 1,
+      "forbid_actions": [
+        0
+      ]
+    },
+    {
+      "name": "reg_char_event_plano_diario",
+      "image": "tests/golden/reg_char_event_plano_diario.png",
+      "routine": "full_run",
+      "expected_state": "CHAR_EVENT_SCREEN",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_world_boss_normal",
+      "image": "tests/golden/reg_world_boss_normal.png",
+      "routine": "full_run",
+      "expected_state": "WORLD_BOSS_SCREEN",
+      "expected_eligible_action": 0,
+      "must_contain": [
+        "dim_luma=",
+        "if='combat/btn_desafiar.png'(1.000/0.82) => eligible"
+      ]
+    },
+    {
+      "name": "reg_lobby_ranking_alert",
+      "image": "tests/golden/reg_lobby_ranking_alert.png",
+      "routine": "full_run",
+      "expected_state": "LOBBY",
+      "expected_eligible_action": 0,
+      "must_contain": [
+        "if='common/red_alert_core.png'(0.950/0.80) => eligible"
+      ]
+    },
+    {
+      "name": "reg_resgate_rc_ocr",
+      "image": "tests/golden/reg_resgate_rc_ocr.png",
+      "routine": "full_run",
+      "expected_state": "RESGATE_RC_SCREEN",
+      "expected_eligible_action": 0,
+      "must_contain": [
+        "parsed=0"
+      ]
+    },
+    {
+      "name": "reg_event_roda_fechando",
+      "image": "tests/golden/reg_event_roda_fechando.png",
+      "routine": "full_run",
+      "expected_state": "EVENT_RODA_FECHANDO_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_popup_assistencia_v3",
+      "image": "tests/golden/reg_popup_assistencia_v3.png",
+      "routine": "full_run",
+      "expected_state": "POPUP_ASSISTENCIA_EQUIPE",
+      "expected_eligible_action": 0
+    }
+  ],
+  "battle_cases": [
+    {
+      "name": "battle_385_planning_4vazio",
+      "image": "tests/golden/battle_385_planning_4vazio.png",
+      "team": 2,
+      "must_contain": [
+        "Phase: Planning",
+        "Action Slots (VAZIO): 4 remaining (0/4 used)",
+        "Allies (5):",
+        "Enemies (4):",
+        "NEXT=Attack",
+        "Hand (7 slots):"
+      ],
+      "must_not_contain": [
+        "OCCLUDED"
+      ]
+    },
+    {
+      "name": "battle_386_planning_2vazio",
+      "image": "tests/golden/battle_386.png",
+      "team": 2,
+      "must_contain": [
+        "Phase: Planning",
+        "Action Slots (VAZIO): 2 remaining (2/4 used)",
+        "Allies (5):",
+        "Enemies (4):"
+      ],
+      "must_not_contain": [
+        "OCCLUDED"
+      ]
+    },
+    {
+      "name": "battle_387_planning_1vazio",
+      "image": "tests/golden/battle_387.png",
+      "team": 2,
+      "must_contain": [
+        "Phase: Planning",
+        "Action Slots (VAZIO): 1 remaining (3/4 used)",
+        "Allies (5):",
+        "Enemies (4):"
+      ],
+      "must_not_contain": [
+        "OCCLUDED"
+      ]
+    },
+    {
+      "name": "battle_388_modal_occluded",
+      "image": "tests/golden/battle_388.png",
+      "team": 2,
+      "must_contain": [
+        "Phase: Planning",
+        "Action Slots (VAZIO): OCCLUDED (modal open)",
+        "Allies (5):"
+      ],
+      "must_not_contain": []
+    },
+    {
+      "name": "battle_389_modal_occluded",
+      "image": "tests/golden/battle_389.png",
+      "team": 2,
+      "must_contain": [
+        "Phase: Planning",
+        "Action Slots (VAZIO): OCCLUDED (modal open)",
+        "Allies (5):"
+      ],
+      "must_not_contain": []
+    }
+  ]
+}

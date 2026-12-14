@@ -28,3 +28,4 @@ monitor/.env
 
 __pycache__/
 *.py[cod]
+tests/golden/

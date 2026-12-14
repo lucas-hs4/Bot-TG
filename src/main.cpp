@@ -1,9 +1,11 @@
-#include <filesystem>
-#include "tactical/KnowledgeBase.hpp"
+#include <windows.h>
+
+#include <atomic>
 #include <csignal>
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <thread>
 
 #include <opencv2/imgcodecs.hpp>
 
@@ -16,18 +18,57 @@
 #include "fsm/RoutineDef.hpp"
 #include "fsm/StateMachine.hpp"
 #include "fsm/AutoCombatHandler.hpp"
+#include "tactical/KnowledgeBase.hpp"
 #include "vision/BattlePerception.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "vision/TesseractOcrEngine.hpp"
 
 namespace {
 tgbot::StateMachine* g_activeFsm = nullptr;
+std::atomic<HANDLE> g_stopEventHandle{nullptr};
 
 void handleSignal(int) {
     if (g_activeFsm != nullptr) {
         g_activeFsm->requestStop();
     }
+    if (HANDLE h = g_stopEventHandle.load(); h != nullptr) {
+        SetEvent(h);
+    }
 }
+
+struct StopEventWatcherGuard {
+    HANDLE hEvent = nullptr;
+    std::atomic<bool> shuttingDown{false};
+    std::jthread watcher;
+
+    explicit StopEventWatcherGuard(tgbot::StateMachine& fsm) {
+        const std::wstring evName = L"Local\\TgBotStop_" + std::to_wstring(GetCurrentProcessId());
+        hEvent = CreateEventW(nullptr, TRUE, FALSE, evName.c_str());
+        if (hEvent != nullptr) {
+            g_stopEventHandle.store(hEvent);
+            watcher = std::jthread([this, &fsm]() {
+                WaitForSingleObject(hEvent, INFINITE);
+                if (!shuttingDown.load()) {
+                    tgbot::Logger::instance().info("Sinal de parada limpa recebido (evento Win32).");
+                    fsm.requestStop();
+                }
+            });
+        }
+    }
+
+    ~StopEventWatcherGuard() {
+        shuttingDown.store(true);
+        g_stopEventHandle.store(nullptr);
+        if (hEvent != nullptr) {
+            SetEvent(hEvent);
+            if (watcher.joinable()) {
+                watcher.join();
+            }
+            CloseHandle(hEvent);
+            hEvent = nullptr;
+        }
+    }
+};
 }
 
 int main(int argc, char* argv[]) {
@@ -270,6 +311,7 @@ int main(int argc, char* argv[]) {
         statusTracker.isEnabled() ? &statusTracker : nullptr);
 
     g_activeFsm = &fsm;
+    StopEventWatcherGuard stopGuard(fsm);
     std::signal(SIGINT, handleSignal);
 
     const tgbot::RunResult result = fsm.run(*routineOpt, 0);

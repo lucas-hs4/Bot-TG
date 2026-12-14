@@ -218,6 +218,11 @@ ActionDef parseAction(const nlohmann::json& j) {
     act.bypassFinancialGuard = j.value("bypass_financial_guard", false);
     act.ifDays = parseIfDays(j);
     act.ifTimeBetween = parseIfTimeBetween(j);
+    act.expectedNextStates = parseNonEmptyStringList(j, "expected_next_states");
+    if (j.contains("expect_work") && j["expect_work"].is_boolean()) {
+        act.expectWork = j["expect_work"].get<bool>();
+    }
+    act.isExit = j.value("is_exit", false);
     return act;
 }
 

@@ -10,6 +10,7 @@
 
 #include <opencv2/core/mat.hpp>
 
+#include "core/RunAudit.hpp"
 #include "fsm/RoutineDef.hpp"
 #include "fsm/ICombatHandler.hpp"
 #include "vision/IOcrEngine.hpp"
@@ -87,6 +88,9 @@ private:
         int totalActions = 0;
         int verifyRetries = 0;
         int verifyFailures = 0;
+        int ocrLowConfSkips = 0;
+        int unexpectedTransitions = 0;
+        int emptyVisitsAfterAlert = 0;
         int fastPathHits = 0;
         int fullScanFallbacks = 0;
         std::unordered_map<std::string, StateMetrics> byState;
@@ -97,6 +101,8 @@ private:
     struct ActionExecMeta {
         std::string actionId;
         std::string actionLabel;
+        int executedActionIdx = -1;
+        const ActionDef* executedActionDef = nullptr;
         std::string blockReason;
         cv::Mat blockedFrame;
         bool blockedOnRetry = false;
@@ -115,7 +121,9 @@ private:
                                    const std::string& prevState,
                                    RunStats& stats,
                                    std::string& outExecutedAction,
-                                   ActionExecMeta& outMeta);
+                                   ActionExecMeta& outMeta,
+                                   RunAudit* audit = nullptr,
+                                   const std::deque<FrameSnapshot>* ringBuffer = nullptr);
 
     void dumpRingBuffer(const std::deque<FrameSnapshot>& ringBuffer,
                         const std::string& stateTag) const;
@@ -128,7 +136,8 @@ private:
                             const std::string& lastAction,
                             const std::string& navTrail,
                             bool navDimmed,
-                            double navLuma) const;
+                            double navLuma,
+                            RunAudit* audit = nullptr) const;
 
     bool waitForStableFrame(const cv::Rect& roi = cv::Rect(),
                             int maxWaitMs = 2500,
@@ -140,6 +149,8 @@ private:
                           const cv::Rect& roi,
                           int timeoutMs,
                           int pollMs) const;
+
+    void sleepInterruptible(int totalMs) const;
     
     AdbController& adb_;
     ScreenDetector& detector_;

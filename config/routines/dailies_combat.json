@@ -1064,6 +1064,16 @@
       ],
       "actions": [
         {
+          "action": "wait",
+          "once": true,
+          "per_visit": true,
+          "wait_ms": [
+            1300,
+            1600
+          ],
+          "label": "Aguardando animacao do Chefe Mundial"
+        },
+        {
           "if_template": "combat/world_boss_glow_top.png",
           "threshold": 0.82,
           "roi": [
@@ -1197,7 +1207,12 @@
             40,
             35
           ],
-          "dim_max_luma": 38.0
+          "dim_max_luma": 38.0,
+          "expected_next_states": [
+            "FORMATION_SCREEN",
+            "BATTLE_ACTIVE",
+            "LOADING_SCENE_SCREEN"
+          ]
         },
         {
           "action": "tap",
@@ -1233,7 +1248,6 @@
             700,
             1000
           ],
-          "wait_stable": true,
           "label": "Fechando banner do Chefe Mundial"
         }
       ],
@@ -2772,7 +2786,12 @@
             1400,
             2000
           ],
-          "wait_stable": true
+          "wait_stable": true,
+          "expected_next_states": [
+            "EVENTO_INSTANCIA_CONFIG",
+            "FORMATION_SCREEN",
+            "LOADING_SCENE_SCREEN"
+          ]
         },
         {
           "action": "tap",
@@ -2935,7 +2954,10 @@
             70
           ],
           "verify_min_diff": 4.0,
-          "verify_delay_ms": 600
+          "verify_delay_ms": 600,
+          "expected_next_states": [
+            "COMBAT_HUB"
+          ]
         },
         {
           "if_flag": "combat_done",
