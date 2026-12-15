@@ -61,6 +61,63 @@ def check_combat_memory_tests() -> tuple[bool, str]:
     return True, "ok"
 
 
+def check_simulate_battle_json() -> tuple[bool, str]:
+    img = ROOT / "debug" / "tela(385).png"
+    if not img.exists():
+        return True, "skip (tela(385).png ausente)"
+    code, out = run_cmd([
+        "--simulate-battle", str(img), "--team", "2", "--rollouts", "40", "--json"
+    ])
+    if code != 0:
+        return False, f"exit={code}"
+    try:
+        data = json.loads(out)
+    except Exception as exc:
+        return False, f"JSON invalido: {exc}"
+    if data.get("mode_id") != "provacao_infinita":
+        return False, f"mode_id inesperado: {data.get('mode_id')}"
+    if len(data.get("actions") or []) < 1:
+        return False, "actions vazio"
+    mc = data.get("monte_carlo") or {}
+    wr = mc.get("win_rate", -1.0)
+    if mc.get("rollouts") != 40 or not (0.0 <= wr <= 1.0):
+        return False, f"monte_carlo invalido: {mc}"
+    return True, "ok"
+
+
+def check_suggest_team_json() -> tuple[bool, str]:
+    code, out = run_cmd([
+        "--suggest-team", "--mode", "arena_atributo_hab",
+        "--enemies", "speed,speed,strength,wit", "--rollouts", "40", "--json"
+    ])
+    if code != 0:
+        return False, f"exit={code}"
+    try:
+        data = json.loads(out)
+    except Exception as exc:
+        return False, f"JSON invalido: {exc}"
+    if data.get("pool_size", 0) <= 0:
+        return False, "pool_size <= 0"
+    recs = data.get("recommendations") or []
+    if len(recs) < 1:
+        return False, "recommendations vazio"
+    flex_attrs = {"psyche", "wit", "dst"}
+    for rec in recs:
+        units = list(rec.get("main_characters") or [])
+        if rec.get("reinforcement"):
+            units.append(rec["reinforcement"])
+        flex_cnt = 0
+        for u in units:
+            attr = u.get("attribute")
+            if attr != "skill" and attr not in flex_attrs:
+                return False, f"atributo proibido em arena_atributo_hab: {attr}"
+            if attr in flex_attrs:
+                flex_cnt += 1
+        if flex_cnt > 2:
+            return False, f"flex_cnt={flex_cnt} > 2"
+    return True, "ok"
+
+
 def check_knowledge() -> tuple[bool, str]:
     code, out = run_cmd(["--check-knowledge"])
     if code != 0:
@@ -180,6 +237,14 @@ def main() -> int:
         if not flt or flt in "unit_tests_combat_memory":
             ok, detail = check_combat_memory_tests()
             record("unit_tests_combat_memory", ok, detail)
+
+        if not flt or flt in "cli_simulate_battle_json":
+            ok, detail = check_simulate_battle_json()
+            record("cli_simulate_battle_json", ok, detail)
+
+        if not flt or flt in "cli_suggest_team_json":
+            ok, detail = check_suggest_team_json()
+            record("cli_suggest_team_json", ok, detail)
 
         if cfg.get("knowledge_check", False) and (not flt or flt in "knowledge_check"):
             ok, detail = check_knowledge()

@@ -47,7 +47,12 @@ void printCliHelp() {
               << " --enemies-from-battle <img> Extrai inimigos de 1 print de batalha para --suggest-team\n"
               << " --faction <nome>           Filtro opcional de faccao (ex.: aogiri, anteiku, ccg)\n"
               << " --require-chars <ids>      IDs obrigatorios separados por virgula\n"
-              << " --top <N>                  Quantidade de times recomendados (padrao: 3)\n";
+              << " --top <N>                  Quantidade de times recomendados (padrao: 3)\n"
+              << " --json                     Saida JSON estruturada em --suggest-team / --simulate-battle\n"
+              << " --tactical-battle          Executa batalha tatica ao vivo via ADB sob demanda\n"
+              << " --dry-run                  Em --tactical-battle, planeja sem enviar toques ao ADB\n"
+              << " --stage-label <texto>      Rotulo opcional da fase/andar para gravacao de sessao\n"
+              << " --max-loop <N>             Teto de iteracoes em --tactical-battle (padrao: 40)\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -78,6 +83,18 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
         }
         if (arg == "--suggest-team") {
             opts.suggestTeam = true;
+            continue;
+        }
+        if (arg == "--tactical-battle") {
+            opts.tacticalBattle = true;
+            continue;
+        }
+        if (arg == "--dry-run") {
+            opts.dryRun = true;
+            continue;
+        }
+        if (arg == "--json") {
+            opts.jsonOutput = true;
             continue;
         }
 
@@ -177,6 +194,19 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
                 opts.suggestTop = std::stoi(std::string(*val));
             } catch (...) {
                 Logger::instance().error("Valor invalido para --top: " + std::string(*val));
+                return std::nullopt;
+            }
+        } else if (arg == "--stage-label") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.stageLabel = std::string(*val);
+        } else if (arg == "--max-loop") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            try {
+                opts.maxLoopIterations = std::stoi(std::string(*val));
+            } catch (...) {
+                Logger::instance().error("Valor invalido para --max-loop: " + std::string(*val));
                 return std::nullopt;
             }
         } else if (arg == "--team") {

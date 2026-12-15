@@ -9,6 +9,7 @@
 #include <string>
 #include <thread>
 
+#include <nlohmann/json.hpp>
 #include <opencv2/imgcodecs.hpp>
 
 #include "core/AdbController.hpp"
@@ -20,6 +21,7 @@
 #include "fsm/RoutineDef.hpp"
 #include "fsm/StateMachine.hpp"
 #include "fsm/AutoCombatHandler.hpp"
+#include "fsm/TacticalCombatHandler.hpp"
 #include "tactical/KnowledgeBase.hpp"
 #include "tactical/BattleSimulator.hpp"
 #include "tactical/CombatPlanner.hpp"
@@ -124,6 +126,9 @@ int main(int argc, char* argv[]) {
     }
 
     if (cliOpt->suggestTeam) {
+        if (cliOpt->jsonOutput) {
+            log.setLevel(tgbot::LogLevel::Error);
+        }
         tgbot::KnowledgeBase kb;
         if (!kb.loadFromDir(cliOpt->knowledgeDir)) {
             log.error("Falha ao carregar KnowledgeBase em: " + cliOpt->knowledgeDir);
@@ -242,6 +247,62 @@ int main(int argc, char* argv[]) {
             log.info(line.str());
         };
 
+        if (cliOpt->jsonOutput) {
+            auto attrToStr = [](tgbot::AttributeId a) -> const char* {
+                switch (a) {
+                    case tgbot::AttributeId::Strength: return "strength";
+                    case tgbot::AttributeId::Skill:    return "skill";
+                    case tgbot::AttributeId::Speed:    return "speed";
+                    case tgbot::AttributeId::Psyche:   return "psyche";
+                    case tgbot::AttributeId::Wit:      return "wit";
+                    case tgbot::AttributeId::Dst:      return "dst";
+                    default:                           return "unknown";
+                }
+            };
+            auto charToJson = [&](int id) -> nlohmann::json {
+                const auto* ch = kb.findCharacter(std::to_string(id));
+                return nlohmann::json{
+                    {"id", id},
+                    {"name", ch ? ch->name : ("char#" + std::to_string(id))},
+                    {"attribute", ch ? attrToStr(ch->attribute) : "unknown"}
+                };
+            };
+            auto candToJson = [&](const tgbot::TeamCandidateResult& c) -> nlohmann::json {
+                nlohmann::json mains = nlohmann::json::array();
+                for (int id : c.mainCharacterIds) {
+                    mains.push_back(charToJson(id));
+                }
+                return nlohmann::json{
+                    {"main_characters", std::move(mains)},
+                    {"reinforcement", c.reinforcementCharacterId.has_value()
+                                          ? charToJson(*c.reinforcementCharacterId)
+                                          : nlohmann::json(nullptr)},
+                    {"supreme_skill_id", c.supremeSkillId},
+                    {"win_rate", c.monteCarlo.winRate},
+                    {"wins", c.monteCarlo.wins},
+                    {"rollouts", c.monteCarlo.rollouts},
+                    {"avg_allies_alive", c.monteCarlo.avgAlliesAlive},
+                    {"avg_turns_to_end", c.monteCarlo.avgTurnsToEnd},
+                    {"rationale", c.rationale}
+                };
+            };
+            nlohmann::json recs = nlohmann::json::array();
+            for (const auto& c : resp.recommendations) recs.push_back(candToJson(c));
+            nlohmann::json multi = nlohmann::json::array();
+            for (const auto& c : resp.multiTeamSolution) multi.push_back(candToJson(c));
+            nlohmann::json out{
+                {"mode_id", resp.modeId},
+                {"objective", tgbot::toString(resp.objective)},
+                {"pool_size", resp.poolSize},
+                {"candidates_evaluated", resp.candidatesEvaluated},
+                {"elapsed_ms", resp.elapsedMs},
+                {"recommendations", std::move(recs)},
+                {"multi_team_solution", std::move(multi)}
+            };
+            std::cout << out.dump(2) << '\n';
+            return 0;
+        }
+
         std::ostringstream hdr;
         hdr << std::fixed << std::setprecision(1)
             << "=== Suggest Team | mode=" << resp.modeId
@@ -264,6 +325,9 @@ int main(int argc, char* argv[]) {
     }
 
     if (!cliOpt->simulateBattlePath.empty()) {
+        if (cliOpt->jsonOutput) {
+            log.setLevel(tgbot::LogLevel::Error);
+        }
         const cv::Mat frame = cv::imread(cliOpt->simulateBattlePath, cv::IMREAD_COLOR);
         if (frame.empty()) {
             log.error("Falha ao abrir imagem para --simulate-battle: " + cliOpt->simulateBattlePath);
@@ -363,6 +427,7 @@ int main(int argc, char* argv[]) {
               << " | mcMs=" << plan.monteCarlo.elapsedMs << "ms";
         log.info(mcOut.str());
 
+        std::string savedSessionStr;
         if (cliOpt->recordSession) {
             tgbot::CombatRecorder recorder;
             recorder.beginSession(battleState, battleState.modeId, cfg.objective,
@@ -376,11 +441,57 @@ int main(int argc, char* argv[]) {
             recorder.finishSession("unknown", &predictedAfter, "offline_simulate_battle");
             const auto savedPath = recorder.saveToDir(cliOpt->sessionsDir);
             if (savedPath.has_value()) {
-                log.info("Sessao de combate salva em: " + savedPath->generic_string());
+                savedSessionStr = savedPath->generic_string();
+                if (!cliOpt->jsonOutput) {
+                    log.info("Sessao de combate salva em: " + savedSessionStr);
+                }
             } else {
                 log.error("Falha ao salvar sessao de combate em: " + cliOpt->sessionsDir);
                 return 1;
             }
+        }
+
+        if (cliOpt->jsonOutput) {
+            nlohmann::json actsJson = nlohmann::json::array();
+            tgbot::BattleState prevJson = battleState;
+            for (const auto& act : plan.actions) {
+                actsJson.push_back(nlohmann::json{
+                    {"card_slot", act.cardSlot},
+                    {"target_slot", act.targetSlot},
+                    {"move_to_slot", act.moveToSlot},
+                    {"label", tgbot::CombatPlanner::formatAction(act, prevJson)}
+                });
+                sim.step(prevJson, act, nullptr);
+            }
+            nlohmann::json out{
+                {"image", cliOpt->simulateBattlePath},
+                {"mode_id", battleState.modeId},
+                {"objective", tgbot::toString(cfg.objective)},
+                {"slots", battleState.remainingActionSlots()},
+                {"actions", std::move(actsJson)},
+                {"turn_metrics", nlohmann::json{
+                    {"expected_turn_damage", plan.expectedTurnDamage},
+                    {"best_single_hit", plan.bestSingleHit},
+                    {"expected_kills", plan.expectedKills},
+                    {"expected_merges", plan.expectedMerges},
+                    {"power_burst", plan.triggersPowerBurst},
+                    {"weak_stun", plan.triggersWeakStun},
+                    {"plan_ms", plan.elapsedMs}
+                }},
+                {"monte_carlo", nlohmann::json{
+                    {"rollouts", plan.monteCarlo.rollouts},
+                    {"wins", plan.monteCarlo.wins},
+                    {"losses", plan.monteCarlo.losses},
+                    {"turn_limits", plan.monteCarlo.turnLimits},
+                    {"win_rate", plan.monteCarlo.winRate},
+                    {"avg_turns_to_end", plan.monteCarlo.avgTurnsToEnd},
+                    {"avg_allies_alive", plan.monteCarlo.avgAlliesAlive},
+                    {"mc_ms", plan.monteCarlo.elapsedMs}
+                }},
+                {"session_path", savedSessionStr}
+            };
+            std::cout << out.dump(2) << '\n';
+            return 0;
         }
         return 0;
     }
@@ -557,6 +668,66 @@ int main(int argc, char* argv[]) {
         }
         log.info("Screenshot salva (" + std::to_string(frame.cols) + "x" +
                  std::to_string(frame.rows) + "): " + outPath.string());
+        return 0;
+    }
+
+    if (cliOpt->tacticalBattle) {
+        tgbot::KnowledgeBase kb;
+        if (!kb.loadFromDir(cliOpt->knowledgeDir)) {
+            log.error("Falha ao carregar KnowledgeBase em: " + cliOpt->knowledgeDir);
+            return 1;
+        }
+        tgbot::ScreenDetector detector;
+        detector.loadTemplatesFromDir(cfgOpt->templatesDir);
+        tgbot::TesseractOcrEngine ocrEngine;
+        const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+        tgbot::Randomizer rng;
+
+        tgbot::TacticalBattleConfig tCfg;
+        tCfg.modeId = cliOpt->battleModeId.empty() ? "provacao_infinita" : cliOpt->battleModeId;
+        tCfg.teamSlot = cliOpt->inspectBattleTeam;
+        tCfg.mcRollouts = std::max(0, cliOpt->mcRollouts);
+        tCfg.dryRun = cliOpt->dryRun;
+        tCfg.recordSession = true;
+        tCfg.sessionsDir = cliOpt->sessionsDir;
+        tCfg.stageLabel = cliOpt->stageLabel;
+        tCfg.maxLoopIterations = std::max(1, cliOpt->maxLoopIterations);
+        if (cliOpt->battleObjective == "stars") {
+            tCfg.objective = tgbot::BattleObjective::StarConditions;
+        } else if (cliOpt->battleObjective == "nuke") {
+            tCfg.objective = tgbot::BattleObjective::MaxSingleHitNuke;
+        } else {
+            tCfg.objective = tgbot::BattleObjective::WinAndSurvive;
+        }
+
+        std::atomic<bool> stopFlag{false};
+        const std::wstring evName = L"Local\\TgBotStop_" + std::to_wstring(GetCurrentProcessId());
+        HANDLE hStopEv = CreateEventW(nullptr, TRUE, FALSE, evName.c_str());
+        std::jthread watcher([hStopEv, &stopFlag](std::stop_token st) {
+            if (hStopEv == nullptr) return;
+            while (!st.stop_requested()) {
+                if (WaitForSingleObject(hStopEv, 100) == WAIT_OBJECT_0) {
+                    stopFlag.store(true);
+                    break;
+                }
+            }
+        });
+
+        tgbot::TacticalCombatHandler handler(kb, tCfg, ocrReady ? &ocrEngine : nullptr);
+        const tgbot::TacticalBattleSummary summary = handler.runStandaloneBattle(
+            adb, detector, ocrReady ? &ocrEngine : nullptr, rng, &stopFlag);
+
+        watcher.request_stop();
+        if (hStopEv != nullptr) {
+            SetEvent(hStopEv);
+            watcher.join();
+            CloseHandle(hStopEv);
+        }
+
+        log.info("=== Tactical Battle Finalizado | outcome=" + summary.outcome +
+                 " | turns_planned=" + std::to_string(summary.turnsPlanned) +
+                 " | actions=" + std::to_string(summary.actionsExecuted) +
+                 (summary.sessionPath.empty() ? "" : (" | session=" + summary.sessionPath)) + " ===");
         return 0;
     }
 

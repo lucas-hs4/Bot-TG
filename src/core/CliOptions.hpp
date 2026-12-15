@@ -32,6 +32,11 @@ struct CliOptions {
     std::string factionFilter;
     std::string requiredCharsSpec;
     int suggestTop = 3;
+    bool tacticalBattle = false;
+    bool dryRun = false;
+    bool jsonOutput = false;
+    std::string stageLabel;
+    int maxLoopIterations = 40;
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);
