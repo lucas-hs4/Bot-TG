@@ -212,6 +212,13 @@
       "routine": "full_run",
       "expected_state": "POPUP_ASSISTENCIA_EQUIPE",
       "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_popup_evento_cerco",
+      "image": "tests/golden/popup_evento_cerco.png",
+      "routine": "full_run",
+      "expected_state": "POPUP_EVENTO_CERCO",
+      "expected_eligible_action": 0
     }
   ],
   "battle_cases": [

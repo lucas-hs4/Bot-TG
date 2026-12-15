@@ -267,6 +267,32 @@
       "silent_telemetry": true
     },
     {
+      "id": "POPUP_EVENTO_CERCO",
+      "detect_template": "common/popup_evento_cerco_title.png",
+      "threshold": 0.8,
+      "roi": [
+        295,
+        130,
+        684,
+        94
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            994,
+            250
+          ],
+          "wait_ms": [
+            600,
+            900
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
+    },
+    {
       "id": "URGENTE_EMERGENCIA_CONCLUIDA",
       "detect_template": "combat/urgente_emergencia_concluida.png",
       "threshold": 0.82,
@@ -2963,6 +2989,23 @@
         60
       ],
       "actions": [
+        {
+          "unless_template": "combat/evento_instancia_btn_iniciar.png",
+          "unless_threshold": 0.84,
+          "unless_roi": [
+            860,
+            575,
+            345,
+            80
+          ],
+          "action": "wait",
+          "wait_ms": [
+            400,
+            600
+          ],
+          "max_runs": 6,
+          "per_visit": true
+        },
         {
           "unless_template": "combat/evento_instancia_inferno_gift.png",
           "unless_threshold": 0.85,
@@ -6298,10 +6341,10 @@
       "actions": [
         {
           "ocr_roi": [
-            1165,
-            158,
-            76,
-            24
+            1160,
+            157,
+            81,
+            20
           ],
           "ocr_whitelist": "0123456789/",
           "ocr_min_number": 100,
