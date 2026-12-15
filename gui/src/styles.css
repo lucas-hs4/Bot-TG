@@ -514,3 +514,244 @@ body,
   object-fit: contain;
   border-radius: 6px;
 }
+
+
+/* === Aba Combate / Modos (Fase 4 - Parte 6B) === */
+.combat-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.combat-section {
+  background: #1c102e;
+  border: 1px solid #351b5a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.combat-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.combat-mode-select {
+  min-width: 240px;
+  flex: 1;
+}
+
+.combat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.combat-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #2b0c4a;
+  color: #d8c2ff;
+  border: 1px solid #4c267d;
+}
+
+.combat-pill.accent {
+  background: #3d1866;
+  color: #f0d9ff;
+  border-color: #8e44eb;
+}
+
+.combat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.combat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.combat-field label {
+  font-size: 11px;
+  color: #bfa6e0;
+}
+
+.combat-field input[type="text"],
+.combat-field input[type="number"] {
+  background: #140b22;
+  color: #f3ecff;
+  border: 1px solid #3e2268;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.combat-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.combat-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.combat-error {
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.combat-result-header,
+.combat-memory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.combat-muted {
+  color: #a993c7;
+  font-size: 11.5px;
+}
+
+.combat-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.combat-cand-card {
+  background: #140b22;
+  border: 1px solid #3c2064;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.combat-cand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.combat-cand-title {
+  font-weight: 600;
+  color: #e9dcff;
+}
+
+.combat-win-badge {
+  background: rgba(142, 68, 235, 0.25);
+  border: 1px solid #8e44eb;
+  color: #e4c6ff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.combat-char-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.combat-char-chip {
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #23123c;
+  border: 1px solid #472578;
+  color: #f3ebff;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.combat-attr-tag {
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #3d1d6b;
+  color: #d8b4fe;
+}
+
+.combat-char-chip.attr-strength .combat-attr-tag { background: #7f1d1d; color: #fecaca; }
+.combat-char-chip.attr-skill .combat-attr-tag { background: #14532d; color: #bbf7d0; }
+.combat-char-chip.attr-speed .combat-attr-tag { background: #1e3a8a; color: #bfdbfe; }
+.combat-char-chip.attr-psyche .combat-attr-tag { background: #581c87; color: #e9d5ff; }
+.combat-char-chip.attr-wit .combat-attr-tag { background: #78350f; color: #fde68a; }
+.combat-char-chip.attr-dst .combat-attr-tag { background: #3f1d5e; color: #f5d0fe; }
+
+.combat-char-id {
+  color: #9e86be;
+  font-size: 10.5px;
+}
+
+.combat-cand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #bda8db;
+}
+
+.combat-memory-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.combat-expensive-box {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  color: #fde68a;
+}
+
+.combat-expensive-item {
+  margin-top: 2px;
+}
+
+.combat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.combat-table th,
+.combat-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid #311952;
+}
+
+.combat-table th {
+  color: #c4a9e8;
+  font-weight: 600;
+}

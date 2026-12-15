@@ -28,6 +28,10 @@ fn main() {
             commands::load_run_audit,
             commands::read_debug_image,
             commands::list_recent_anomalies,
+            commands::load_combat_modes,
+            commands::run_suggest_team,
+            commands::start_tactical_battle,
+            commands::load_combat_memory_report,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar tgbot_gui_next");

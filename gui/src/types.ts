@@ -10,7 +10,7 @@ export const ROUTINE_OPTIONS: RoutineOption[] = [
   { id: "dailies_combat", label: "Run Combate", shortName: "Combate" },
 ];
 
-export type TabId = "console" | "monitor" | "audit";
+export type TabId = "console" | "monitor" | "audit" | "combat";
 
 export type BotUiStatus =
   | "idle"
@@ -59,4 +59,93 @@ export interface AnomalyItem {
   rel_path: string;
   modified_epoch: number;
   is_image: boolean;
+}
+
+export interface CombatModeTeamRules {
+  main_slots: number;
+  reinforcement_slots: number;
+  team_count: number;
+  unique_across_teams: boolean;
+  allowed_base_attributes: string[];
+  flex_attributes: string[];
+  max_flex_units: number;
+  supports_faction_filter: boolean;
+  supports_required_chars: boolean;
+}
+
+export interface CombatModeProfile {
+  id: string;
+  name: string;
+  display_name_pt: string;
+  objective: string;
+  execution_mode: string;
+  combat_planner_enabled: boolean;
+  turn_limit: number | null;
+  team_rules: CombatModeTeamRules;
+}
+
+export interface SuggestedCharacter {
+  id: number;
+  name: string;
+  attribute: string;
+}
+
+export interface TeamCandidateJson {
+  main_characters: SuggestedCharacter[];
+  reinforcement: SuggestedCharacter | null;
+  supreme_skill_id: string;
+  win_rate: number;
+  wins: number;
+  rollouts: number;
+  avg_allies_alive: number;
+  avg_turns_to_end: number;
+  rationale: string;
+}
+
+export interface SuggestTeamResultJson {
+  mode_id: string;
+  objective: string;
+  pool_size: number;
+  candidates_evaluated: number;
+  elapsed_ms: number;
+  recommendations: TeamCandidateJson[];
+  multi_team_solution: TeamCandidateJson[];
+}
+
+export interface CombatMemoryExpensiveError {
+  session_id: string;
+  mode_id: string;
+  stage_label: string;
+  initial_win_rate: number;
+  outcome: string;
+  reason: string;
+}
+
+export interface CombatMemoryMatchup {
+  mode_id: string;
+  ally_team_key: string;
+  enemy_team_key: string;
+  games: number;
+  wins: number;
+  losses: number;
+  actual_win_rate: number | null;
+  avg_predicted_win_rate: number | null;
+}
+
+export interface CombatMemoryReportJson {
+  total_sessions: number;
+  wins: number;
+  losses: number;
+  other: number;
+  actual_win_rate: number | null;
+  avg_predicted_win_rate: number | null;
+  brier_score: number | null;
+  expensive_errors: CombatMemoryExpensiveError[];
+  matchups: CombatMemoryMatchup[];
+}
+
+export interface CombatMemoryPayload {
+  db_exists: boolean;
+  report: CombatMemoryReportJson | null;
+  ingest_output: string | null;
 }

@@ -1,7 +1,7 @@
 use crate::config::{load_device_settings, resolve_project_root, resolve_tgbot_exe};
 use crate::process::BotProcessState;
 use base64::Engine;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -45,6 +45,60 @@ pub struct AnomalyItem {
     pub rel_path: String,
     pub modified_epoch: u64,
     pub is_image: bool,
+}
+
+#[derive(Serialize)]
+pub struct CombatModeTeamRules {
+    pub main_slots: i64,
+    pub reinforcement_slots: i64,
+    pub team_count: i64,
+    pub unique_across_teams: bool,
+    pub allowed_base_attributes: Vec<String>,
+    pub flex_attributes: Vec<String>,
+    pub max_flex_units: i64,
+    pub supports_faction_filter: bool,
+    pub supports_required_chars: bool,
+}
+
+#[derive(Serialize)]
+pub struct CombatModeProfile {
+    pub id: String,
+    pub name: String,
+    pub display_name_pt: String,
+    pub objective: String,
+    pub execution_mode: String,
+    pub combat_planner_enabled: bool,
+    pub turn_limit: Option<i64>,
+    pub team_rules: CombatModeTeamRules,
+}
+
+#[derive(Deserialize)]
+pub struct SuggestTeamParams {
+    pub mode_id: String,
+    pub enemies: Option<String>,
+    pub faction: Option<String>,
+    pub require_chars: Option<String>,
+    pub objective: Option<String>,
+    pub rollouts: Option<i32>,
+    pub top: Option<i32>,
+}
+
+#[derive(Deserialize)]
+pub struct TacticalBattleParams {
+    pub mode_id: String,
+    pub team_slot: Option<i32>,
+    pub objective: Option<String>,
+    pub rollouts: Option<i32>,
+    pub stage_label: Option<String>,
+    pub dry_run: bool,
+    pub debug: bool,
+}
+
+#[derive(Serialize)]
+pub struct CombatMemoryPayload {
+    pub db_exists: bool,
+    pub report: Option<Value>,
+    pub ingest_output: Option<String>,
 }
 
 #[tauri::command]
@@ -478,4 +532,313 @@ pub fn list_recent_anomalies() -> Result<Vec<AnomalyItem>, String> {
     items.sort_by(|a, b| b.modified_epoch.cmp(&a.modified_epoch));
     items.truncate(15);
     Ok(items)
+}
+
+
+fn mode_sort_rank(id: &str) -> usize {
+    const PREFERRED: &[&str] = &[
+        "modo_livre",
+        "arena",
+        "arena_atributo_for",
+        "arena_atributo_hab",
+        "arena_atributo_vel",
+        "frc_arena",
+        "provacao_infinita",
+        "confronto_dificil",
+        "desafio_semanal_organizacao",
+        "exploracao_conquista",
+    ];
+    PREFERRED.iter().position(|&m| m == id).unwrap_or(PREFERRED.len())
+}
+
+fn json_str_array(val: Option<&Value>) -> Vec<String> {
+    val.and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn load_combat_modes() -> Result<Vec<CombatModeProfile>, String> {
+    let root = resolve_project_root()?;
+    let path = root.join("config").join("knowledge").join("modes.json");
+    let raw = fs::read_to_string(&path)
+        .map_err(|e| format!("Falha ao ler {}: {}", path.display(), e))?;
+    let parsed: Value = serde_json::from_str(&raw)
+        .map_err(|e| format!("Falha ao parsear modes.json: {}", e))?;
+
+    let modes_obj = parsed
+        .get("modes")
+        .and_then(|v| v.as_object())
+        .ok_or_else(|| "modes.json sem objeto 'modes'.".to_string())?;
+
+    let mut list: Vec<CombatModeProfile> = Vec::with_capacity(modes_obj.len());
+    for (id, m) in modes_obj {
+        let name = m.get("name").and_then(|v| v.as_str()).unwrap_or(id).to_string();
+        let display_name_pt = m
+            .get("display_name_pt")
+            .and_then(|v| v.as_str())
+            .unwrap_or(&name)
+            .to_string();
+        let objective = m
+            .get("objective")
+            .and_then(|v| v.as_str())
+            .unwrap_or("WinAndSurvive")
+            .to_string();
+        let execution_mode = m
+            .get("execution_mode")
+            .and_then(|v| v.as_str())
+            .unwrap_or("suggest_or_full")
+            .to_string();
+        let combat_planner_enabled = m
+            .get("combat_planner_enabled")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let turn_limit = m.get("turn_limit").and_then(|v| v.as_i64());
+
+        let tr = m.get("team_rules");
+        let ts = m.get("team_size");
+        let default_main = ts
+            .and_then(|v| v.get("main_lineup"))
+            .and_then(|v| v.as_i64())
+            .unwrap_or(4);
+        let default_reinf = ts
+            .and_then(|v| v.get("reinforcement"))
+            .and_then(|v| v.as_i64())
+            .unwrap_or(1);
+
+        let team_rules = CombatModeTeamRules {
+            main_slots: tr
+                .and_then(|v| v.get("main_slots"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(default_main),
+            reinforcement_slots: tr
+                .and_then(|v| v.get("reinforcement_slots"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(default_reinf),
+            team_count: tr
+                .and_then(|v| v.get("team_count"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(1),
+            unique_across_teams: tr
+                .and_then(|v| v.get("unique_across_teams"))
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true),
+            allowed_base_attributes: json_str_array(tr.and_then(|v| v.get("allowed_base_attributes"))),
+            flex_attributes: json_str_array(tr.and_then(|v| v.get("flex_attributes"))),
+            max_flex_units: tr
+                .and_then(|v| v.get("max_flex_units"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(-1),
+            supports_faction_filter: tr
+                .and_then(|v| v.get("supports_faction_filter"))
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+            supports_required_chars: tr
+                .and_then(|v| v.get("supports_required_chars"))
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        };
+
+        list.push(CombatModeProfile {
+            id: id.clone(),
+            name,
+            display_name_pt,
+            objective,
+            execution_mode,
+            combat_planner_enabled,
+            turn_limit,
+            team_rules,
+        });
+    }
+
+    list.sort_by(|a, b| {
+        mode_sort_rank(&a.id)
+            .cmp(&mode_sort_rank(&b.id))
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    Ok(list)
+}
+
+#[tauri::command]
+pub async fn run_suggest_team(params: SuggestTeamParams) -> Result<Value, String> {
+    let root = resolve_project_root()?;
+    let exe = resolve_tgbot_exe(&root)?;
+
+    let mut args = vec![
+        "--suggest-team".to_string(),
+        "--mode".to_string(),
+        params.mode_id.trim().to_string(),
+        "--rollouts".to_string(),
+        params.rollouts.unwrap_or(100).max(0).to_string(),
+        "--top".to_string(),
+        params.top.unwrap_or(3).max(1).to_string(),
+        "--json".to_string(),
+    ];
+
+    if let Some(enemies) = params.enemies.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        args.push("--enemies".to_string());
+        args.push(enemies.to_string());
+    }
+    if let Some(faction) = params.faction.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        args.push("--faction".to_string());
+        args.push(faction.to_string());
+    }
+    if let Some(req_chars) = params.require_chars.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        args.push("--require-chars".to_string());
+        args.push(req_chars.to_string());
+    }
+    if let Some(obj) = params.objective.as_deref().map(str::trim).filter(|s| !s.is_empty() && *s != "default") {
+        args.push("--objective".to_string());
+        args.push(obj.to_string());
+    }
+
+    let output = tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = Command::new(&exe);
+        cmd.args(&args).current_dir(&root);
+        #[cfg(windows)]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        cmd.output()
+    })
+    .await
+    .map_err(|e| format!("Falha interna ao aguardar suggest-team: {}", e))?
+    .map_err(|e| format!("Falha ao executar tgbot.exe: {}", e))?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if !output.status.success() {
+        return Err(format!(
+            "tgbot --suggest-team falhou ({}): {}",
+            output.status,
+            if !stderr.is_empty() { stderr } else { stdout }
+        ));
+    }
+
+    serde_json::from_str::<Value>(&stdout)
+        .map_err(|e| format!("JSON invalido de --suggest-team: {} | saida: {}", e, stdout))
+}
+
+#[tauri::command]
+pub fn start_tactical_battle(
+    app: AppHandle,
+    state: State<'_, BotProcessState>,
+    params: TacticalBattleParams,
+) -> Result<(), String> {
+    let root = resolve_project_root()?;
+    let exe = resolve_tgbot_exe(&root)?;
+
+    let mode = params.mode_id.trim();
+    if mode.is_empty() {
+        return Err("Modo invalido.".to_string());
+    }
+
+    let mut args = vec![
+        "--tactical-battle".to_string(),
+        "--mode".to_string(),
+        mode.to_string(),
+        "--rollouts".to_string(),
+        params.rollouts.unwrap_or(200).max(0).to_string(),
+    ];
+
+    if let Some(slot) = params.team_slot.filter(|&s| s > 0) {
+        args.push("--team".to_string());
+        args.push(slot.to_string());
+    }
+    if let Some(obj) = params.objective.as_deref().map(str::trim).filter(|s| !s.is_empty() && *s != "default") {
+        args.push("--objective".to_string());
+        args.push(obj.to_string());
+    }
+    if let Some(lbl) = params.stage_label.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        args.push("--stage-label".to_string());
+        args.push(lbl.to_string());
+    }
+    if params.dry_run {
+        args.push("--dry-run".to_string());
+    }
+    if params.debug {
+        args.push("--debug".to_string());
+    }
+
+    let _ = app.emit(
+        "bot-log",
+        format!(
+            "[GUI] Iniciando Batalha Tatica: mode={}{}{}",
+            mode,
+            if params.dry_run { " (--dry-run)" } else { "" },
+            if params.debug { " (--debug)" } else { "" }
+        ),
+    );
+    state.spawn_tgbot(&app, &exe, &root, &args)
+}
+
+#[tauri::command]
+pub async fn load_combat_memory_report(
+    ingest_first: bool,
+    mode_filter: Option<String>,
+) -> Result<CombatMemoryPayload, String> {
+    let root = resolve_project_root()?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut ingest_output: Option<String> = None;
+
+        if ingest_first {
+            let mut ing_cmd = Command::new("python");
+            ing_cmd
+                .args(["tools/combat_memory.py", "ingest"])
+                .current_dir(&root);
+            #[cfg(windows)]
+            ing_cmd.creation_flags(CREATE_NO_WINDOW);
+            let out = ing_cmd
+                .output()
+                .map_err(|e| format!("Falha ao executar combat_memory.py ingest: {}", e))?;
+            let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !text.is_empty() {
+                ingest_output = Some(text);
+            }
+        }
+
+        let db_path = root.join("data").join("combat_memory.db");
+        if !db_path.is_file() {
+            return Ok(CombatMemoryPayload {
+                db_exists: false,
+                report: None,
+                ingest_output,
+            });
+        }
+
+        let mut rep_args = vec![
+            "tools/combat_memory.py".to_string(),
+            "report".to_string(),
+            "--json".to_string(),
+        ];
+        if let Some(m) = mode_filter.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            rep_args.push("--mode".to_string());
+            rep_args.push(m.to_string());
+        }
+
+        let mut rep_cmd = Command::new("python");
+        rep_cmd.args(&rep_args).current_dir(&root);
+        #[cfg(windows)]
+        rep_cmd.creation_flags(CREATE_NO_WINDOW);
+        let out = rep_cmd
+            .output()
+            .map_err(|e| format!("Falha ao executar combat_memory.py report: {}", e))?;
+        if !out.status.success() {
+            let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+            return Err(format!("combat_memory.py report falhou: {}", err));
+        }
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let parsed: Value = serde_json::from_str(&stdout)
+            .map_err(|e| format!("JSON invalido de combat_memory.py report: {}", e))?;
+
+        Ok(CombatMemoryPayload {
+            db_exists: true,
+            report: Some(parsed),
+            ingest_output,
+        })
+    })
+    .await
+    .map_err(|e| format!("Falha interna ao carregar memoria de combate: {}", e))?
 }

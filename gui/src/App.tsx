@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AuditTab } from "./components/AuditTab";
+import { CombatTab } from "./components/CombatTab";
 import { ConsoleTab } from "./components/ConsoleTab";
 import { MonitorTab } from "./components/MonitorTab";
 import {
@@ -292,6 +293,12 @@ export default function App() {
         >
           Última Run / Auditoria
         </button>
+        <button
+          className={`tab-btn ${activeTab === "combat" ? "active" : ""}`}
+          onClick={() => setActiveTab("combat")}
+        >
+          Combate / Modos
+        </button>
       </nav>
 
       <main className="main-content">
@@ -312,6 +319,19 @@ export default function App() {
           <AuditTab
             active={activeTab === "audit"}
             reloadSignal={auditReloadSignal}
+          />
+        )}
+        {activeTab === "combat" && (
+          <CombatTab
+            active={activeTab === "combat"}
+            isRunning={isRunning}
+            adbConnected={adbStatus.connected}
+            debugEnabled={debugMode}
+            onBattleStarted={(label) => {
+              setActiveRoutineLabel(label);
+              setUiStatus("running");
+            }}
+            onOpenConsole={() => setActiveTab("console")}
           />
         )}
       </main>
