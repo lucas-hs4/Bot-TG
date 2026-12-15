@@ -47,6 +47,20 @@ def check_unit_tests() -> tuple[bool, str]:
     return True, "ok"
 
 
+def check_combat_memory_tests() -> tuple[bool, str]:
+    proc = subprocess.run(
+        [sys.executable, "-m", "unittest", "tests/test_combat_memory.py"],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode != 0:
+        return False, f"exit={proc.returncode} | {(proc.stdout + proc.stderr).strip()}"
+    return True, "ok"
+
+
 def check_knowledge() -> tuple[bool, str]:
     code, out = run_cmd(["--check-knowledge"])
     if code != 0:
@@ -162,6 +176,10 @@ def main() -> int:
         if not flt or flt in "unit_tests_run_audit":
             ok, detail = check_unit_tests()
             record("unit_tests_run_audit", ok, detail)
+
+        if not flt or flt in "unit_tests_combat_memory":
+            ok, detail = check_combat_memory_tests()
+            record("unit_tests_combat_memory", ok, detail)
 
         if cfg.get("knowledge_check", False) and (not flt or flt in "knowledge_check"):
             ok, detail = check_knowledge()
