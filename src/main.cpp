@@ -23,6 +23,7 @@
 #include "tactical/KnowledgeBase.hpp"
 #include "tactical/BattleSimulator.hpp"
 #include "tactical/CombatPlanner.hpp"
+#include "tactical/CombatRecorder.hpp"
 #include "vision/BattlePerception.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "vision/TesseractOcrEngine.hpp"
@@ -219,6 +220,26 @@ int main(int argc, char* argv[]) {
               << " | avgAlliesAlive=" << plan.monteCarlo.avgAlliesAlive
               << " | mcMs=" << plan.monteCarlo.elapsedMs << "ms";
         log.info(mcOut.str());
+
+        if (cliOpt->recordSession) {
+            tgbot::CombatRecorder recorder;
+            recorder.beginSession(battleState, battleState.modeId, cfg.objective,
+                                  kb.combatWeights().version, cliOpt->simulateBattlePath, "offline_sim");
+            tgbot::BattleState predictedAfter = battleState;
+            for (const auto& act : plan.actions) {
+                sim.step(predictedAfter, act, nullptr);
+            }
+            sim.simulateEnemyTurn(predictedAfter, nullptr);
+            recorder.recordTurnPlan(battleState, plan, predictedAfter, &sim);
+            recorder.finishSession("unknown", &predictedAfter, "offline_simulate_battle");
+            const auto savedPath = recorder.saveToDir(cliOpt->sessionsDir);
+            if (savedPath.has_value()) {
+                log.info("Sessao de combate salva em: " + savedPath->generic_string());
+            } else {
+                log.error("Falha ao salvar sessao de combate em: " + cliOpt->sessionsDir);
+                return 1;
+            }
+        }
         return 0;
     }
 

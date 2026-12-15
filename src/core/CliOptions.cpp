@@ -39,7 +39,9 @@ void printCliHelp() {
               << " --simulate-battle <img.png> Planeja turno e estima % de vitoria offline (sem ADB)\n"
               << " --mode <id>                Modo de jogo para --simulate-battle (padrao: provacao_infinita)\n"
               << " --objective <win|stars|nuke> Objetivo tatico para --simulate-battle (padrao: win)\n"
-              << " --rollouts <N>             Numero de rollouts Monte Carlo (padrao: 200)\n";
+              << " --rollouts <N>             Numero de rollouts Monte Carlo (padrao: 200)\n"
+              << " --record-session           Grava sessao JSON ao rodar --simulate-battle\n"
+              << " --sessions-dir <pasta>     Pasta de saida das sessoes (padrao: data/combat_sessions)\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -62,6 +64,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
         }
         if (arg == "--catalog-buffs") {
             opts.catalogBuffs = true;
+            continue;
+        }
+        if (arg == "--record-session") {
+            opts.recordSession = true;
             continue;
         }
 
@@ -134,6 +140,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
                 Logger::instance().error("Valor invalido para --rollouts: " + std::string(*val));
                 return std::nullopt;
             }
+        } else if (arg == "--sessions-dir") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.sessionsDir = std::string(*val);
         } else if (arg == "--team") {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;

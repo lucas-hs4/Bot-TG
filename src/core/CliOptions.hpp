@@ -24,6 +24,8 @@ struct CliOptions {
     std::string battleModeId = "provacao_infinita";
     std::string battleObjective = "win";
     int mcRollouts = 200;
+    bool recordSession = false;
+    std::string sessionsDir = "data/combat_sessions";
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);
