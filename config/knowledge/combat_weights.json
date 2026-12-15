@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "calibration_samples": 0,
+  "damage": {
+    "def_mitigation_k": 1.0,
+    "base_crit_rate": 0.25,
+    "base_crit_mult": 1.50,
+    "variance_min": 0.95,
+    "variance_max": 1.05,
+    "block_damage_mult": 0.15,
+    "advantage_mult": 1.20,
+    "disadvantage_mult": 0.80,
+    "neutral_mult": 1.00,
+    "aoe_default_mult_factor": 0.75,
+    "enemy_ultimate_mult": 1.60,
+    "fallback_skill_mult_by_star": [1.0, 1.5, 2.25],
+    "min_damage_floor": 1.0
+  },
+  "energy": {
+    "energy_on_card_play": 10.0,
+    "energy_on_natural_merge": 10.0,
+    "energy_on_hit_taken": 5.0,
+    "energy_card_1star": 10.0,
+    "energy_card_2star": 50.0,
+    "energy_card_3star": 100.0
+  },
+  "mechanics": {
+    "weak_threshold_default": 4,
+    "weak_stun_turns": 1,
+    "vulnerable_default_pct": 25.0,
+    "incapacitate_bonus_dmg_pct": 35.0,
+    "shield_break_bonus_dmg_pct": 0.0,
+    "shield_turn_end_weak_cleanse": 1
+  },
+  "mode_multipliers": {
+    "default": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "provacao_infinita": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "confronto_dificil": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "desafio_semanal_organizacao": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "arena": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "frc_arena": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    }
+  }
+}

@@ -77,9 +77,31 @@ struct UnitState {
     int weakCurrent = 0;
     int weakMax = 0;
     bool isStunned = false;
+    int stunTurns = 0;
     bool isIncapacitated = false;
     bool isProvoking = false;
+    int provokeTurns = 0;
     bool isDisrupted = false;
+
+    int blockStacks = 0;
+    double shieldHp = 0.0;
+    bool isLethal = false;
+    int lethalTurns = 0;
+    int vulnerableTurns = 0;
+    double vulnerablePct = 0.0;
+    double atkBuffPct = 0.0;
+    int atkBuffTurns = 0;
+    double defBuffPct = 0.0;
+    int defBuffTurns = 0;
+    double dmgBuffPct = 0.0;
+    int dmgBuffTurns = 0;
+    double dmgReductionPct = 0.0;
+    int dmgReductionTurns = 0;
+    bool universalWeakActive = false;
+    bool hasSmashPotential = false;
+    bool cleansesWeakWithShield = false;
+
+    bool isAlive() const noexcept { return alive; }
 
     ActionIntentType nextIntent = ActionIntentType::Unknown;
     std::vector<BuffInstance> buffs;
@@ -103,6 +125,7 @@ struct BattleState {
     bool actionSlotsOccluded = false;
     double supremeGaugeRatio = 0.0;
     bool supremeSkillReady = false;
+    bool supremeUsedThisTurn = false;
     std::string supremeSkillId;
 
     std::vector<UnitState> allies;

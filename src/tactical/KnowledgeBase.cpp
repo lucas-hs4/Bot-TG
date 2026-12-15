@@ -783,6 +783,89 @@ bool KnowledgeBase::loadFromDir(const std::filesystem::path& knowledgeDir) {
         }
     }
 
+    const std::filesystem::path cwPath = knowledgeDir / "combat_weights.json";
+    combatWeights_ = CombatWeightsConfig{};
+    combatWeights_.modeMultipliers["default"] = ModeDamageMultiplier{};
+    combatWeightsLoaded_ = false;
+    if (std::filesystem::exists(cwPath)) {
+        const auto cwOpt = ConfigLoader::loadJsonFile(cwPath);
+        if (!cwOpt.has_value()) {
+            return false;
+        }
+        try {
+            const auto& cwJson = *cwOpt;
+            combatWeights_.version = cwJson.value("version", 1);
+            combatWeights_.calibrationSamples = cwJson.value("calibration_samples", 0);
+
+            if (cwJson.contains("damage") && cwJson["damage"].is_object()) {
+                const auto& d = cwJson["damage"];
+                combatWeights_.damage.defMitigationK = d.value("def_mitigation_k", 1.0);
+                combatWeights_.damage.baseCritRate = d.value("base_crit_rate", 0.25);
+                combatWeights_.damage.baseCritMult = d.value("base_crit_mult", 1.50);
+                combatWeights_.damage.varianceMin = d.value("variance_min", 0.95);
+                combatWeights_.damage.varianceMax = d.value("variance_max", 1.05);
+                combatWeights_.damage.blockDamageMult = d.value("block_damage_mult", 0.15);
+                combatWeights_.damage.advantageMult = d.value("advantage_mult", 1.20);
+                combatWeights_.damage.disadvantageMult = d.value("disadvantage_mult", 0.80);
+                combatWeights_.damage.neutralMult = d.value("neutral_mult", 1.00);
+                combatWeights_.damage.aoeDefaultMultFactor = d.value("aoe_default_mult_factor", 0.75);
+                combatWeights_.damage.enemyUltimateMult = d.value("enemy_ultimate_mult", 1.60);
+                combatWeights_.damage.minDamageFloor = d.value("min_damage_floor", 1.0);
+                if (d.contains("fallback_skill_mult_by_star") &&
+                    d["fallback_skill_mult_by_star"].is_array() &&
+                    d["fallback_skill_mult_by_star"].size() == 3) {
+                    for (std::size_t i = 0; i < 3; ++i) {
+                        combatWeights_.damage.fallbackSkillMultByStar[i] =
+                            d["fallback_skill_mult_by_star"][i].get<double>();
+                    }
+                }
+            }
+
+            if (cwJson.contains("energy") && cwJson["energy"].is_object()) {
+                const auto& e = cwJson["energy"];
+                combatWeights_.energy.energyOnCardPlay = e.value("energy_on_card_play", 10.0);
+                combatWeights_.energy.energyOnNaturalMerge = e.value("energy_on_natural_merge", 10.0);
+                combatWeights_.energy.energyOnHitTaken = e.value("energy_on_hit_taken", 5.0);
+                combatWeights_.energy.energyCard1Star = e.value("energy_card_1star", 10.0);
+                combatWeights_.energy.energyCard2Star = e.value("energy_card_2star", 50.0);
+                combatWeights_.energy.energyCard3Star = e.value("energy_card_3star", 100.0);
+            }
+
+            if (cwJson.contains("mechanics") && cwJson["mechanics"].is_object()) {
+                const auto& m = cwJson["mechanics"];
+                combatWeights_.mechanics.weakThresholdDefault = m.value("weak_threshold_default", 4);
+                combatWeights_.mechanics.weakStunTurns = m.value("weak_stun_turns", 1);
+                combatWeights_.mechanics.vulnerableDefaultPct = m.value("vulnerable_default_pct", 25.0);
+                combatWeights_.mechanics.incapacitateBonusDmgPct = m.value("incapacitate_bonus_dmg_pct", 35.0);
+                combatWeights_.mechanics.shieldBreakBonusDmgPct = m.value("shield_break_bonus_dmg_pct", 0.0);
+                combatWeights_.mechanics.shieldTurnEndWeakCleanse = m.value("shield_turn_end_weak_cleanse", 1);
+            }
+
+            if (cwJson.contains("mode_multipliers") && cwJson["mode_multipliers"].is_object()) {
+                combatWeights_.modeMultipliers.clear();
+                for (auto it = cwJson["mode_multipliers"].begin();
+                     it != cwJson["mode_multipliers"].end(); ++it) {
+                    if (!it.value().is_object()) {
+                        continue;
+                    }
+                    ModeDamageMultiplier mm;
+                    mm.allyDmgMult = it.value().value("ally_dmg_mult", 1.0);
+                    mm.enemyDmgMult = it.value().value("enemy_dmg_mult", 1.0);
+                    mm.enemyDmgTakenMult = it.value().value("enemy_dmg_taken_mult", 1.0);
+                    combatWeights_.modeMultipliers.emplace(it.key(), mm);
+                }
+                if (combatWeights_.modeMultipliers.find("default") ==
+                    combatWeights_.modeMultipliers.end()) {
+                    combatWeights_.modeMultipliers["default"] = ModeDamageMultiplier{};
+                }
+            }
+            combatWeightsLoaded_ = true;
+        } catch (const nlohmann::json::exception& e) {
+            log.error("Erro ao parsear combat_weights.json: " + std::string(e.what()));
+            return false;
+        }
+    }
+
     loaded_ = true;
     log.info("KnowledgeBase carregada: " + std::to_string(characters_.size()) +
              " personagens, " + std::to_string(supremeSkills_.size()) +
@@ -924,7 +1007,76 @@ KnowledgeValidationReport KnowledgeBase::validate() const {
         }
     }
 
+    {
+        const auto& dmg = combatWeights_.damage;
+        if (dmg.defMitigationK <= 0.0) {
+            report.errors.push_back("combat_weights.damage.def_mitigation_k deve ser > 0.");
+        }
+        if (dmg.baseCritRate < 0.0 || dmg.baseCritRate > 1.0) {
+            report.errors.push_back("combat_weights.damage.base_crit_rate deve estar em [0, 1].");
+        }
+        if (dmg.baseCritMult < 1.0) {
+            report.errors.push_back("combat_weights.damage.base_crit_mult deve ser >= 1.0.");
+        }
+        if (dmg.varianceMin <= 0.0 || dmg.varianceMin > dmg.varianceMax) {
+            report.errors.push_back("combat_weights.damage.variance_min/max invalidos.");
+        }
+        if (dmg.blockDamageMult < 0.0 || dmg.blockDamageMult > 1.0) {
+            report.errors.push_back("combat_weights.damage.block_damage_mult deve estar em [0, 1].");
+        }
+        if (dmg.advantageMult <= 0.0 || dmg.disadvantageMult <= 0.0 || dmg.neutralMult <= 0.0) {
+            report.errors.push_back("combat_weights.damage multiplicadores de atributo devem ser > 0.");
+        }
+        if (dmg.aoeDefaultMultFactor <= 0.0 || dmg.enemyUltimateMult <= 0.0 || dmg.minDamageFloor <= 0.0) {
+            report.errors.push_back("combat_weights.damage fatores auxiliares devem ser > 0.");
+        }
+        for (std::size_t i = 0; i < dmg.fallbackSkillMultByStar.size(); ++i) {
+            if (dmg.fallbackSkillMultByStar[i] <= 0.0) {
+                report.errors.push_back("combat_weights.damage.fallback_skill_mult_by_star[" +
+                                        std::to_string(i) + "] deve ser > 0.");
+            }
+        }
+
+        const auto& en = combatWeights_.energy;
+        if (en.energyOnCardPlay < 0.0 || en.energyOnNaturalMerge < 0.0 || en.energyOnHitTaken < 0.0 ||
+            en.energyCard1Star < 0.0 || en.energyCard2Star < 0.0 || en.energyCard3Star < 0.0) {
+            report.errors.push_back("combat_weights.energy valores nao podem ser negativos.");
+        }
+
+        const auto& mech = combatWeights_.mechanics;
+        if (mech.weakThresholdDefault <= 0 || mech.weakStunTurns <= 0) {
+            report.errors.push_back("combat_weights.mechanics.weak_threshold_default e weak_stun_turns devem ser > 0.");
+        }
+        if (mech.vulnerableDefaultPct < 0.0 || mech.incapacitateBonusDmgPct < 0.0 ||
+            mech.shieldBreakBonusDmgPct < 0.0 || mech.shieldTurnEndWeakCleanse < 0) {
+            report.errors.push_back("combat_weights.mechanics valores nao podem ser negativos.");
+        }
+
+        if (combatWeights_.modeMultipliers.find("default") == combatWeights_.modeMultipliers.end()) {
+            report.errors.push_back("combat_weights.mode_multipliers deve conter a chave 'default'.");
+        }
+        for (const auto& [mId, mm] : combatWeights_.modeMultipliers) {
+            if (mm.allyDmgMult <= 0.0 || mm.enemyDmgMult <= 0.0 || mm.enemyDmgTakenMult <= 0.0) {
+                report.errors.push_back("combat_weights.mode_multipliers['" + mId + "']: multiplicadores devem ser > 0.");
+            }
+        }
+    }
+
     return report;
+}
+
+ModeDamageMultiplier CombatWeightsConfig::getModeMultiplier(const std::string& modeId) const {
+    if (!modeId.empty()) {
+        const auto it = modeMultipliers.find(modeId);
+        if (it != modeMultipliers.end()) {
+            return it->second;
+        }
+    }
+    const auto defIt = modeMultipliers.find("default");
+    if (defIt != modeMultipliers.end()) {
+        return defIt->second;
+    }
+    return ModeDamageMultiplier{};
 }
 
 const CharacterDef* KnowledgeBase::findCharacter(const std::string& id) const {

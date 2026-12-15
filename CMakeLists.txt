@@ -29,6 +29,8 @@ add_executable(tgbot
     src/fsm/AutoCombatHandler.cpp
     src/tactical/KnowledgeBase.cpp
     src/tactical/GameState.cpp
+    src/tactical/BattleSimulator.cpp
+    src/tactical/CombatPlanner.cpp
 )
 
 target_include_directories(tgbot PRIVATE
@@ -75,9 +77,17 @@ if(MSVC)
 endif()
 
 add_executable(tgbot_tests
+    tests/test_main.cpp
     tests/test_run_audit.cpp
+    tests/test_battle_simulator.cpp
+    tests/test_combat_planner.cpp
     src/core/RunAudit.cpp
     src/core/Logger.cpp
+    src/core/ConfigLoader.cpp
+    src/tactical/KnowledgeBase.cpp
+    src/tactical/GameState.cpp
+    src/tactical/BattleSimulator.cpp
+    src/tactical/CombatPlanner.cpp
 )
 
 target_include_directories(tgbot_tests PRIVATE

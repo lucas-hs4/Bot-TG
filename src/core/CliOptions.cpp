@@ -34,8 +34,12 @@ void printCliHelp() {
               << " --check-knowledge          Valida config/knowledge/ offline (sem ADB) e encerra\n"
               << " --knowledge-dir <pasta>    Pasta da base de conhecimento (padrao: config/knowledge)\n"
               << " --inspect-battle <img.png> Inspeciona 1 frame de batalha offline (sem ADB)\n"
-              << " --team <1..5>              Filtra cartas pelo time do roster em --inspect-battle\n"
-              << " --catalog-buffs            Cataloga buffs desconhecidos em debug/unknown_buffs/\n";
+              << " --team <1..5>              Filtra cartas pelo time do roster em --inspect-battle/--simulate-battle\n"
+              << " --catalog-buffs            Cataloga buffs desconhecidos em debug/unknown_buffs/\n"
+              << " --simulate-battle <img.png> Planeja turno e estima % de vitoria offline (sem ADB)\n"
+              << " --mode <id>                Modo de jogo para --simulate-battle (padrao: provacao_infinita)\n"
+              << " --objective <win|stars|nuke> Objetivo tatico para --simulate-battle (padrao: win)\n"
+              << " --rollouts <N>             Numero de rollouts Monte Carlo (padrao: 200)\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -109,6 +113,27 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
             opts.inspectBattleImage = std::string(*val);
+        } else if (arg == "--simulate-battle") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.simulateBattlePath = std::string(*val);
+        } else if (arg == "--mode") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.battleModeId = std::string(*val);
+        } else if (arg == "--objective") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.battleObjective = std::string(*val);
+        } else if (arg == "--rollouts") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            try {
+                opts.mcRollouts = std::stoi(std::string(*val));
+            } catch (...) {
+                Logger::instance().error("Valor invalido para --rollouts: " + std::string(*val));
+                return std::nullopt;
+            }
         } else if (arg == "--team") {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;

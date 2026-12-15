@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <optional>
@@ -341,6 +342,57 @@ struct ParsedCharacterSkillsDef {
     std::vector<std::string> unmodeledClauses;
 };
 
+struct DamageModelConfig {
+    double defMitigationK = 1.0;
+    double baseCritRate = 0.25;
+    double baseCritMult = 1.50;
+    double varianceMin = 0.95;
+    double varianceMax = 1.05;
+    double blockDamageMult = 0.15;
+    double advantageMult = 1.20;
+    double disadvantageMult = 0.80;
+    double neutralMult = 1.00;
+    double aoeDefaultMultFactor = 0.75;
+    double enemyUltimateMult = 1.60;
+    std::array<double, 3> fallbackSkillMultByStar{1.0, 1.5, 2.25};
+    double minDamageFloor = 1.0;
+};
+
+struct EnergyConfig {
+    double energyOnCardPlay = 10.0;
+    double energyOnNaturalMerge = 10.0;
+    double energyOnHitTaken = 5.0;
+    double energyCard1Star = 10.0;
+    double energyCard2Star = 50.0;
+    double energyCard3Star = 100.0;
+};
+
+struct MechanicsConfig {
+    int weakThresholdDefault = 4;
+    int weakStunTurns = 1;
+    double vulnerableDefaultPct = 25.0;
+    double incapacitateBonusDmgPct = 35.0;
+    double shieldBreakBonusDmgPct = 0.0;
+    int shieldTurnEndWeakCleanse = 1;
+};
+
+struct ModeDamageMultiplier {
+    double allyDmgMult = 1.0;
+    double enemyDmgMult = 1.0;
+    double enemyDmgTakenMult = 1.0;
+};
+
+struct CombatWeightsConfig {
+    int version = 1;
+    int calibrationSamples = 0;
+    DamageModelConfig damage;
+    EnergyConfig energy;
+    MechanicsConfig mechanics;
+    std::unordered_map<std::string, ModeDamageMultiplier> modeMultipliers;
+
+    ModeDamageMultiplier getModeMultiplier(const std::string& modeId) const;
+};
+
 struct KnowledgeValidationReport {
     std::vector<std::string> errors;
     std::vector<std::string> warnings;
@@ -388,8 +440,12 @@ public:
 
     const ParsedCharacterSkillsDef* findParsedSkills(const std::string& characterId) const;
 
+    const CombatWeightsConfig& combatWeights() const noexcept { return combatWeights_; }
+    bool hasCombatWeightsFile() const noexcept { return combatWeightsLoaded_; }
+
 private:
     bool loaded_ = false;
+    bool combatWeightsLoaded_ = false;
     AttributesConfig attributes_;
     std::unordered_map<std::string, CharacterDef> characters_;
     std::unordered_map<std::string, SupremeSkillDef> supremeSkills_;
@@ -400,6 +456,7 @@ private:
     StrategicItemsConfig strategicItems_;
     std::unordered_map<std::string, SpecialCellDef> specialCells_;
     std::unordered_map<std::string, ParsedCharacterSkillsDef> parsedSkills_;
+    CombatWeightsConfig combatWeights_;
 };
 
 }

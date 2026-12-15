@@ -20,6 +20,10 @@ struct CliOptions {
     std::string inspectBattleImage;
     int inspectBattleTeam = 0;
     bool catalogBuffs = false;
+    std::string simulateBattlePath;
+    std::string battleModeId = "provacao_infinita";
+    std::string battleObjective = "win";
+    int mcRollouts = 200;
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);

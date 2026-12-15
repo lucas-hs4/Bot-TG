@@ -189,7 +189,8 @@ void testFullAuditFlow(const std::filesystem::path& tmpDir) {
 
 } // namespace
 
-int main() {
+int runRunAuditTests() {
+    gFailures = 0;
     const auto baseTmp = std::filesystem::temp_directory_path() / "tgbot_test_run_audit";
     std::error_code ec;
     std::filesystem::remove_all(baseTmp, ec);

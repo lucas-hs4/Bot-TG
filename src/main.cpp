@@ -3,7 +3,9 @@
 #include <atomic>
 #include <csignal>
 #include <filesystem>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <thread>
 
@@ -19,6 +21,8 @@
 #include "fsm/StateMachine.hpp"
 #include "fsm/AutoCombatHandler.hpp"
 #include "tactical/KnowledgeBase.hpp"
+#include "tactical/BattleSimulator.hpp"
+#include "tactical/CombatPlanner.hpp"
 #include "vision/BattlePerception.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "vision/TesseractOcrEngine.hpp"
@@ -109,10 +113,113 @@ int main(int argc, char* argv[]) {
                  std::to_string(kb.modeCount()) + " modos, " +
                  std::to_string(kb.strategicItemCount()) + " itens estrategicos, " +
                  std::to_string(kb.specialCellCount()) + " celulas especiais, " +
-                 std::to_string(kb.parsedSkillCount()) + " skills parseadas | " +
+                 std::to_string(kb.parsedSkillCount()) + " skills parseadas, " +
+                 std::to_string(kb.combatWeights().modeMultipliers.size()) + " mode_multipliers (combat_weights v" +
+                 std::to_string(kb.combatWeights().version) + ") | " +
                  "erros=" + std::to_string(report.errors.size()) +
                  " | avisos=" + std::to_string(report.warnings.size()));
         return report.ok() ? 0 : 1;
+    }
+
+    if (!cliOpt->simulateBattlePath.empty()) {
+        const cv::Mat frame = cv::imread(cliOpt->simulateBattlePath, cv::IMREAD_COLOR);
+        if (frame.empty()) {
+            log.error("Falha ao abrir imagem para --simulate-battle: " + cliOpt->simulateBattlePath);
+            return 1;
+        }
+
+        tgbot::ScreenDetector detector;
+        detector.loadTemplatesFromDir("assets/templates");
+
+        tgbot::TesseractOcrEngine ocrEngine;
+        const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+
+        tgbot::KnowledgeBase kb;
+        if (!kb.loadFromDir(cliOpt->knowledgeDir)) {
+            log.error("Falha ao carregar KnowledgeBase em: " + cliOpt->knowledgeDir);
+            return 1;
+        }
+
+        tgbot::BattlePerceptionOptions opts;
+        if (cliOpt->inspectBattleTeam > 0) {
+            for (const auto& team : kb.roster().teams) {
+                if (team.slot == cliOpt->inspectBattleTeam) {
+                    opts.supremeSkillId = team.awakenedPowerId;
+                    for (const auto& u : team.mainLineup) {
+                        try {
+                            opts.allowedAllyIds.push_back(std::stoi(u.id));
+                        } catch (...) {
+                        }
+                    }
+                    if (team.reinforcement.has_value()) {
+                        try {
+                            opts.allowedAllyIds.push_back(std::stoi(team.reinforcement->id));
+                        } catch (...) {
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        tgbot::BattlePerception perception;
+        tgbot::BattleState battleState = perception.analyzeBattleFrame(
+            frame, detector, ocrReady ? &ocrEngine : nullptr, &kb, opts);
+
+        tgbot::BattleSimulator sim(kb);
+        tgbot::CombatPlanner planner(kb, sim);
+        planner.hydrateStateForSimulation(battleState, cliOpt->battleModeId);
+
+        tgbot::PlannerConfig cfg;
+        cfg.monteCarloRollouts = std::max(0, cliOpt->mcRollouts);
+        if (cliOpt->battleObjective == "stars") {
+            cfg.objective = tgbot::BattleObjective::StarConditions;
+        } else if (cliOpt->battleObjective == "nuke") {
+            cfg.objective = tgbot::BattleObjective::MaxSingleHitNuke;
+        } else {
+            if (cliOpt->battleObjective != "win") {
+                log.warn("Objetivo desconhecido '" + cliOpt->battleObjective + "', usando WinAndSurvive.");
+            }
+            cfg.objective = tgbot::BattleObjective::WinAndSurvive;
+        }
+
+        const tgbot::PlannedTurn plan = planner.planTurn(battleState, cfg);
+
+        log.info("=== Simulate Battle (" + cliOpt->simulateBattlePath + ") ===");
+        log.info("Mode: " + battleState.modeId +
+                 " | Objective: " + std::string(tgbot::toString(cfg.objective)) +
+                 " | Slots: " + std::to_string(battleState.remainingActionSlots()) +
+                 " | Allies: " + std::to_string(battleState.allies.size()) +
+                 " | Enemies: " + std::to_string(battleState.enemies.size()));
+
+        tgbot::BattleState preview = battleState;
+        for (std::size_t i = 0; i < plan.actions.size(); ++i) {
+            log.info("  Step " + std::to_string(i + 1) + ": " +
+                     tgbot::CombatPlanner::formatAction(plan.actions[i], preview));
+            sim.step(preview, plan.actions[i], nullptr);
+        }
+
+        std::ostringstream metrics;
+        metrics << std::fixed << std::setprecision(1)
+                << "Turn Metrics: dmg=" << plan.expectedTurnDamage
+                << " | bestHit=" << plan.bestSingleHit
+                << " | kills=" << plan.expectedKills
+                << " | merges=" << plan.expectedMerges
+                << " | powerBurst=" << (plan.triggersPowerBurst ? "true" : "false")
+                << " | weakStun=" << (plan.triggersWeakStun ? "true" : "false")
+                << " | planMs=" << plan.elapsedMs << "ms";
+        log.info(metrics.str());
+
+        std::ostringstream mcOut;
+        mcOut << std::fixed << std::setprecision(1)
+              << "Monte Carlo (" << plan.monteCarlo.rollouts << " rollouts): winRate="
+              << (plan.monteCarlo.winRate * 100.0) << "% (W=" << plan.monteCarlo.wins
+              << " L=" << plan.monteCarlo.losses << " T=" << plan.monteCarlo.turnLimits
+              << ") | avgTurns=" << plan.monteCarlo.avgTurnsToEnd
+              << " | avgAlliesAlive=" << plan.monteCarlo.avgAlliesAlive
+              << " | mcMs=" << plan.monteCarlo.elapsedMs << "ms";
+        log.info(mcOut.str());
+        return 0;
     }
 
     if (!cliOpt->inspectBattleImage.empty()) {
