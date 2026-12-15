@@ -24,6 +24,7 @@
 #include "tactical/BattleSimulator.hpp"
 #include "tactical/CombatPlanner.hpp"
 #include "tactical/CombatRecorder.hpp"
+#include "tactical/TeamOptimizer.hpp"
 #include "vision/BattlePerception.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "vision/TesseractOcrEngine.hpp"
@@ -122,6 +123,146 @@ int main(int argc, char* argv[]) {
         return report.ok() ? 0 : 1;
     }
 
+    if (cliOpt->suggestTeam) {
+        tgbot::KnowledgeBase kb;
+        if (!kb.loadFromDir(cliOpt->knowledgeDir)) {
+            log.error("Falha ao carregar KnowledgeBase em: " + cliOpt->knowledgeDir);
+            return 1;
+        }
+
+        tgbot::TeamOptimizeRequest req;
+        req.modeId = cliOpt->battleModeId.empty() ? "modo_livre" : cliOpt->battleModeId;
+        req.factionFilter = cliOpt->factionFilter;
+        req.topResults = std::max(1, cliOpt->suggestTop);
+        req.monteCarloRollouts = std::max(0, cliOpt->mcRollouts);
+
+        if (cliOpt->battleObjective == "stars") {
+            req.objectiveOverride = tgbot::BattleObjective::StarConditions;
+        } else if (cliOpt->battleObjective == "nuke") {
+            req.objectiveOverride = tgbot::BattleObjective::MaxSingleHitNuke;
+        }
+
+        // Parse --require-chars
+        if (!cliOpt->requiredCharsSpec.empty()) {
+            std::stringstream ss(cliOpt->requiredCharsSpec);
+            std::string tok;
+            while (std::getline(ss, tok, ',')) {
+                if (tok.empty()) continue;
+                try {
+                    req.requiredCharacterIds.push_back(std::stoi(tok));
+                } catch (...) {
+                    log.warn("ID invalido em --require-chars: " + tok);
+                }
+            }
+        }
+
+        // Parse --enemies-from-battle (se informado)
+        if (!cliOpt->enemiesFromBattleImage.empty()) {
+            const cv::Mat frame = cv::imread(cliOpt->enemiesFromBattleImage, cv::IMREAD_COLOR);
+            if (frame.empty()) {
+                log.error("Falha ao abrir imagem para --enemies-from-battle: " + cliOpt->enemiesFromBattleImage);
+                return 1;
+            }
+            tgbot::ScreenDetector detector;
+            detector.loadTemplatesFromDir("assets/templates");
+            tgbot::TesseractOcrEngine ocrEngine;
+            const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+            tgbot::BattlePerception perception;
+            const tgbot::BattleState st = perception.analyzeBattleFrame(
+                frame, detector, ocrReady ? &ocrEngine : nullptr, &kb, {});
+            for (const auto& e : st.enemies) {
+                if (!e.isAlive() || e.isBackup) continue;
+                tgbot::EnemySpec spec;
+                spec.characterId = e.characterId;
+                spec.attribute = e.attribute;
+                spec.name = e.name;
+                spec.hpRatio = e.hpRatio;
+                req.enemies.push_back(std::move(spec));
+            }
+        }
+
+        // Parse --enemies (atributos ou IDs separados por virgula)
+        if (!cliOpt->enemiesSpec.empty()) {
+            std::stringstream ss(cliOpt->enemiesSpec);
+            std::string tok;
+            while (std::getline(ss, tok, ',')) {
+                if (tok.empty()) continue;
+                tgbot::EnemySpec spec;
+                bool isNum = true;
+                for (unsigned char c : tok) {
+                    if (!std::isdigit(c)) {
+                        isNum = false;
+                        break;
+                    }
+                }
+                if (isNum) {
+                    spec.characterId = std::stoi(tok);
+                    if (const auto* ch = kb.findCharacter(tok)) {
+                        spec.attribute = ch->attribute;
+                        spec.name = ch->name;
+                    }
+                } else {
+                    spec.attribute = tgbot::KnowledgeBase::parseAttribute(tok);
+                    spec.name = tok;
+                }
+                req.enemies.push_back(std::move(spec));
+            }
+        }
+
+        tgbot::BattleSimulator sim(kb);
+        tgbot::CombatPlanner planner(kb, sim);
+        tgbot::TeamOptimizer optimizer(kb, sim, planner);
+        const tgbot::TeamOptimizeResponse resp = optimizer.optimize(req);
+
+        if (!resp.errorMessage.empty()) {
+            log.error("[SuggestTeam] " + resp.errorMessage);
+            return 1;
+        }
+
+        auto fmtChar = [&](int id) -> std::string {
+            if (const auto* ch = kb.findCharacter(std::to_string(id))) {
+                return ch->name + " (#" + std::to_string(id) + ")";
+            }
+            return "char#" + std::to_string(id);
+        };
+
+        auto printCandidate = [&](const std::string& prefix, const tgbot::TeamCandidateResult& c) {
+            std::ostringstream line;
+            line << prefix << " [";
+            for (std::size_t i = 0; i < c.mainCharacterIds.size(); ++i) {
+                if (i > 0) line << ", ";
+                line << fmtChar(c.mainCharacterIds[i]);
+            }
+            line << "]";
+            if (c.reinforcementCharacterId.has_value()) {
+                line << " + Reforco: " << fmtChar(*c.reinforcementCharacterId);
+            }
+            line << " | Suprema: " << c.supremeSkillId
+                 << " | " << c.rationale;
+            log.info(line.str());
+        };
+
+        std::ostringstream hdr;
+        hdr << std::fixed << std::setprecision(1)
+            << "=== Suggest Team | mode=" << resp.modeId
+            << " | objective=" << tgbot::toString(resp.objective)
+            << " | pool=" << resp.poolSize
+            << " | evaluated=" << resp.candidatesEvaluated
+            << " | elapsed=" << resp.elapsedMs << "ms ===";
+        log.info(hdr.str());
+
+        if (!resp.multiTeamSolution.empty()) {
+            for (std::size_t i = 0; i < resp.multiTeamSolution.size(); ++i) {
+                printCandidate("  Time " + std::to_string(i + 1) + ":", resp.multiTeamSolution[i]);
+            }
+        } else {
+            for (std::size_t i = 0; i < resp.recommendations.size(); ++i) {
+                printCandidate("  #" + std::to_string(i + 1) + ":", resp.recommendations[i]);
+            }
+        }
+        return 0;
+    }
+
     if (!cliOpt->simulateBattlePath.empty()) {
         const cv::Mat frame = cv::imread(cliOpt->simulateBattlePath, cv::IMREAD_COLOR);
         if (frame.empty()) {
@@ -169,7 +310,8 @@ int main(int argc, char* argv[]) {
 
         tgbot::BattleSimulator sim(kb);
         tgbot::CombatPlanner planner(kb, sim);
-        planner.hydrateStateForSimulation(battleState, cliOpt->battleModeId);
+        const std::string simModeId = cliOpt->battleModeId.empty() ? "provacao_infinita" : cliOpt->battleModeId;
+        planner.hydrateStateForSimulation(battleState, simModeId);
 
         tgbot::PlannerConfig cfg;
         cfg.monteCarloRollouts = std::max(0, cliOpt->mcRollouts);

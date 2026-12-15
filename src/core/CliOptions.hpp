@@ -21,11 +21,17 @@ struct CliOptions {
     int inspectBattleTeam = 0;
     bool catalogBuffs = false;
     std::string simulateBattlePath;
-    std::string battleModeId = "provacao_infinita";
+    std::string battleModeId;
     std::string battleObjective = "win";
     int mcRollouts = 200;
     bool recordSession = false;
     std::string sessionsDir = "data/combat_sessions";
+    bool suggestTeam = false;
+    std::string enemiesSpec;
+    std::string enemiesFromBattleImage;
+    std::string factionFilter;
+    std::string requiredCharsSpec;
+    int suggestTop = 3;
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);

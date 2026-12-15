@@ -32,6 +32,7 @@ add_executable(tgbot
     src/tactical/BattleSimulator.cpp
     src/tactical/CombatPlanner.cpp
     src/tactical/CombatRecorder.cpp
+    src/tactical/TeamOptimizer.cpp
 )
 
 target_include_directories(tgbot PRIVATE
@@ -83,6 +84,7 @@ add_executable(tgbot_tests
     tests/test_battle_simulator.cpp
     tests/test_combat_planner.cpp
     tests/test_combat_recorder.cpp
+    tests/test_team_optimizer.cpp
     src/core/RunAudit.cpp
     src/core/Logger.cpp
     src/core/ConfigLoader.cpp
@@ -91,6 +93,7 @@ add_executable(tgbot_tests
     src/tactical/BattleSimulator.cpp
     src/tactical/CombatPlanner.cpp
     src/tactical/CombatRecorder.cpp
+    src/tactical/TeamOptimizer.cpp
 )
 
 target_include_directories(tgbot_tests PRIVATE

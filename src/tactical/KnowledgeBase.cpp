@@ -630,14 +630,54 @@ bool KnowledgeBase::loadFromDir(const std::filesystem::path& knowledgeDir) {
                 ModeConfig mode;
                 mode.id = modeId;
                 mode.name = mJson.value("name", "");
+                mode.displayNamePt = mJson.value("display_name_pt", mode.name);
                 mode.combatPlannerEnabled = mJson.value("combat_planner_enabled", false);
                 mode.objective = parseBattleObjective(mJson.value("objective", ""));
+                mode.executionMode = parseModeExecutionType(mJson.value("execution_mode", ""));
                 if (mJson.contains("allow_assistants") && mJson["allow_assistants"].is_boolean()) {
                     mode.allowAssistants = mJson["allow_assistants"].get<bool>();
                 }
                 if (mJson.contains("team_size") && mJson["team_size"].is_object()) {
                     mode.mainLineupSize = mJson["team_size"].value("main_lineup", 4);
                     mode.reinforcementSize = mJson["team_size"].value("reinforcement", 1);
+                }
+                mode.teamRules.mainSlots = mode.mainLineupSize;
+                mode.teamRules.reinforcementSlots = mode.reinforcementSize;
+                if (mode.allowAssistants.has_value()) {
+                    mode.teamRules.allowAssistants = *mode.allowAssistants;
+                }
+                if (mJson.contains("team_rules") && mJson["team_rules"].is_object()) {
+                    const auto& tr = mJson["team_rules"];
+                    mode.teamRules.mainSlots = tr.value("main_slots", mode.teamRules.mainSlots);
+                    mode.teamRules.reinforcementSlots = tr.value("reinforcement_slots", mode.teamRules.reinforcementSlots);
+                    mode.teamRules.teamCount = tr.value("team_count", 1);
+                    mode.teamRules.uniqueAcrossTeams = tr.value("unique_across_teams", true);
+                    mode.teamRules.allowAssistants = tr.value("allow_assistants", mode.teamRules.allowAssistants);
+                    mode.teamRules.allowBorrowedUnit = tr.value("allow_borrowed_unit", false);
+                    mode.teamRules.maxFlexUnits = tr.value("max_flex_units", -1);
+                    mode.teamRules.supportsFactionFilter = tr.value("supports_faction_filter", false);
+                    mode.teamRules.supportsRequiredChars = tr.value("supports_required_chars", false);
+                    if (tr.contains("allowed_base_attributes") && tr["allowed_base_attributes"].is_array()) {
+                        for (const auto& av : tr["allowed_base_attributes"]) {
+                            if (av.is_string()) {
+                                mode.teamRules.allowedBaseAttributes.push_back(parseAttribute(av.get<std::string>()));
+                            }
+                        }
+                    }
+                    if (tr.contains("flex_attributes") && tr["flex_attributes"].is_array()) {
+                        for (const auto& av : tr["flex_attributes"]) {
+                            if (av.is_string()) {
+                                mode.teamRules.flexAttributes.push_back(parseAttribute(av.get<std::string>()));
+                            }
+                        }
+                    }
+                    if (tr.contains("allowed_factions") && tr["allowed_factions"].is_array()) {
+                        for (const auto& fv : tr["allowed_factions"]) {
+                            if (fv.is_string()) {
+                                mode.teamRules.allowedFactions.push_back(fv.get<std::string>());
+                            }
+                        }
+                    }
                 }
                 mode.turnLimit = parseOptionalInt(mJson, "turn_limit");
                 mode.borrowedUnitScorePenaltyPct = parseOptionalDouble(mJson, "borrowed_unit_score_penalty_pct");
@@ -968,6 +1008,25 @@ KnowledgeValidationReport KnowledgeBase::validate() const {
                 report.errors.push_back("modes.json['" + modeId + "']: atributo invalido em special_attribute_limit.");
             }
         }
+        if (mode.teamRules.mainSlots < 1 || mode.teamRules.mainSlots > 4) {
+            report.errors.push_back("modes.json['" + modeId + "']: team_rules.main_slots deve estar em [1, 4].");
+        }
+        if (mode.teamRules.reinforcementSlots < 0 || mode.teamRules.reinforcementSlots > 1) {
+            report.errors.push_back("modes.json['" + modeId + "']: team_rules.reinforcement_slots deve estar em [0, 1].");
+        }
+        if (mode.teamRules.teamCount < 1) {
+            report.errors.push_back("modes.json['" + modeId + "']: team_rules.team_count deve ser >= 1.");
+        }
+        for (AttributeId attr : mode.teamRules.allowedBaseAttributes) {
+            if (attr == AttributeId::Unknown) {
+                report.errors.push_back("modes.json['" + modeId + "']: atributo invalido em allowed_base_attributes.");
+            }
+        }
+        for (AttributeId attr : mode.teamRules.flexAttributes) {
+            if (attr == AttributeId::Unknown) {
+                report.errors.push_back("modes.json['" + modeId + "']: atributo invalido em flex_attributes.");
+            }
+        }
     }
 
     if (strategicItems_.items.empty()) {
@@ -1077,6 +1136,16 @@ ModeDamageMultiplier CombatWeightsConfig::getModeMultiplier(const std::string& m
         return defIt->second;
     }
     return ModeDamageMultiplier{};
+}
+
+ModeExecutionType KnowledgeBase::parseModeExecutionType(const std::string& value) {
+    const std::string low = toLowerAscii(value);
+    if (low == "suggest_only") return ModeExecutionType::SuggestOnly;
+    if (low == "build_and_skip") return ModeExecutionType::BuildAndSkip;
+    if (low == "tactical_current") return ModeExecutionType::TacticalCurrent;
+    if (low == "full_tactical") return ModeExecutionType::FullTactical;
+    if (low == "suggest_or_full") return ModeExecutionType::SuggestOrFull;
+    return ModeExecutionType::Unknown;
 }
 
 const CharacterDef* KnowledgeBase::findCharacter(const std::string& id) const {

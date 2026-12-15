@@ -37,11 +37,17 @@ void printCliHelp() {
               << " --team <1..5>              Filtra cartas pelo time do roster em --inspect-battle/--simulate-battle\n"
               << " --catalog-buffs            Cataloga buffs desconhecidos em debug/unknown_buffs/\n"
               << " --simulate-battle <img.png> Planeja turno e estima % de vitoria offline (sem ADB)\n"
-              << " --mode <id>                Modo de jogo para --simulate-battle (padrao: provacao_infinita)\n"
+              << " --mode <id>                Modo de jogo (padrao: provacao_infinita em --simulate-battle, modo_livre em --suggest-team)\n"
               << " --objective <win|stars|nuke> Objetivo tatico para --simulate-battle (padrao: win)\n"
               << " --rollouts <N>             Numero de rollouts Monte Carlo (padrao: 200)\n"
               << " --record-session           Grava sessao JSON ao rodar --simulate-battle\n"
-              << " --sessions-dir <pasta>     Pasta de saida das sessoes (padrao: data/combat_sessions)\n";
+              << " --sessions-dir <pasta>     Pasta de saida das sessoes (padrao: data/combat_sessions)\n"
+              << " --suggest-team             Sugere melhor(es) time(s) offline (sem ADB) para --mode\n"
+              << " --enemies <lista>          Atributos ou IDs separados por virgula (ex.: speed,skill,wit)\n"
+              << " --enemies-from-battle <img> Extrai inimigos de 1 print de batalha para --suggest-team\n"
+              << " --faction <nome>           Filtro opcional de faccao (ex.: aogiri, anteiku, ccg)\n"
+              << " --require-chars <ids>      IDs obrigatorios separados por virgula\n"
+              << " --top <N>                  Quantidade de times recomendados (padrao: 3)\n";
 }
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
@@ -68,6 +74,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
         }
         if (arg == "--record-session") {
             opts.recordSession = true;
+            continue;
+        }
+        if (arg == "--suggest-team") {
+            opts.suggestTeam = true;
             continue;
         }
 
@@ -144,6 +154,31 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
             opts.sessionsDir = std::string(*val);
+        } else if (arg == "--enemies") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.enemiesSpec = std::string(*val);
+        } else if (arg == "--enemies-from-battle") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.enemiesFromBattleImage = std::string(*val);
+        } else if (arg == "--faction") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.factionFilter = std::string(*val);
+        } else if (arg == "--require-chars") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.requiredCharsSpec = std::string(*val);
+        } else if (arg == "--top") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            try {
+                opts.suggestTop = std::stoi(std::string(*val));
+            } catch (...) {
+                Logger::instance().error("Valor invalido para --top: " + std::string(*val));
+                return std::nullopt;
+            }
         } else if (arg == "--team") {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;

@@ -223,11 +223,37 @@ struct ModeScoringFormula {
     double difficulty6BonusPct = 0.0;
 };
 
+enum class ModeExecutionType {
+    Unknown = 0,
+    SuggestOnly,
+    BuildAndSkip,
+    TacticalCurrent,
+    FullTactical,
+    SuggestOrFull
+};
+
+struct ModeTeamRules {
+    int mainSlots = 4;
+    int reinforcementSlots = 1;
+    int teamCount = 1;
+    bool uniqueAcrossTeams = true;
+    bool allowAssistants = false;
+    bool allowBorrowedUnit = false;
+    std::vector<AttributeId> allowedBaseAttributes;
+    std::vector<AttributeId> flexAttributes;
+    int maxFlexUnits = -1;
+    std::vector<std::string> allowedFactions;
+    bool supportsFactionFilter = false;
+    bool supportsRequiredChars = false;
+};
+
 struct ModeConfig {
     std::string id;
     std::string name;
+    std::string displayNamePt;
     bool combatPlannerEnabled = false;
     BattleObjective objective = BattleObjective::Unknown;
+    ModeExecutionType executionMode = ModeExecutionType::Unknown;
     std::optional<bool> allowAssistants;
     int mainLineupSize = 4;
     int reinforcementSize = 1;
@@ -237,6 +263,7 @@ struct ModeConfig {
     std::optional<ModeScoringFormula> scoringFormula;
     std::vector<AttributeId> specialAttributeLimitList;
     int specialAttributeMaxUnits = 0;
+    ModeTeamRules teamRules;
 };
 
 struct StrategicItemBaseStats {
@@ -435,6 +462,7 @@ public:
     const StrategicItemsConfig& strategicItems() const noexcept { return strategicItems_; }
 
     static BattleObjective parseBattleObjective(const std::string& value);
+    static ModeExecutionType parseModeExecutionType(const std::string& value);
 
     std::size_t parsedSkillCount() const noexcept { return parsedSkills_.size(); }
 

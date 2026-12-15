@@ -62,6 +62,31 @@
       "ally_dmg_mult": 1.0,
       "enemy_dmg_mult": 1.0,
       "enemy_dmg_taken_mult": 1.0
+    },
+    "modo_livre": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "arena_atributo_for": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "arena_atributo_hab": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "arena_atributo_vel": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "exploracao_conquista": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
     }
   }
 }

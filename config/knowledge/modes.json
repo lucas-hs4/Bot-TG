@@ -1,9 +1,185 @@
 {
-  "schema_version": 1,
-  "description": "Definições iniciais dos modos de jogo prioritários para planejamento de equipes e combate.",
+  "schema_version": 2,
+  "description": "Perfis completos de modos de jogo (ModeProfile) para planejamento de equipes, restricoes e combate.",
   "modes": {
+    "modo_livre": {
+      "name": "Modo Livre",
+      "display_name_pt": "Modo Livre — Melhor Time Possível",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": true,
+      "execution_mode": "suggest_or_full",
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": true,
+        "supports_required_chars": true
+      }
+    },
+    "arena": {
+      "name": "Arena",
+      "display_name_pt": "Arena",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": false,
+      "execution_mode": "build_and_skip",
+      "weekly_attribute_restrictions": true,
+      "special_attribute_limit": {
+        "attributes": ["psyche", "wit", "dst"],
+        "max_units": 2
+      },
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
+    "arena_atributo_for": {
+      "name": "Arena de Atributo: FOR",
+      "display_name_pt": "Arena de Atributo: FOR",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": false,
+      "execution_mode": "build_and_skip",
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": ["strength"],
+        "flex_attributes": ["psyche", "wit", "dst"],
+        "max_flex_units": 2,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
+    "arena_atributo_hab": {
+      "name": "Arena de Atributo: HAB",
+      "display_name_pt": "Arena de Atributo: HAB",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": false,
+      "execution_mode": "build_and_skip",
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": ["skill"],
+        "flex_attributes": ["psyche", "wit", "dst"],
+        "max_flex_units": 2,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
+    "arena_atributo_vel": {
+      "name": "Arena de Atributo: VEL",
+      "display_name_pt": "Arena de Atributo: VEL",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": false,
+      "execution_mode": "build_and_skip",
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": ["speed"],
+        "flex_attributes": ["psyche", "wit", "dst"],
+        "max_flex_units": 2,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
+    "frc_arena": {
+      "name": "FRC Arena",
+      "display_name_pt": "FRC Arena (3 Times)",
+      "battle_mode": "auto_only",
+      "has_skip_button": true,
+      "skip_button_label": "Pular",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": false,
+      "execution_mode": "build_and_skip",
+      "weekly_attribute_restrictions": true,
+      "special_attribute_limit": {
+        "attributes": ["psyche", "wit", "dst"],
+        "max_units": 2
+      },
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 3,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
     "provacao_infinita": {
       "name": "Provação Infinita",
+      "display_name_pt": "Provação Infinita",
       "role": "laboratorio_principal",
       "structure": "torres_por_faccao",
       "allow_assistants": false,
@@ -12,22 +188,59 @@
         "reinforcement": 1
       },
       "objective": "WinAndSurvive",
-      "combat_planner_enabled": true
+      "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": true,
+        "supports_required_chars": false
+      }
     },
     "confronto_dificil": {
       "name": "Confronto Difícil",
+      "display_name_pt": "Confronto Difícil",
       "required_characters": true,
       "star_conditions": true,
       "details_screen": "Detalhes",
       "objective": "StarConditions",
-      "combat_planner_enabled": true
+      "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": true
+      }
     },
     "desafio_semanal_organizacao": {
       "name": "Desafio Semanal da Organização",
+      "display_name_pt": "Desafio Semanal da Organização",
       "turn_limit": 6,
       "borrowed_unit_score_penalty_pct": -20.0,
       "objective": "MaxSingleHitNuke",
       "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
       "scoring_formula": {
         "expression": "100 + total_damage * 0.004 + best_single_hit * 0.005 + attribute_advantage_damage * 0.0085",
         "base_score": 100.0,
@@ -37,30 +250,49 @@
           "attribute_advantage_damage": 0.0085
         },
         "difficulty_6_bonus_pct": 300.0
+      },
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
       }
     },
-    "arena": {
-      "name": "Arena",
-      "battle_mode": "auto_only",
-      "has_skip_button": true,
-      "skip_button_label": "Pular",
-      "combat_planner_enabled": false,
-      "weekly_attribute_restrictions": true,
-      "special_attribute_limit": {
-        "attributes": ["psyche", "wit", "dst"],
-        "max_units": 2
-      }
-    },
-    "frc_arena": {
-      "name": "FRC Arena",
-      "battle_mode": "auto_only",
-      "has_skip_button": true,
-      "skip_button_label": "Pular",
-      "combat_planner_enabled": false,
-      "weekly_attribute_restrictions": true,
-      "special_attribute_limit": {
-        "attributes": ["psyche", "wit", "dst"],
-        "max_units": 2
+    "exploracao_conquista": {
+      "name": "Exploração / Batalha de Conquista",
+      "display_name_pt": "Exploração / Batalha de Conquista",
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": [],
+        "flex_attributes": [],
+        "max_flex_units": -1,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
       }
     }
   }
