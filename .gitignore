@@ -29,3 +29,7 @@ monitor/.env
 __pycache__/
 *.py[cod]
 tests/golden/
+
+gui/node_modules/
+gui/dist/
+gui/src-tauri/target/
