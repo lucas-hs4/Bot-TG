@@ -109,6 +109,9 @@ def connect_db(db_path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA_SQL)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()}
+    if "combat_weights_version" not in cols:
+        conn.execute("ALTER TABLE sessions ADD COLUMN combat_weights_version INTEGER DEFAULT 1")
     conn.execute("PRAGMA foreign_keys=ON;")
     return conn
 
@@ -483,8 +486,10 @@ def calibrate_weights(
     alpha: float = 0.35,
     include_offline: bool = False,
     apply: bool = False,
+    all_versions: bool = False,
 ) -> dict[str, Any]:
     weights = json.loads(weights_path.read_text(encoding="utf-8"))
+    current_version = int(weights.get("version", 1))
     mode_mults: dict[str, dict[str, float]] = weights.setdefault("mode_multipliers", {})
     mode_mults.setdefault(
         "default", {"ally_dmg_mult": 1.0, "enemy_dmg_mult": 1.0, "enemy_dmg_taken_mult": 1.0}
@@ -492,9 +497,26 @@ def calibrate_weights(
 
     conn = connect_db(db_path)
     try:
-        where_sql = "t.has_actual_observation = 1"
+        base_where = "t.has_actual_observation = 1"
         if not include_offline:
-            where_sql += " AND s.source = 'live'"
+            base_where += " AND s.source = 'live'"
+
+        skipped_old_version_sessions = 0
+        where_sql = base_where
+        params: list[Any] = []
+        if not all_versions:
+            skipped_row = conn.execute(
+                f"""
+                SELECT COUNT(DISTINCT s.session_id) AS cnt
+                FROM turns t
+                JOIN sessions s ON s.session_id = t.session_id
+                WHERE {base_where} AND COALESCE(s.combat_weights_version, 1) != ?
+                """,
+                (current_version,),
+            ).fetchone()
+            skipped_old_version_sessions = int(skipped_row["cnt"]) if skipped_row else 0
+            where_sql += " AND COALESCE(s.combat_weights_version, 1) = ?"
+            params.append(current_version)
 
         rows = conn.execute(
             f"""
@@ -503,7 +525,8 @@ def calibrate_weights(
             FROM turns t
             JOIN sessions s ON s.session_id = t.session_id
             WHERE {where_sql}
-            """
+            """,
+            params,
         ).fetchall()
 
         per_mode: dict[str, dict[str, list[float]]] = {}
@@ -604,6 +627,7 @@ def calibrate_weights(
             "any_changed": any_changed,
             "weights_version": int(weights.get("version", 1)),
             "calibration_samples": int(weights.get("calibration_samples", 0)),
+            "skipped_old_version_sessions": skipped_old_version_sessions,
             "proposals": proposals,
         }
     finally:
@@ -650,6 +674,7 @@ def main(argv: list[str] | None = None) -> int:
     p_cal.add_argument("--min-samples", type=int, default=5)
     p_cal.add_argument("--alpha", type=float, default=0.35)
     p_cal.add_argument("--include-offline", action="store_true")
+    p_cal.add_argument("--all-versions", action="store_true")
     p_cal.add_argument("--apply", action="store_true")
     p_cal.add_argument("--json", action="store_true", dest="as_json")
 
@@ -679,13 +704,15 @@ def main(argv: list[str] | None = None) -> int:
             alpha=args.alpha,
             include_offline=args.include_offline,
             apply=args.apply,
+            all_versions=args.all_versions,
         )
         if args.as_json:
             print(json.dumps(res, indent=2, ensure_ascii=False))
         else:
             print(
                 f"Calibrate: applied={res['applied']} any_changed={res['any_changed']} "
-                f"version={res['weights_version']} samples={res['calibration_samples']}"
+                f"version={res['weights_version']} samples={res['calibration_samples']} "
+                f"skipped_old_version={res['skipped_old_version_sessions']}"
             )
             for m_id, prop in res["proposals"].items():
                 print(f"  [{m_id}] {prop['notes']} -> {prop['new']}")

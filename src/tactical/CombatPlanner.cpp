@@ -510,38 +510,97 @@ PlannedTurn CombatPlanner::planTurn(const BattleState& initialState,
     return bestPlan;
 }
 
-std::string CombatPlanner::formatAction(const SimAction& act, const BattleState& stateBefore) {
+std::string CombatPlanner::resolveCharacterName(const KnowledgeBase* kb, int characterId) {
+    if (kb != nullptr && characterId > 0) {
+        if (const auto* ch = kb->findCharacter(std::to_string(characterId))) {
+            if (!ch->name.empty()) {
+                return ch->name;
+            }
+        }
+    }
+    return "char#" + std::to_string(characterId);
+}
+
+std::string CombatPlanner::formatHandSummary(const BattleState& state, const KnowledgeBase* kb) {
+    std::ostringstream oss;
+    oss << "Mao:";
+    bool any = false;
+    for (std::size_t i = 0; i < state.hand.size(); ++i) {
+        const auto& c = state.hand[i];
+        if (!c.occupied) {
+            continue;
+        }
+        any = true;
+        oss << " [" << i << ":";
+        if (c.isEnergyCard) {
+            oss << "Carta de Energia " << c.starRank << "*";
+        } else {
+            oss << resolveCharacterName(kb, c.ownerCharacterId) << " " << c.starRank << "*";
+        }
+        if (c.hasUniversalWeak || c.hasWeakBadge) {
+            oss << " WEAK";
+        }
+        oss << "]";
+    }
+    if (!any) {
+        oss << " (vazia)";
+    }
+    return oss.str();
+}
+
+std::string CombatPlanner::formatAction(const SimAction& act,
+                                        const BattleState& stateBefore,
+                                        const KnowledgeBase* kb) {
+    auto formatCardTag = [&](int slot) -> std::string {
+        if (slot < 0 || slot >= 7 || !stateBefore.hand[static_cast<std::size_t>(slot)].occupied) {
+            return {};
+        }
+        const auto& c = stateBefore.hand[static_cast<std::size_t>(slot)];
+        std::ostringstream tag;
+        tag << "[";
+        if (c.isEnergyCard) {
+            tag << "Carta de Energia " << c.starRank << "*";
+        } else {
+            tag << resolveCharacterName(kb, c.ownerCharacterId) << " " << c.starRank << "*";
+        }
+        if (c.hasUniversalWeak || c.hasWeakBadge) {
+            tag << " WEAK";
+        }
+        tag << "]";
+        return tag.str();
+    };
+
     std::ostringstream oss;
     switch (act.type) {
         case SimActionType::PlayCard: {
-            oss << "PlayCard(slot=" << act.cardSlot;
-            if (act.cardSlot >= 0 && act.cardSlot < 7 &&
-                stateBefore.hand[static_cast<std::size_t>(act.cardSlot)].occupied) {
-                const auto& c = stateBefore.hand[static_cast<std::size_t>(act.cardSlot)];
-                if (c.isEnergyCard) {
-                    oss << " [ENERGY " << c.starRank << "*]";
-                } else {
-                    oss << " [char#" << c.ownerCharacterId << " " << c.starRank << "*]";
-                }
+            oss << "Jogar slot " << act.cardSlot;
+            const std::string tag = formatCardTag(act.cardSlot);
+            if (!tag.empty()) {
+                oss << " " << tag;
             }
             if (act.targetSlot >= 0) {
-                oss << " -> enemy[" << act.targetSlot << "]";
+                oss << " -> inimigo " << act.targetSlot;
             } else {
-                oss << " -> team/aoe";
+                oss << " -> time/AoE";
             }
-            oss << ")";
             break;
         }
-        case SimActionType::MoveCard:
-            oss << "MoveCard(" << act.cardSlot << " -> " << act.moveToSlot << ")";
+        case SimActionType::MoveCard: {
+            oss << "Mover slot " << act.cardSlot;
+            const std::string tag = formatCardTag(act.cardSlot);
+            if (!tag.empty()) {
+                oss << " " << tag;
+            }
+            oss << " -> slot " << act.moveToSlot;
             break;
+        }
         case SimActionType::UseSupremeSkill:
-            oss << "UseSupremeSkill("
+            oss << "Usar Suprema ("
                 << (stateBefore.supremeSkillId.empty() ? "default" : stateBefore.supremeSkillId) << ")";
             break;
         case SimActionType::Pass:
         default:
-            oss << "Pass()";
+            oss << "Passar";
             break;
     }
     return oss.str();

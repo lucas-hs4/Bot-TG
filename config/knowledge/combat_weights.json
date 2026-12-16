@@ -43,6 +43,21 @@
       "enemy_dmg_mult": 1.0,
       "enemy_dmg_taken_mult": 1.0
     },
+    "provacao_infinita_for": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "provacao_infinita_hab": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
+    "provacao_infinita_vel": {
+      "ally_dmg_mult": 1.0,
+      "enemy_dmg_mult": 1.0,
+      "enemy_dmg_taken_mult": 1.0
+    },
     "confronto_dificil": {
       "ally_dmg_mult": 1.0,
       "enemy_dmg_mult": 1.0,

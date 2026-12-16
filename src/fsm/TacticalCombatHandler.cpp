@@ -86,7 +86,7 @@ int TacticalCombatHandler::executePlan(const PlannedTurn& plan,
             break;
         }
         const auto& act = plan.actions[i];
-        const std::string desc = CombatPlanner::formatAction(act, preview);
+        const std::string desc = CombatPlanner::formatAction(act, preview, &kb_);
 
         if (act.type == SimActionType::PlayCard) {
             const ScreenBox cardBox = computeCardTapBox(act.cardSlot);
@@ -245,6 +245,7 @@ TacticalBattleSummary TacticalCombatHandler::runStandaloneBattle(
             PlannerConfig pCfg;
             pCfg.objective = cfg_.objective;
             pCfg.monteCarloRollouts = std::max(0, cfg_.mcRollouts);
+            log.info("[Tactical] " + CombatPlanner::formatHandSummary(simState, &kb_));
             const PlannedTurn plan = planner_.planTurn(simState, pCfg);
             ++summary.turnsPlanned;
             summary.lastPredictedWinRate = plan.monteCarlo.winRate;

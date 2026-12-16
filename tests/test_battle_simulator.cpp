@@ -98,7 +98,8 @@ void testNaturalMergeVsMoveCard(const tgbot::KnowledgeBase& kb) {
     const auto resNat = sim.step(stNatural, {tgbot::SimActionType::PlayCard, 1, 0, -1});
     simCheck(resNat.applied && resNat.mergesTriggered == 1, "Fusao natural deve ocorrer ao jogar carta do meio");
     simCheck(stNatural.usedActionSlots == 1, "Fusao natural nao deve gastar slot extra");
-    simCheck(stNatural.hand[0].occupied && stNatural.hand[0].starRank == 2, "Carta fundida deve virar 2*");
+    simCheck(!stNatural.hand[0].occupied && stNatural.hand[6].occupied && stNatural.hand[6].starRank == 2,
+             "Carta fundida deve virar 2* compactada a direita (slot 6)");
 
     // 2) MoveCard gasta 1 slot e funde
     tgbot::BattleState stMove = st;
@@ -120,17 +121,19 @@ void testPowerBurstAndEnergyCardExclusion(const tgbot::KnowledgeBase& kb) {
     const auto resMerge = sim.step(st, {tgbot::SimActionType::PlayCard, 1, 0, -1});
     simCheck(resMerge.powerBurstTriggered, "Fusao 2*+2*->3* de personagem deve ativar PowerBurst");
     simCheck(st.allies[0].universalWeakActive, "Personagem deve ganhar universalWeakActive");
-    simCheck(st.hand[0].starRank == 3 && st.hand[0].hasUniversalWeak, "Carta 3* deve ter hasUniversalWeak");
-    simCheck(st.hand[1].ownerCharacterId == 9991 && st.hand[1].hasUniversalWeak,
-             "Demais cartas do mesmo personagem devem ganhar hasUniversalWeak");
+    simCheck(st.hand[5].occupied && st.hand[5].starRank == 3 && st.hand[5].hasUniversalWeak,
+             "Carta 3* compactada em slot 5 deve ter hasUniversalWeak");
+    simCheck(st.hand[6].occupied && st.hand[6].ownerCharacterId == 9991 && st.hand[6].hasUniversalWeak,
+             "Demais cartas do mesmo personagem (slot 6) devem ganhar hasUniversalWeak");
 
     // Consome universalWeak apenas na 1a carta jogada (mesmo sem vantagem elemental: STR vs SPD)
     const int weakBefore = st.enemies[0].weakCurrent;
-    const auto resUse = sim.step(st, {tgbot::SimActionType::PlayCard, 0, 0, -1});
+    const auto resUse = sim.step(st, {tgbot::SimActionType::PlayCard, 5, 0, -1});
     simCheck(resUse.applied, "1a carta apos PowerBurst deve ser aplicada");
     simCheck(st.enemies[0].weakCurrent == weakBefore + 1, "universalWeak deve aplicar +1 Weak mesmo sem vantagem");
     simCheck(!st.allies[0].universalWeakActive, "universalWeakActive deve ser consumido na 1a carta");
-    simCheck(!st.hand[0].hasUniversalWeak, "hasUniversalWeak deve ser limpo das demais cartas apos uso");
+    simCheck(st.hand[6].occupied && !st.hand[6].hasUniversalWeak,
+             "hasUniversalWeak deve ser limpo das demais cartas apos uso");
 
     // 2) Fusao 2*+2*->3* de isEnergyCard NUNCA ativa PowerBurst
     tgbot::BattleState stEnergy = makeBasicState();
@@ -164,8 +167,8 @@ void testBlockStacksReduction(const tgbot::KnowledgeBase& kb) {
     st.hand[2] = makeCard(2, 9993, 0, 1);
 
     const auto r1 = sim.step(st, {tgbot::SimActionType::PlayCard, 0, 0, -1});
-    const auto r2 = sim.step(st, {tgbot::SimActionType::PlayCard, 0, 0, -1});
-    const auto r3 = sim.step(st, {tgbot::SimActionType::PlayCard, 0, 0, -1});
+    const auto r2 = sim.step(st, {tgbot::SimActionType::PlayCard, 5, 0, -1});
+    const auto r3 = sim.step(st, {tgbot::SimActionType::PlayCard, 6, 0, -1});
 
     simCheck(r1.blocksBroken == 1 && r2.blocksBroken == 1 && r3.blocksBroken == 0,
              "blockStacks=2 deve quebrar exatamente nos 2 primeiros hits");
@@ -328,7 +331,7 @@ void testWeakStunEnergySupremeDeterminismAndParsedSkill(const tgbot::KnowledgeBa
     stSup.hand[1] = makeCard(1, 0, -1, 2, true); // +50% -> 100%
     sim.step(stSup, {tgbot::SimActionType::PlayCard, 0, -1, -1});
     simCheck(std::abs(stSup.supremeGaugeRatio - 0.50) < 1e-6, "Carta de energia 2* deve dar +50%");
-    sim.step(stSup, {tgbot::SimActionType::PlayCard, 0, -1, -1});
+    sim.step(stSup, {tgbot::SimActionType::PlayCard, 6, -1, -1});
     simCheck(stSup.supremeSkillReady, "Duas cartas de energia 2* devem deixar Suprema pronta (100%)");
 
     const auto rSup = sim.step(stSup, {tgbot::SimActionType::UseSupremeSkill, -1, 0, -1});
@@ -360,6 +363,52 @@ void testWeakStunEnergySupremeDeterminismAndParsedSkill(const tgbot::KnowledgeBa
     simCheck(std::abs(rRng1.totalDamage - rRng2.totalDamage) < 1e-9, "Seed fixa deve produzir resultado identico");
 }
 
+void testRightCompactionPlayMiddleFromFullHand(const tgbot::KnowledgeBase& kb) {
+    tgbot::BattleSimulator sim(kb);
+    tgbot::BattleState st = makeBasicState();
+    // Mao cheia 0..6 com IDs distintos para nao disparar fusao
+    for (int i = 0; i < 7; ++i) {
+        st.hand[static_cast<std::size_t>(i)] = makeCard(i, 9991 + i, 0, 1);
+    }
+
+    // Joga carta do meio (slot 4: char 9995)
+    const auto res = sim.step(st, {tgbot::SimActionType::PlayCard, 4, 0, -1});
+    simCheck(res.applied, "Jogar slot 4 de mao cheia deve aplicar");
+    simCheck(!st.hand[0].occupied, "Apos jogar slot 4, apenas slot 0 deve ficar vazio");
+
+    // Slots 0..3 deslocam para 1..4; slots 5..6 permanecem fixos em 5..6
+    const int expectedIds[6] = {9991, 9992, 9993, 9994, 9996, 9997};
+    for (int i = 0; i < 6; ++i) {
+        const std::size_t slot = static_cast<std::size_t>(i + 1);
+        simCheck(st.hand[slot].occupied &&
+                     st.hand[slot].ownerCharacterId == expectedIds[i] &&
+                     st.hand[slot].slotIndex == static_cast<int>(slot),
+                 "Compactacao a direita deve alinhar slot " + std::to_string(slot) + " corretamente");
+    }
+}
+
+void testRightCompactionCascadeMerge(const tgbot::KnowledgeBase& kb) {
+    tgbot::BattleSimulator sim(kb);
+    tgbot::BattleState st = makeBasicState();
+    // [0:9991 2*] [1:9991 1*] [2:9992 1*] [3:9991 1*]
+    st.hand[0] = makeCard(0, 9991, 0, 2);
+    st.hand[1] = makeCard(1, 9991, 0, 1);
+    st.hand[2] = makeCard(2, 9992, 0, 1);
+    st.hand[3] = makeCard(3, 9991, 0, 1);
+
+    // Joga slot 2 (9992): 9991 1*+1*->2* e cascata 9991 2*+2*->3* (Power Burst)
+    const auto res = sim.step(st, {tgbot::SimActionType::PlayCard, 2, 0, -1});
+    simCheck(res.applied && res.mergesTriggered == 2,
+             "Jogar carta entre iguais deve disparar fusao em cascata (2 merges)");
+    simCheck(res.powerBurstTriggered, "Cascata 1*+1*->2* + 2*->3* deve disparar Power Burst");
+    for (std::size_t i = 0; i < 6; ++i) {
+        simCheck(!st.hand[i].occupied, "Slots 0..5 devem ficar vazios apos cascata compactada a direita");
+    }
+    simCheck(st.hand[6].occupied && st.hand[6].ownerCharacterId == 9991 &&
+                 st.hand[6].starRank == 3 && st.hand[6].hasUniversalWeak,
+             "Carta resultante 3* deve ficar alinhada a direita no slot 6 com universalWeak");
+}
+
 } // namespace
 
 int runBattleSimulatorTests() {
@@ -383,6 +432,8 @@ int runBattleSimulatorTests() {
     testHolesInHandStunnedAllyTurnLimitAndBuffDecay(kb);
     testOrderMattersVulnerableBeforeDps(kb);
     testWeakStunEnergySupremeDeterminismAndParsedSkill(kb);
+    testRightCompactionPlayMiddleFromFullHand(kb);
+    testRightCompactionCascadeMerge(kb);
 
     if (gSimFailures == 0) {
         std::cout << "[PASS] tgbot_tests: todos os testes de BattleSimulator passaram!\n";

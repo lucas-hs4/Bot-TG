@@ -205,6 +205,87 @@
         "supports_required_chars": false
       }
     },
+    "provacao_infinita_for": {
+      "name": "Provação Infinita (FOR)",
+      "display_name_pt": "Provação Infinita (FOR)",
+      "structure": "torre_por_atributo",
+      "allow_assistants": false,
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": ["strength"],
+        "flex_attributes": [],
+        "max_flex_units": 0,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
+    "provacao_infinita_hab": {
+      "name": "Provação Infinita (HAB)",
+      "display_name_pt": "Provação Infinita (HAB)",
+      "structure": "torre_por_atributo",
+      "allow_assistants": false,
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": ["skill"],
+        "flex_attributes": [],
+        "max_flex_units": 0,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
+    "provacao_infinita_vel": {
+      "name": "Provação Infinita (VEL)",
+      "display_name_pt": "Provação Infinita (VEL)",
+      "structure": "torre_por_atributo",
+      "allow_assistants": false,
+      "team_size": {
+        "main_lineup": 4,
+        "reinforcement": 1
+      },
+      "objective": "WinAndSurvive",
+      "combat_planner_enabled": true,
+      "execution_mode": "full_tactical",
+      "team_rules": {
+        "main_slots": 4,
+        "reinforcement_slots": 1,
+        "team_count": 1,
+        "unique_across_teams": true,
+        "allow_assistants": false,
+        "allow_borrowed_unit": false,
+        "allowed_base_attributes": ["speed"],
+        "flex_attributes": [],
+        "max_flex_units": 0,
+        "allowed_factions": [],
+        "supports_faction_filter": false,
+        "supports_required_chars": false
+      }
+    },
     "confronto_dificil": {
       "name": "Confronto Difícil",
       "display_name_pt": "Confronto Difícil",

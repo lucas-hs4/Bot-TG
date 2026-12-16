@@ -398,11 +398,12 @@ int main(int argc, char* argv[]) {
                  " | Slots: " + std::to_string(battleState.remainingActionSlots()) +
                  " | Allies: " + std::to_string(battleState.allies.size()) +
                  " | Enemies: " + std::to_string(battleState.enemies.size()));
+        log.info(tgbot::CombatPlanner::formatHandSummary(battleState, &kb));
 
         tgbot::BattleState preview = battleState;
         for (std::size_t i = 0; i < plan.actions.size(); ++i) {
             log.info("  Step " + std::to_string(i + 1) + ": " +
-                     tgbot::CombatPlanner::formatAction(plan.actions[i], preview));
+                     tgbot::CombatPlanner::formatAction(plan.actions[i], preview, &kb));
             sim.step(preview, plan.actions[i], nullptr);
         }
 

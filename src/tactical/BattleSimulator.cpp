@@ -182,18 +182,25 @@ bool BattleSimulator::isDefeat(const BattleState& state) const noexcept {
 
 void BattleSimulator::compactHand(BattleState& state) {
     std::array<HandCard, 7> compacted{};
-    std::size_t writeIdx = 0;
+    std::size_t count = 0;
+    for (const auto& c : state.hand) {
+        if (c.occupied) {
+            ++count;
+        }
+    }
+    const std::size_t startIdx = compacted.size() - count;
+    for (std::size_t i = 0; i < startIdx; ++i) {
+        compacted[i] = HandCard{};
+        compacted[i].slotIndex = static_cast<int>(i);
+        compacted[i].occupied = false;
+    }
+    std::size_t writeIdx = startIdx;
     for (std::size_t i = 0; i < state.hand.size(); ++i) {
         if (state.hand[i].occupied) {
             compacted[writeIdx] = state.hand[i];
             compacted[writeIdx].slotIndex = static_cast<int>(writeIdx);
             ++writeIdx;
         }
-    }
-    for (std::size_t i = writeIdx; i < compacted.size(); ++i) {
-        compacted[i] = HandCard{};
-        compacted[i].slotIndex = static_cast<int>(i);
-        compacted[i].occupied = false;
     }
     state.hand = compacted;
 }
@@ -764,14 +771,15 @@ SimStepResult BattleSimulator::step(BattleState& state, const SimAction& action,
         cards.erase(cards.begin() + fromIdx);
         cards.insert(cards.begin() + toIdx, moved);
 
+        const std::size_t startIdx = state.hand.size() - cards.size();
         for (std::size_t i = 0; i < state.hand.size(); ++i) {
-            if (i < cards.size()) {
-                state.hand[i] = cards[i];
-                state.hand[i].slotIndex = static_cast<int>(i);
-            } else {
+            if (i < startIdx) {
                 state.hand[i] = HandCard{};
                 state.hand[i].slotIndex = static_cast<int>(i);
                 state.hand[i].occupied = false;
+            } else {
+                state.hand[i] = cards[i - startIdx];
+                state.hand[i].slotIndex = static_cast<int>(i);
             }
         }
 

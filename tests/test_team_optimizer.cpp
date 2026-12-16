@@ -26,14 +26,19 @@ bool isFlexAttr(tgbot::AttributeId a) noexcept {
 }
 
 void testModeProfileCatalog(const tgbot::KnowledgeBase& kb) {
-    optCheck(kb.modeCount() == 10, "modes.json deve carregar todos os 10 perfis de modo");
+    optCheck(kb.modeCount() == 13, "modes.json deve carregar todos os 13 perfis de modo");
     const auto rep = kb.validate();
-    optCheck(rep.ok(), "KnowledgeBase::validate() deve aprovar os 10 perfis de modo");
+    optCheck(rep.ok(), "KnowledgeBase::validate() deve aprovar os 13 perfis de modo");
 
     for (const char* arenaId : {"arena_atributo_for", "arena_atributo_hab", "arena_atributo_vel"}) {
         const auto* m = kb.findMode(arenaId);
         optCheck(m != nullptr && m->teamRules.maxFlexUnits == 2,
                  std::string(arenaId) + " deve existir e ter max_flex_units == 2");
+    }
+    for (const char* towerId : {"provacao_infinita_for", "provacao_infinita_hab", "provacao_infinita_vel"}) {
+        const auto* m = kb.findMode(towerId);
+        optCheck(m != nullptr && m->teamRules.maxFlexUnits == 0 && !m->teamRules.allowedBaseAttributes.empty(),
+                 std::string(towerId) + " deve existir com atributo base e max_flex_units == 0");
     }
     const auto* frc = kb.findMode("frc_arena");
     optCheck(frc != nullptr && frc->teamRules.teamCount == 3 && frc->teamRules.uniqueAcrossTeams,

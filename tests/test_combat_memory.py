@@ -31,6 +31,7 @@ def make_session_json(
     actual_enemy_drop: float | None = 1.0,
     pred_ally_drop: float = 0.5,
     actual_ally_drop: float | None = 0.5,
+    combat_weights_version: int = 1,
 ) -> dict:
     has_actual = (actual_enemy_drop is not None) or (actual_ally_drop is not None)
     return {
@@ -42,7 +43,7 @@ def make_session_json(
         "stage_label": stage_label,
         "objective": "WinAndSurvive",
         "source": source,
-        "combat_weights_version": 1,
+        "combat_weights_version": combat_weights_version,
         "outcome": outcome,
         "total_turns": 1,
         "final_allies_alive": 4 if outcome == "victory" else 0,
@@ -294,6 +295,73 @@ class CombatMemoryTests(unittest.TestCase):
             rep = cm.build_report(db_path)
             self.assertEqual(rep["total_sessions"], 1)
             self.assertEqual(rep["by_source"].get("offline_sim"), 1)
+
+    def test_6_calibrate_version_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sess_dir = tmp_path / "sessions"
+            sess_dir.mkdir()
+            db_path = tmp_path / "combat_memory.db"
+            weights_copy = tmp_path / "combat_weights.json"
+            shutil.copy2(ROOT / "config" / "knowledge" / "combat_weights.json", weights_copy)
+
+            # 6 sessoes na versao 1
+            for i in range(6):
+                (sess_dir / f"v1_{i}.json").write_text(
+                    json.dumps(
+                        make_session_json(
+                            f"v1_{i}",
+                            mode_id="provacao_infinita",
+                            source="live",
+                            pred_enemy_drop=1.0,
+                            actual_enemy_drop=0.65,
+                            combat_weights_version=1,
+                        )
+                    ),
+                    encoding="utf-8",
+                )
+            cm.ingest_sessions(sess_dir, db_path)
+
+            # 1) Primeira calibracao sobe v1 -> v2
+            r1 = cm.calibrate_weights(db_path, weights_copy, min_samples=5, apply=True)
+            self.assertTrue(r1["applied"])
+            self.assertEqual(r1["weights_version"], 2)
+            self.assertEqual(r1["skipped_old_version_sessions"], 0)
+
+            # 2) Segunda calibracao padrao deve ignorar as 6 sessoes v1 (evita dupla calibracao)
+            r2 = cm.calibrate_weights(db_path, weights_copy, min_samples=5, apply=True)
+            self.assertFalse(r2["applied"])
+            self.assertFalse(r2["any_changed"])
+            self.assertEqual(r2["weights_version"], 2)
+            self.assertEqual(r2["skipped_old_version_sessions"], 6)
+
+            # 3) Override --all-versions permite recalibrar explicitamente
+            r_override = cm.calibrate_weights(
+                db_path, weights_copy, min_samples=5, apply=False, all_versions=True
+            )
+            self.assertTrue(r_override["any_changed"])
+            self.assertEqual(r_override["skipped_old_version_sessions"], 0)
+
+            # 4) Novas sessoes na versao 2 calibram normalmente (v2 -> v3), ainda ignorando as 6 de v1
+            for i in range(5):
+                (sess_dir / f"v2_{i}.json").write_text(
+                    json.dumps(
+                        make_session_json(
+                            f"v2_{i}",
+                            mode_id="provacao_infinita",
+                            source="live",
+                            pred_enemy_drop=1.0,
+                            actual_enemy_drop=0.70,
+                            combat_weights_version=2,
+                        )
+                    ),
+                    encoding="utf-8",
+                )
+            cm.ingest_sessions(sess_dir, db_path)
+            r3 = cm.calibrate_weights(db_path, weights_copy, min_samples=5, apply=True)
+            self.assertTrue(r3["applied"])
+            self.assertEqual(r3["weights_version"], 3)
+            self.assertEqual(r3["skipped_old_version_sessions"], 6)
 
 
 if __name__ == "__main__":

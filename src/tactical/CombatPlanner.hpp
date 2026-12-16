@@ -62,7 +62,11 @@ public:
                                         const std::vector<SimAction>& firstTurnPlan,
                                         const PlannerConfig& cfg) const;
 
-    static std::string formatAction(const SimAction& act, const BattleState& stateBefore);
+    static std::string resolveCharacterName(const KnowledgeBase* kb, int characterId);
+    static std::string formatHandSummary(const BattleState& state, const KnowledgeBase* kb = nullptr);
+    static std::string formatAction(const SimAction& act,
+                                    const BattleState& stateBefore,
+                                    const KnowledgeBase* kb = nullptr);
 
 private:
     const KnowledgeBase& kb_;
