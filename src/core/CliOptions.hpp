@@ -37,6 +37,11 @@ struct CliOptions {
     bool jsonOutput = false;
     std::string stageLabel;
     int maxLoopIterations = 40;
+    bool readScreen = false;
+    std::string readScreenImage;
+    int enemyPc = 0;
+    std::string enemyStatsSpec;
+    std::string enemyAttrsSpec;
 };
 
 std::optional<CliOptions> parseCliArgs(int argc, char* argv[]);

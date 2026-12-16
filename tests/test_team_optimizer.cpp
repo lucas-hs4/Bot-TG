@@ -242,6 +242,46 @@ void testFlexLimitWithoutBaseAttrRestriction(const tgbot::KnowledgeBase& kb, con
     }
 }
 
+void testScreenPcAndScreenStatsInjection(const tgbot::TeamOptimizer& opt) {
+    // 1) screen_pc + enemyAttributes
+    tgbot::TeamOptimizeRequest reqPc;
+    reqPc.modeId = "arena";
+    reqPc.enemyTotalPc = 1286075;
+    reqPc.enemyAttributes = {
+        tgbot::AttributeId::Psyche,
+        tgbot::AttributeId::Strength,
+        tgbot::AttributeId::Wit,
+        tgbot::AttributeId::Speed,
+        tgbot::AttributeId::Skill
+    };
+    reqPc.topResults = 2;
+    reqPc.preRankCandidates = 6;
+    reqPc.monteCarloRollouts = 20;
+    const auto respPc = opt.optimize(reqPc);
+    optCheck(respPc.errorMessage.empty() && !respPc.recommendations.empty(),
+             "optimize com enemyTotalPc + enemyAttributes deve retornar recomendacoes");
+    optCheck(respPc.enemySource == "screen_pc",
+             "enemySource deve ser 'screen_pc' quando enemyTotalPc e informado sem stats explicitos");
+
+    // 2) screen_stats
+    tgbot::TeamOptimizeRequest reqStats;
+    reqStats.modeId = "provacao_infinita";
+    tgbot::EnemySpec boss;
+    boss.attribute = tgbot::AttributeId::Strength;
+    boss.hpMax = 10026581;
+    boss.atkTotal = 327965;
+    boss.defTotal = 78614;
+    reqStats.enemies.push_back(boss);
+    reqStats.topResults = 2;
+    reqStats.preRankCandidates = 6;
+    reqStats.monteCarloRollouts = 20;
+    const auto respStats = opt.optimize(reqStats);
+    optCheck(respStats.errorMessage.empty() && !respStats.recommendations.empty(),
+             "optimize com screen_stats deve retornar recomendacoes");
+    optCheck(respStats.enemySource == "screen_stats",
+             "enemySource deve ser 'screen_stats' quando hpMax/atkTotal/defTotal sao informados");
+}
+
 } // namespace
 
 int runTeamOptimizerTests() {
@@ -266,6 +306,7 @@ int runTeamOptimizerTests() {
     testMultiTeamFrcArenaNoDuplicates(opt);
     testReinforcementIntegrityAndPerf(opt);
     testFlexLimitWithoutBaseAttrRestriction(kb, opt);
+    testScreenPcAndScreenStatsInjection(opt);
 
     if (gOptFailures == 0) {
         std::cout << "[PASS] tgbot_tests: todos os testes de TeamOptimizer passaram!\n";

@@ -97,6 +97,10 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             opts.jsonOutput = true;
             continue;
         }
+        if (arg == "--read-screen") {
+            opts.readScreen = true;
+            continue;
+        }
 
         auto nextValue = [&](std::string_view flag) -> std::optional<std::string_view> {
             if (i + 1 >= argc) {
@@ -150,6 +154,27 @@ std::optional<CliOptions> parseCliArgs(int argc, char* argv[]) {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;
             opts.simulateBattlePath = std::string(*val);
+        } else if (arg == "--image") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.readScreenImage = std::string(*val);
+        } else if (arg == "--enemy-pc") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            try {
+                opts.enemyPc = std::stoi(std::string(*val));
+            } catch (...) {
+                Logger::instance().error("Valor invalido para --enemy-pc: " + std::string(*val));
+                return std::nullopt;
+            }
+        } else if (arg == "--enemy-stats") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.enemyStatsSpec = std::string(*val);
+        } else if (arg == "--enemy-attrs") {
+            const auto val = nextValue(arg);
+            if (!val) return std::nullopt;
+            opts.enemyAttrsSpec = std::string(*val);
         } else if (arg == "--mode") {
             const auto val = nextValue(arg);
             if (!val) return std::nullopt;

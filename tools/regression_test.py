@@ -118,6 +118,105 @@ def check_suggest_team_json() -> tuple[bool, str]:
     return True, "ok"
 
 
+READ_SCREEN_CASES = [
+    {
+        "name": "read_screen_381_formation_red",
+        "image": "debug/tela(381).png",
+        "expected": {
+            "screen_type": "formation_screen",
+            "detected_faction": "Aogiri Tree",
+            "our_pc": 893251,
+            "enemy_total_pc": 1400000,
+        },
+    },
+    {
+        "name": "read_screen_382_stage_details",
+        "image": "debug/tela(382).png",
+        "expected": {
+            "screen_type": "stage_enemy_details",
+            "atk": 327965,
+            "def": 78614,
+            "hp": 10026581,
+            "attribute": "strength",
+        },
+    },
+    {
+        "name": "read_screen_383_formation_green",
+        "image": "debug/tela(383).png",
+        "expected": {
+            "screen_type": "formation_screen",
+            "detected_faction": "Aogiri Tree",
+            "our_pc": 1136280,
+            "enemy_total_pc": 1400000,
+        },
+    },
+    {
+        "name": "read_screen_392_arena_select",
+        "image": "debug/tela(392).png",
+        "expected": {
+            "screen_type": "arena_select_opponent",
+            "suggested_mode": "arena",
+            "opponent_pcs": [1584973, 1286075, 1097229],
+        },
+    },
+    {
+        "name": "read_screen_393_arena_enemy_details",
+        "image": "debug/tela(393).png",
+        "expected": {
+            "screen_type": "arena_enemy_details",
+            "enemy_total_pc": 1286075,
+            "enemy_attr_count": 5,
+        },
+    },
+    {
+        "name": "read_screen_395_hab_arena_select",
+        "image": "debug/tela(395).png",
+        "expected": {
+            "screen_type": "arena_select_opponent",
+            "suggested_mode": "arena_atributo_hab",
+            "opponent_pcs": [1360922, 1146500, 167055],
+        },
+    },
+    {
+        "name": "read_screen_396_hab_arena_details",
+        "image": "debug/tela(396).png",
+        "expected": {
+            "screen_type": "arena_enemy_details",
+            "enemy_total_pc": 1146500,
+            "enemy_attr_count": 5,
+        },
+    },
+]
+
+
+def check_read_screen_case(case: dict) -> tuple[bool, str]:
+    img = ROOT / case["image"]
+    if not img.exists():
+        return False, f"imagem ausente: {case['image']}"
+    code, out = run_cmd(["--read-screen", "--image", str(img), "--json"])
+    if code != 0:
+        return False, f"exit={code}"
+    try:
+        data = json.loads(out)
+    except Exception as exc:
+        return False, f"JSON invalido: {exc}"
+    if not data.get("ok"):
+        return False, f"ok=false: {data.get('message')}"
+    for key, exp_val in case["expected"].items():
+        if key == "opponent_pcs":
+            got_pcs = [o.get("pc") for o in (data.get("opponents") or [])]
+            if got_pcs != exp_val:
+                return False, f"opponents={got_pcs} (esperado {exp_val})"
+        elif key == "enemy_attr_count":
+            got_cnt = len(data.get("enemy_attributes") or [])
+            if got_cnt != exp_val:
+                return False, f"enemy_attributes={got_cnt} (esperado {exp_val})"
+        else:
+            if data.get(key) != exp_val:
+                return False, f"{key}={data.get(key)!r} (esperado {exp_val!r})"
+    return True, "ok"
+
+
 def check_knowledge() -> tuple[bool, str]:
     code, out = run_cmd(["--check-knowledge"])
     if code != 0:
@@ -262,6 +361,13 @@ def main() -> int:
             if flt and flt not in name.lower():
                 continue
             ok, detail = check_battle_case(case, out_img)
+            record(name, ok, detail)
+
+        for case in READ_SCREEN_CASES:
+            name = case["name"]
+            if flt and flt not in name.lower():
+                continue
+            ok, detail = check_read_screen_case(case)
             record(name, ok, detail)
 
     if not flt or flt in "offline_no_last_run_mutation":

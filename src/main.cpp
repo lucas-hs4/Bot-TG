@@ -28,6 +28,7 @@
 #include "tactical/CombatRecorder.hpp"
 #include "tactical/TeamOptimizer.hpp"
 #include "vision/BattlePerception.hpp"
+#include "vision/ScreenReader.hpp"
 #include "vision/ScreenDetector.hpp"
 #include "vision/TesseractOcrEngine.hpp"
 
@@ -214,6 +215,54 @@ int main(int argc, char* argv[]) {
             }
         }
 
+        // Parse --enemy-attrs e --enemy-pc e --enemy-stats
+        if (!cliOpt->enemyAttrsSpec.empty()) {
+            std::stringstream ss(cliOpt->enemyAttrsSpec);
+            std::string tok;
+            while (std::getline(ss, tok, ',')) {
+                if (tok.empty()) continue;
+                req.enemyAttributes.push_back(tgbot::KnowledgeBase::parseAttribute(tok));
+            }
+        }
+        if (cliOpt->enemyPc > 0) {
+            req.enemyTotalPc = cliOpt->enemyPc;
+        }
+        if (!cliOpt->enemyStatsSpec.empty()) {
+            std::vector<int> vals;
+            std::stringstream ss(cliOpt->enemyStatsSpec);
+            std::string tok;
+            while (std::getline(ss, tok, ',')) {
+                try {
+                    vals.push_back(std::stoi(tok));
+                } catch (...) {
+                }
+            }
+            if (vals.size() == 3 && vals[0] > 0) {
+                const int count = !req.enemyAttributes.empty()
+                                      ? std::clamp(static_cast<int>(req.enemyAttributes.size()), 1, 5)
+                                      : 4;
+                if (req.enemies.empty()) {
+                    for (int i = 0; i < count; ++i) {
+                        tgbot::EnemySpec spec;
+                        spec.name = "StageEnemy#" + std::to_string(i);
+                        spec.hpMax = vals[0];
+                        spec.atkTotal = vals[1];
+                        spec.defTotal = vals[2];
+                        if (static_cast<std::size_t>(i) < req.enemyAttributes.size()) {
+                            spec.attribute = req.enemyAttributes[static_cast<std::size_t>(i)];
+                        }
+                        req.enemies.push_back(std::move(spec));
+                    }
+                } else {
+                    for (auto& spec : req.enemies) {
+                        spec.hpMax = vals[0];
+                        spec.atkTotal = vals[1];
+                        spec.defTotal = vals[2];
+                    }
+                }
+            }
+        }
+
         tgbot::BattleSimulator sim(kb);
         tgbot::CombatPlanner planner(kb, sim);
         tgbot::TeamOptimizer optimizer(kb, sim, planner);
@@ -293,6 +342,7 @@ int main(int argc, char* argv[]) {
             nlohmann::json out{
                 {"mode_id", resp.modeId},
                 {"objective", tgbot::toString(resp.objective)},
+                {"enemy_source", resp.enemySource},
                 {"pool_size", resp.poolSize},
                 {"candidates_evaluated", resp.candidatesEvaluated},
                 {"elapsed_ms", resp.elapsedMs},
@@ -322,6 +372,104 @@ int main(int argc, char* argv[]) {
             }
         }
         return 0;
+    }
+
+    if (cliOpt->readScreen) {
+        if (cliOpt->jsonOutput) {
+            log.setLevel(tgbot::LogLevel::Error);
+        }
+        cv::Mat frame;
+        if (!cliOpt->readScreenImage.empty()) {
+            frame = cv::imread(cliOpt->readScreenImage, cv::IMREAD_COLOR);
+            if (frame.empty()) {
+                if (cliOpt->jsonOutput) {
+                    nlohmann::json err{{"ok", false}, {"screen_type", "unknown"}, {"message", "Falha ao abrir imagem: " + cliOpt->readScreenImage}};
+                    std::cout << err.dump(2) << '\n';
+                } else {
+                    log.error("Falha ao abrir imagem: " + cliOpt->readScreenImage);
+                }
+                return 1;
+            }
+        } else {
+            const auto devCfgOpt = tgbot::ConfigLoader::loadDeviceConfig(cliOpt->configPath);
+            if (!devCfgOpt) {
+                if (cliOpt->jsonOutput) {
+                    nlohmann::json err{{"ok", false}, {"screen_type", "unknown"}, {"message", "Falha ao carregar device.json"}};
+                    std::cout << err.dump(2) << '\n';
+                }
+                return 1;
+            }
+            tgbot::DeviceConfig devCfg = *devCfgOpt;
+            if (!cliOpt->deviceOverride.empty()) {
+                devCfg.deviceId = cliOpt->deviceOverride;
+            }
+            tgbot::AdbController adb(devCfg.adbPath, devCfg.deviceId);
+            if (!adb.checkConnection()) {
+                if (cliOpt->jsonOutput) {
+                    nlohmann::json err{{"ok", false}, {"screen_type", "unknown"}, {"message", "Dispositivo ADB desconectado."}};
+                    std::cout << err.dump(2) << '\n';
+                } else {
+                    log.error("Dispositivo ADB desconectado.");
+                }
+                return 1;
+            }
+            frame = adb.captureScreen();
+            if (frame.empty()) {
+                if (cliOpt->jsonOutput) {
+                    nlohmann::json err{{"ok", false}, {"screen_type", "unknown"}, {"message", "Falha ao capturar tela via ADB."}};
+                    std::cout << err.dump(2) << '\n';
+                }
+                return 1;
+            }
+        }
+
+        tgbot::TesseractOcrEngine ocrEngine;
+        const bool ocrReady = ocrEngine.init("assets/tessdata", "eng");
+
+        tgbot::ScreenDetector detector;
+        detector.loadTemplatesFromDir("assets/templates");
+
+        tgbot::KnowledgeBase kb;
+        const bool kbReady = kb.loadFromDir(cliOpt->knowledgeDir);
+
+        tgbot::ScreenReader reader;
+        const tgbot::ScreenReadResult res = reader.readScreen(
+            frame, ocrReady ? &ocrEngine : nullptr, &detector, kbReady ? &kb : nullptr);
+
+        if (cliOpt->jsonOutput) {
+            nlohmann::json opps = nlohmann::json::array();
+            for (const auto& o : res.opponents) {
+                opps.push_back(nlohmann::json{{"slot", o.slot}, {"pc", o.pc}});
+            }
+            nlohmann::json out{
+                {"ok", res.ok},
+                {"screen_type", res.screenType},
+                {"suggested_mode", res.suggestedMode},
+                {"detected_faction", res.detectedFaction},
+                {"special_rules_text", res.specialRulesText},
+                {"is_arena_formation", res.isArenaFormation},
+                {"assistants_locked", res.assistantsLocked},
+                {"our_pc", res.ourPc.has_value() ? nlohmann::json(*res.ourPc) : nlohmann::json(nullptr)},
+                {"enemy_total_pc", res.enemyTotalPc.has_value() ? nlohmann::json(*res.enemyTotalPc) : nlohmann::json(nullptr)},
+                {"enemy_count", res.enemyCount},
+                {"attribute", res.selectedEnemyAttribute},
+                {"atk", res.selectedEnemyAtk.has_value() ? nlohmann::json(*res.selectedEnemyAtk) : nlohmann::json(nullptr)},
+                {"def", res.selectedEnemyDef.has_value() ? nlohmann::json(*res.selectedEnemyDef) : nlohmann::json(nullptr)},
+                {"hp", res.selectedEnemyHp.has_value() ? nlohmann::json(*res.selectedEnemyHp) : nlohmann::json(nullptr)},
+                {"enemy_attributes", res.enemyAttributes},
+                {"opponents", std::move(opps)},
+                {"wave_current", res.waveCurrent},
+                {"wave_total", res.waveTotal},
+                {"enemies_alive", res.enemiesAlive},
+                {"hand_summary", res.handSummary},
+                {"message", res.message}
+            };
+            std::cout << out.dump(2) << '\n';
+        } else {
+            log.info("[ReadScreen] type=" + res.screenType + " | mode=" + res.suggestedMode +
+                     " | faction=" + res.detectedFaction + " | msg=" + res.message);
+        }
+        return res.ok ? 0 : 1;
     }
 
     if (!cliOpt->simulateBattlePath.empty()) {

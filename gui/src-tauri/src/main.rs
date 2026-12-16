@@ -30,6 +30,7 @@ fn main() {
             commands::list_recent_anomalies,
             commands::load_combat_modes,
             commands::run_suggest_team,
+            commands::read_current_screen,
             commands::start_tactical_battle,
             commands::load_combat_memory_report,
         ])

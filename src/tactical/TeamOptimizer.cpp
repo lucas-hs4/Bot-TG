@@ -595,12 +595,61 @@ TeamOptimizeResponse TeamOptimizer::optimize(const TeamOptimizeRequest& request)
     }
 
     std::vector<EnemySpec> enemies = request.enemies;
+    std::string enemySource = "generic_fallback";
+    bool hasExplicitStats = false;
+    bool hasExplicitIds = false;
+    for (const auto& e : enemies) {
+        if (e.hpMax.has_value() || e.atkTotal.has_value() || e.defTotal.has_value()) {
+            hasExplicitStats = true;
+        }
+        if (e.characterId > 0) {
+            hasExplicitIds = true;
+        }
+    }
+
+    if (hasExplicitStats) {
+        enemySource = "screen_stats";
+    } else if (hasExplicitIds) {
+        enemySource = "explicit_ids";
+    } else if (request.enemyTotalPc.has_value() && *request.enemyTotalPc > 0) {
+        enemySource = "screen_pc";
+    } else if (!enemies.empty() || !request.enemyAttributes.empty()) {
+        enemySource = "explicit_ids";
+    }
+
     if (enemies.empty()) {
-        for (int i = 0; i < 4; ++i) {
+        const int count = !request.enemyAttributes.empty()
+                              ? std::clamp(static_cast<int>(request.enemyAttributes.size()), 1, 5)
+                              : 4;
+        for (int i = 0; i < count; ++i) {
             EnemySpec e;
-            e.attribute = AttributeId::Unknown;
+            e.attribute = (static_cast<std::size_t>(i) < request.enemyAttributes.size())
+                              ? request.enemyAttributes[static_cast<std::size_t>(i)]
+                              : AttributeId::Unknown;
             e.name = "Enemy#" + std::to_string(i);
             enemies.push_back(std::move(e));
+        }
+    } else if (!request.enemyAttributes.empty()) {
+        for (std::size_t i = 0; i < enemies.size() && i < request.enemyAttributes.size(); ++i) {
+            if (enemies[i].attribute == AttributeId::Unknown) {
+                enemies[i].attribute = request.enemyAttributes[i];
+            }
+        }
+    }
+
+    // Escala proporcional pelo enemyTotalPc (referencia: 1.0M PC total = 110k HP / 13.5k ATK / 4.8k DEF por inimigo)
+    if (request.enemyTotalPc.has_value() && *request.enemyTotalPc > 0) {
+        const double pcScale = std::clamp(static_cast<double>(*request.enemyTotalPc) / 1000000.0, 0.15, 20.0);
+        for (auto& e : enemies) {
+            if (!e.hpMax.has_value()) {
+                e.hpMax = static_cast<int>(std::lround(110000.0 * pcScale));
+            }
+            if (!e.atkTotal.has_value()) {
+                e.atkTotal = static_cast<int>(std::lround(13500.0 * pcScale));
+            }
+            if (!e.defTotal.has_value()) {
+                e.defTotal = static_cast<int>(std::lround(4800.0 * pcScale));
+            }
         }
     }
 
@@ -632,6 +681,7 @@ TeamOptimizeResponse TeamOptimizer::optimize(const TeamOptimizeRequest& request)
         }
     }
 
+    resp.enemySource = enemySource;
     const auto t1 = std::chrono::steady_clock::now();
     resp.elapsedMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
     return resp;

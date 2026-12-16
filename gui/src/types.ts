@@ -105,11 +105,47 @@ export interface TeamCandidateJson {
 export interface SuggestTeamResultJson {
   mode_id: string;
   objective: string;
+  enemy_source?: string;
   pool_size: number;
   candidates_evaluated: number;
   elapsed_ms: number;
   recommendations: TeamCandidateJson[];
   multi_team_solution: TeamCandidateJson[];
+}
+
+export interface ArenaOpponentJson {
+  slot: number;
+  pc: number;
+}
+
+export interface ReadScreenResultJson {
+  ok: boolean;
+  screen_type:
+    | "formation_screen"
+    | "stage_enemy_details"
+    | "arena_enemy_details"
+    | "arena_select_opponent"
+    | "battle_active"
+    | "unknown";
+  suggested_mode: string;
+  detected_faction: string;
+  special_rules_text: string;
+  is_arena_formation: boolean;
+  assistants_locked: boolean;
+  our_pc: number | null;
+  enemy_total_pc: number | null;
+  enemy_count: number;
+  attribute: string;
+  atk: number | null;
+  def: number | null;
+  hp: number | null;
+  enemy_attributes: string[];
+  opponents: ArenaOpponentJson[];
+  wave_current: number;
+  wave_total: number;
+  enemies_alive: number;
+  hand_summary: string;
+  message: string;
 }
 
 export interface CombatMemoryExpensiveError {

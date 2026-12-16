@@ -81,6 +81,9 @@ pub struct SuggestTeamParams {
     pub objective: Option<String>,
     pub rollouts: Option<i32>,
     pub top: Option<i32>,
+    pub enemy_pc: Option<i32>,
+    pub enemy_stats: Option<String>,
+    pub enemy_attrs: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -695,6 +698,18 @@ pub async fn run_suggest_team(params: SuggestTeamParams) -> Result<Value, String
         args.push("--objective".to_string());
         args.push(obj.to_string());
     }
+    if let Some(pc) = params.enemy_pc.filter(|&v| v > 0) {
+        args.push("--enemy-pc".to_string());
+        args.push(pc.to_string());
+    }
+    if let Some(stats) = params.enemy_stats.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        args.push("--enemy-stats".to_string());
+        args.push(stats.to_string());
+    }
+    if let Some(attrs) = params.enemy_attrs.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        args.push("--enemy-attrs".to_string());
+        args.push(attrs.to_string());
+    }
 
     let output = tauri::async_runtime::spawn_blocking(move || {
         let mut cmd = Command::new(&exe);
@@ -719,6 +734,41 @@ pub async fn run_suggest_team(params: SuggestTeamParams) -> Result<Value, String
 
     serde_json::from_str::<Value>(&stdout)
         .map_err(|e| format!("JSON invalido de --suggest-team: {} | saida: {}", e, stdout))
+}
+
+#[tauri::command]
+pub async fn read_current_screen() -> Result<Value, String> {
+    let root = resolve_project_root()?;
+    let exe = resolve_tgbot_exe(&root)?;
+
+    let output = tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = Command::new(&exe);
+        cmd.args(["--read-screen", "--json"]).current_dir(&root);
+        #[cfg(windows)]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        cmd.output()
+    })
+    .await
+    .map_err(|e| format!("Falha interna ao aguardar read-screen: {}", e))?
+    .map_err(|e| format!("Falha ao executar tgbot.exe: {}", e))?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if !output.status.success() {
+        if let Ok(val) = serde_json::from_str::<Value>(&stdout) {
+            if let Some(msg) = val.get("message").and_then(|v| v.as_str()) {
+                return Err(msg.to_string());
+            }
+        }
+        return Err(format!(
+            "tgbot --read-screen falhou ({}): {}",
+            output.status,
+            if !stderr.is_empty() { stderr } else { stdout }
+        ));
+    }
+
+    serde_json::from_str::<Value>(&stdout)
+        .map_err(|e| format!("JSON invalido de --read-screen: {} | saida: {}", e, stdout))
 }
 
 #[tauri::command]

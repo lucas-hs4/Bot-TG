@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   CombatMemoryPayload,
   CombatModeProfile,
+  ReadScreenResultJson,
   SuggestTeamResultJson,
   TeamCandidateJson,
 } from "../types";
@@ -54,6 +55,13 @@ export function CombatTab({
   const [suggestError, setSuggestError] = useState<string>("");
   const [suggestResult, setSuggestResult] = useState<SuggestTeamResultJson | null>(null);
 
+  const [readLoading, setReadLoading] = useState<boolean>(false);
+  const [readError, setReadError] = useState<string>("");
+  const [screenRead, setScreenRead] = useState<ReadScreenResultJson | null>(null);
+  const [enemyPcOverride, setEnemyPcOverride] = useState<number | null>(null);
+  const [enemyStatsOverride, setEnemyStatsOverride] = useState<string | null>(null);
+  const [enemyAttrsOverride, setEnemyAttrsOverride] = useState<string | null>(null);
+
   const [battleError, setBattleError] = useState<string>("");
 
   const [memoryOpen, setMemoryOpen] = useState<boolean>(false);
@@ -102,6 +110,69 @@ export function CombatTab({
     }
   }, [active, memoryOpen, memoryData, memoryLoading, handleLoadMemory]);
 
+  const handleReadScreen = async () => {
+    setReadLoading(true);
+    setReadError("");
+    try {
+      const res = await invoke<ReadScreenResultJson>("read_current_screen");
+      setScreenRead(res);
+
+      if (res.suggested_mode && modes.some((m) => m.id === res.suggested_mode)) {
+        setSelectedModeId(res.suggested_mode);
+      }
+      if (res.detected_faction) {
+        setFaction(res.detected_faction);
+      }
+
+      if (res.screen_type === "stage_enemy_details") {
+        setEnemyPcOverride(res.enemy_total_pc ?? null);
+        if (res.hp && res.atk && res.def) {
+          setEnemyStatsOverride(`${res.hp},${res.atk},${res.def}`);
+        } else {
+          setEnemyStatsOverride(null);
+        }
+        if (res.attribute && res.attribute !== "unknown") {
+          setEnemyAttrsOverride(res.attribute);
+          setEnemies(res.attribute);
+        } else {
+          setEnemyAttrsOverride(null);
+        }
+      } else if (res.screen_type === "arena_enemy_details") {
+        setEnemyPcOverride(res.enemy_total_pc ?? null);
+        setEnemyStatsOverride(null);
+        if (res.enemy_attributes.length > 0) {
+          const csv = res.enemy_attributes.join(",");
+          setEnemyAttrsOverride(csv);
+          setEnemies(csv);
+        } else {
+          setEnemyAttrsOverride(null);
+        }
+      } else if (res.screen_type === "formation_screen") {
+        setEnemyPcOverride(res.enemy_total_pc ?? null);
+        setEnemyStatsOverride(null);
+        setEnemyAttrsOverride(null);
+      } else if (res.screen_type === "arena_select_opponent") {
+        setEnemyStatsOverride(null);
+        setEnemyAttrsOverride(null);
+        if (res.opponents.length > 0) {
+          setEnemyPcOverride(res.opponents[0].pc);
+        }
+      }
+    } catch (err) {
+      setReadError(String(err));
+    } finally {
+      setReadLoading(false);
+    }
+  };
+
+  const handleClearScreenRead = () => {
+    setScreenRead(null);
+    setReadError("");
+    setEnemyPcOverride(null);
+    setEnemyStatsOverride(null);
+    setEnemyAttrsOverride(null);
+  };
+
   const handleSuggestTeam = async () => {
     if (!selectedModeId) return;
     setSuggestLoading(true);
@@ -118,6 +189,9 @@ export function CombatTab({
           objective: objective === "default" ? null : objective,
           rollouts,
           top: 3,
+          enemy_pc: enemyPcOverride,
+          enemy_stats: enemyStatsOverride,
+          enemy_attrs: enemyAttrsOverride,
         },
       });
       setSuggestResult(res);
@@ -324,6 +398,28 @@ export function CombatTab({
 
           <div className="combat-buttons">
             <button
+              className="btn btn-secondary"
+              disabled={readLoading || !adbConnected}
+              title={
+                !adbConnected
+                  ? "Conecte o emulador ADB para ler a tela atual"
+                  : "Lê a tela atual de preparação (Escalação, Detalhes ou Arena) via ADB"
+              }
+              onClick={handleReadScreen}
+            >
+              {readLoading ? "Lendo..." : "Ler Tela Atual (ADB)"}
+            </button>
+
+            {screenRead && (
+              <button
+                className="btn btn-secondary"
+                onClick={handleClearScreenRead}
+              >
+                Limpar leitura
+              </button>
+            )}
+
+            <button
               className="btn btn-primary"
               disabled={suggestLoading || !selectedModeId}
               onClick={handleSuggestTeam}
@@ -348,8 +444,77 @@ export function CombatTab({
           </div>
         </div>
 
+        {(selectedModeId === "arena" || selectedModeId.startsWith("arena_atributo_")) && (
+          <div className="combat-muted" style={{ marginTop: 6, fontSize: 12 }}>
+            Nota: O combate na Arena é 100% automático no jogo (foco em contra-pick de atributos e PC).
+          </div>
+        )}
+
+        {readError && <div className="combat-error">{readError}</div>}
         {suggestError && <div className="combat-error">{suggestError}</div>}
         {battleError && <div className="combat-error">{battleError}</div>}
+
+        {screenRead && (
+          <div className="combat-cand-card" style={{ marginTop: 8 }}>
+            <div className="combat-cand-header">
+              <span className="combat-cand-title">
+                Leitura da Tela: {screenRead.screen_type}
+              </span>
+              {screenRead.suggested_mode && (
+                <span className="combat-pill">{screenRead.suggested_mode}</span>
+              )}
+            </div>
+            <div className="combat-cand-meta" style={{ flexWrap: "wrap", gap: 8 }}>
+              {screenRead.our_pc !== null && (
+                <span><strong>Nosso PC:</strong> {screenRead.our_pc.toLocaleString("pt-BR")}</span>
+              )}
+              {screenRead.enemy_total_pc !== null && (
+                <span><strong>PC Inimigo:</strong> {screenRead.enemy_total_pc.toLocaleString("pt-BR")}</span>
+              )}
+              {screenRead.detected_faction && (
+                <span><strong>Facção:</strong> {screenRead.detected_faction}</span>
+              )}
+              {screenRead.special_rules_text && (
+                <span><strong>Regra:</strong> {screenRead.special_rules_text}</span>
+              )}
+              {screenRead.screen_type === "stage_enemy_details" && (
+                <span>
+                  <strong>Stats:</strong> ATQ {screenRead.atk ?? "?"} · DEF {screenRead.def ?? "?"} · PV{" "}
+                  {screenRead.hp ?? "?"} · Attr {formatAttr(screenRead.attribute)}
+                </span>
+              )}
+              {screenRead.screen_type === "battle_active" && (
+                <span>
+                  <strong>Onda:</strong> {screenRead.wave_current}/{screenRead.wave_total} ·{" "}
+                  <strong>Inimigos vivos:</strong> {screenRead.enemies_alive} · {screenRead.hand_summary}
+                </span>
+              )}
+            </div>
+            {screenRead.enemy_attributes.length > 0 && (
+              <div className="combat-char-list" style={{ marginTop: 6 }}>
+                {screenRead.enemy_attributes.map((attr, idx) => (
+                  <span key={`${attr}-${idx}`} className={`combat-char-chip attr-${attr}`}>
+                    <strong className="combat-attr-tag">{formatAttr(attr)}</strong> Slot {idx + 1}
+                  </span>
+                ))}
+              </div>
+            )}
+            {screenRead.opponents.length > 0 && (
+              <div className="combat-char-list" style={{ marginTop: 6 }}>
+                {screenRead.opponents.map((opp) => (
+                  <button
+                    key={opp.slot}
+                    className="btn btn-secondary"
+                    style={{ padding: "3px 8px", fontSize: 12 }}
+                    onClick={() => setEnemyPcOverride(opp.pc)}
+                  >
+                    Oponente #{opp.slot + 1}: {opp.pc.toLocaleString("pt-BR")} (Usar PC)
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {suggestResult && (
@@ -363,6 +528,11 @@ export function CombatTab({
               {suggestResult.elapsed_ms.toFixed(1)} ms
             </span>
           </div>
+          {suggestResult.enemy_source === "generic_fallback" && (
+            <div className="combat-muted" style={{ marginBottom: 6, fontSize: 12 }}>
+              Dica: simulação usando inimigos genéricos. Clique em &ldquo;Ler Tela Atual (ADB)&rdquo; na Escalação/Detalhes/Arena para usar stats e atributos reais.
+            </div>
+          )}
 
           <div className="combat-cards-list">
             {suggestResult.multi_team_solution.length > 0

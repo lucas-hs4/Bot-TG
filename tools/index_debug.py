@@ -35,14 +35,13 @@ EXE_PATH = ROOT / "build" / "Release" / "tgbot.exe"
 
 def list_target_pngs() -> list[Path]:
     files: list[Path] = []
-    for base in (DEBUG_DIR, DEBUG_DIR / "anomalies"):
-        if not base.exists():
+    if not DEBUG_DIR.exists():
+        return files
+    for p in sorted(DEBUG_DIR.rglob("*.png")):
+        name = p.name.lower()
+        if name.startswith("inspect_") or name.startswith("inspect_battle_"):
             continue
-        for p in sorted(base.glob("*.png")):
-            name = p.name.lower()
-            if name.startswith("inspect_") or name.startswith("inspect_battle_"):
-                continue
-            files.append(p)
+        files.append(p)
     return files
 
 

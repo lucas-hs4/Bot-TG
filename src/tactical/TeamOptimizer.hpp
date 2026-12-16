@@ -25,6 +25,8 @@ struct EnemySpec {
 struct TeamOptimizeRequest {
     std::string modeId = "modo_livre";
     std::vector<EnemySpec> enemies;
+    std::optional<int> enemyTotalPc;
+    std::vector<AttributeId> enemyAttributes;
     std::string factionFilter;
     std::vector<int> requiredCharacterIds;
     std::vector<int> excludedCharacterIds;
@@ -48,6 +50,7 @@ struct TeamCandidateResult {
 struct TeamOptimizeResponse {
     std::string modeId;
     BattleObjective objective = BattleObjective::WinAndSurvive;
+    std::string enemySource = "generic_fallback";
     int poolSize = 0;
     int candidatesEvaluated = 0;
     std::vector<TeamCandidateResult> recommendations;
