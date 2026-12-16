@@ -106,4 +106,15 @@ OcrResult TesseractOcrEngine::readTextPreprocessed(const cv::Mat& preprocessedGr
     return res;
 }
 
+OcrResult TesseractOcrEngine::readTextPreprocessedBlock(const cv::Mat& preprocessedGray,
+                                                        const std::string& whitelist) {
+    if (!initialized_ || preprocessedGray.empty() || preprocessedGray.type() != CV_8UC1) {
+        return {};
+    }
+    api_->SetPageSegMode(tesseract::PSM_SINGLE_BLOCK);
+    const OcrResult res = readTextPreprocessed(preprocessedGray, whitelist);
+    api_->SetPageSegMode(tesseract::PSM_SINGLE_LINE);
+    return res;
+}
+
 }

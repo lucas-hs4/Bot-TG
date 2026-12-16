@@ -81,6 +81,38 @@ bool TeamOptimizer::matchesFaction(const CharacterDef& ch, const std::string& fi
     }
     const std::string needle = toLowerCopy(filter);
     const std::string orgStr = orgToString(ch.organization);
+
+    auto hasTagExact = [&](const char* exact) {
+        for (const auto& tag : ch.factionTags) {
+            if (toLowerCopy(tag) == exact) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    // 5 torres ativas da Provacao Infinita (aceita EN e PT-BR)
+    if (needle.find("aogir") != std::string::npos) {
+        return ch.organization == OrganizationId::AogiriTree || hasTagExact("aogiri_tree");
+    }
+    if (needle.find("anteiku") != std::string::npos) {
+        return ch.organization == OrganizationId::Anteiku || hasTagExact("anteiku");
+    }
+    if (needle.find("ccg") != std::string::npos ||
+        needle.find("investigador") != std::string::npos ||
+        needle.find("investigator") != std::string::npos) {
+        return ch.organization == OrganizationId::Ccg ||
+               hasTagExact("ccg_higher") || hasTagExact("ccg_lower");
+    }
+    if (needle.find("no_org") != std::string::npos ||
+        needle.find("no org") != std::string::npos ||
+        needle.find("sem org") != std::string::npos) {
+        return ch.organization == OrganizationId::NoOrganization || hasTagExact("no_organization");
+    }
+    if (needle == ":re" || needle == "re" || needle.find(":re") != std::string::npos) {
+        return hasTagExact("re");
+    }
+
     if (!orgStr.empty() && orgStr.find(needle) != std::string::npos) {
         return true;
     }
@@ -328,6 +360,7 @@ BattleState TeamOptimizer::buildInitialBattleState(
         UnitState e;
         e.side = TeamSide::Enemy;
         e.slotIndex = static_cast<int>(i);
+        e.isBackup = (i >= 4);
         e.characterId = enemies[i].characterId;
         e.name = enemies[i].name;
         e.attribute = enemies[i].attribute;

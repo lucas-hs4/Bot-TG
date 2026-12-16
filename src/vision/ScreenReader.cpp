@@ -104,7 +104,7 @@ std::string readText(IOcrEngine* ocr,
                      const cv::Mat& frame,
                      const cv::Rect& roi,
                      const std::string& whitelist = "",
-                     int /*psm*/ = 7) {
+                     int psm = 7) {
     if (ocr == nullptr) {
         return {};
     }
@@ -112,7 +112,9 @@ std::string readText(IOcrEngine* ocr,
     if (prep.empty()) {
         return {};
     }
-    const OcrResult r = ocr->readTextPreprocessed(prep, whitelist);
+    const OcrResult r = (psm == 6)
+                            ? ocr->readTextPreprocessedBlock(prep, whitelist)
+                            : ocr->readTextPreprocessed(prep, whitelist);
     return trimCopy(r.text);
 }
 
@@ -405,8 +407,8 @@ ScreenReadResult ScreenReader::readScreen(const cv::Mat& frame,
             res.enemyTotalPc = parseCompactNumber(
                 readText(ocr, frame, cv::Rect(1150, 584, 120, 36), "0123456789", 7));
 
-            // 1a linha das Regras Especiais (Tesseract usa PSM_SINGLE_LINE)
-            const std::string rulesRaw = readText(ocr, frame, cv::Rect(932, 178, 315, 32), "", 7);
+            // Bloco multi-linha de Regras Especiais (y=174..292, acima de Forca do Despertado)
+            const std::string rulesRaw = readText(ocr, frame, cv::Rect(928, 174, 325, 118), "", 6);
             res.specialRulesText = rulesRaw;
             const std::string rulesNorm = normalizeAsciiLower(rulesRaw);
 
@@ -416,11 +418,19 @@ ScreenReadResult ScreenReader::readScreen(const cv::Mat& frame,
             } else if (rulesNorm.find("anteiku") != std::string::npos) {
                 res.detectedFaction = "Anteiku";
                 res.suggestedMode = "provacao_infinita";
-            } else if (rulesNorm.find("ccg") != std::string::npos) {
+            } else if (rulesNorm.find("ccg") != std::string::npos ||
+                       rulesNorm.find("investigador") != std::string::npos ||
+                       rulesNorm.find("investigator") != std::string::npos) {
                 res.detectedFaction = "CCG";
                 res.suggestedMode = "provacao_infinita";
-            } else if (rulesNorm.find("sem org") != std::string::npos || rulesNorm.find("no org") != std::string::npos) {
+            } else if (rulesNorm.find("sem organizacao") != std::string::npos ||
+                       rulesNorm.find("sem org") != std::string::npos ||
+                       rulesNorm.find("no organization") != std::string::npos ||
+                       rulesNorm.find("no org") != std::string::npos) {
                 res.detectedFaction = "No Organization";
+                res.suggestedMode = "provacao_infinita";
+            } else if (rulesNorm.find(":re") != std::string::npos) {
+                res.detectedFaction = ":re";
                 res.suggestedMode = "provacao_infinita";
             } else if (rulesNorm.find("forca") != std::string::npos || rulesNorm.find("[for]") != std::string::npos) {
                 res.suggestedMode = "provacao_infinita_for";

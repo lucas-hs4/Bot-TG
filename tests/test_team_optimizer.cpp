@@ -280,6 +280,33 @@ void testScreenPcAndScreenStatsInjection(const tgbot::TeamOptimizer& opt) {
              "optimize com screen_stats deve retornar recomendacoes");
     optCheck(respStats.enemySource == "screen_stats",
              "enemySource deve ser 'screen_stats' quando hpMax/atkTotal/defTotal sao informados");
+
+    // 3) Filtro das 5 torres ativas (EN + PT-BR) com log do poolSize real
+    const std::pair<const char*, const char*> towers[] = {
+        {"Aogiri Tree", "Árvore Aogiri"},
+        {"Anteiku", "Anteiku"},
+        {"CCG", "Investigador da CCG"},
+        {"No Organization", "Sem Organização"},
+        {":re", "Cafe :re"},
+    };
+    for (const auto& [enName, ptName] : towers) {
+        tgbot::TeamOptimizeRequest reqEn;
+        reqEn.modeId = "provacao_infinita";
+        reqEn.factionFilter = enName;
+        reqEn.topResults = 1;
+        reqEn.preRankCandidates = 4;
+        reqEn.monteCarloRollouts = 10;
+        const auto rEn = opt.optimize(reqEn);
+
+        tgbot::TeamOptimizeRequest reqPt = reqEn;
+        reqPt.factionFilter = ptName;
+        const auto rPt = opt.optimize(reqPt);
+
+        std::cout << "[INFO][TeamOptimizer] Torre '" << enName << "': poolSize=" << rEn.poolSize << '\n';
+        optCheck(rEn.poolSize > 0, std::string("Torre ") + enName + " deve ter poolSize > 0");
+        optCheck(rEn.poolSize == rPt.poolSize,
+                 std::string("Filtro EN e PT-BR devem produzir o mesmo poolSize para ") + enName);
+    }
 }
 
 } // namespace

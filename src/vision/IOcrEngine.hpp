@@ -23,6 +23,11 @@ public:
 
     virtual OcrResult readTextPreprocessed(const cv::Mat& preprocessedGray,
                                            const std::string& whitelist = "") = 0;
+
+    virtual OcrResult readTextPreprocessedBlock(const cv::Mat& preprocessedGray,
+                                                const std::string& whitelist = "") {
+        return readTextPreprocessed(preprocessedGray, whitelist);
+    }
 };
 
 }
