@@ -109,7 +109,7 @@ def build_exploracao_state(d_states: dict[str, dict], c_states: dict[str, dict])
     act_instancia["wait_ms"] = [1400, 2000]
     act_instancia["wait_stable"] = True
     # Fallback btn_home com set_flag evento_instancia_done
-    act_home = copy.deepcopy(etl["actions"][1])
+    act_home = copy.deepcopy(etl["actions"][-1])
     act_home["set_flag"] = "evento_instancia_done"
 
     exp["actions"] = [act_varredura, act_desconstrucao, act_instancia, act_home]
@@ -221,11 +221,8 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
         act_finish,
     ]
 
-    # Cuidado 2: uniao completa de expected_next trocando EVENTO_TEMPO_LIMITADO_HUB por EXPLORACAO_SCREEN
-    combined_next = [
-        ("EXPLORACAO_SCREEN" if x == "EVENTO_TEMPO_LIMITADO_HUB" else x)
-        for x in (ld.get("expected_next", []) + lc.get("expected_next", []))
-    ]
+    # Uniao completa de expected_next preservando tanto EXPLORACAO_SCREEN quanto EVENTO_TEMPO_LIMITADO_HUB
+    combined_next = ld.get("expected_next", []) + lc.get("expected_next", [])
     ld["expected_next"] = dedup_preserve(combined_next)
     return ld
 
@@ -244,9 +241,7 @@ def merge_states(dailies: dict, combat: dict) -> list[dict]:
             return
         seen.add(sid)
         if "expected_next" in st:
-            st["expected_next"] = dedup_preserve(
-                [("EXPLORACAO_SCREEN" if x == "EVENTO_TEMPO_LIMITADO_HUB" else x) for x in st["expected_next"]]
-            )
+            st["expected_next"] = dedup_preserve(st["expected_next"])
         ordered.append(st)
 
     # Boot/Title primeiro
@@ -268,6 +263,8 @@ def merge_states(dailies: dict, combat: dict) -> list[dict]:
             continue
         if sid == "EXPLORACAO_SCREEN":
             add_state(build_exploracao_state(d_states, c_states))
+            if "EVENTO_TEMPO_LIMITADO_HUB" in c_states:
+                add_state(copy.deepcopy(c_states["EVENTO_TEMPO_LIMITADO_HUB"]))
         else:
             add_state(copy.deepcopy(st))
 
@@ -293,8 +290,8 @@ def validate_routine(routine: dict) -> list[str]:
     state_set = set(s_ids)
     all_set = state_set | set(g_ids)
 
-    if "EVENTO_TEMPO_LIMITADO_HUB" in state_set:
-        errors.append("EVENTO_TEMPO_LIMITADO_HUB nao foi removido")
+    if "EVENTO_TEMPO_LIMITADO_HUB" not in state_set:
+        errors.append("EVENTO_TEMPO_LIMITADO_HUB ausente em full_run")
 
     for s in routine["states"]:
         for nxt in s.get("expected_next", []):

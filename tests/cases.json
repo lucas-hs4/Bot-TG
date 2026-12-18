@@ -219,6 +219,55 @@
       "routine": "full_run",
       "expected_state": "POPUP_EVENTO_CERCO",
       "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_evento_rotativo_cruzada",
+      "image": "tests/golden/reg_evento_rotativo_cruzada.png",
+      "routine": "dailies",
+      "expected_state": "EVENTO_ROTATIVO_FALLBACK_SCREEN",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_cruzada_hub_banner",
+      "image": "tests/golden/reg_cruzada_hub_banner.png",
+      "routine": "full_run",
+      "expected_state": "EVENTO_TEMPO_LIMITADO_HUB",
+      "expected_eligible_action": 1
+    },
+    {
+      "name": "reg_cruzada_abismo_off",
+      "image": "tests/golden/reg_cruzada_abismo_off.png",
+      "routine": "full_run",
+      "expected_state": "CRUZADA_BATTLE_HUB",
+      "must_contain": [
+        "action[3] sat=78.3 => eligible"
+      ]
+    },
+    {
+      "name": "reg_cruzada_auto_off",
+      "image": "tests/golden/reg_cruzada_auto_off.png",
+      "routine": "full_run",
+      "expected_state": "CRUZADA_BATTLE_HUB",
+      "must_contain": [
+        "action[3] sat=162.5 => SKIP",
+        "action[4] if='combat/cruzada_auto_off.png'(1.000/0.88) => eligible"
+      ]
+    },
+    {
+      "name": "reg_cruzada_auto_on_iniciar",
+      "image": "tests/golden/reg_cruzada_auto_on_iniciar.png",
+      "routine": "full_run",
+      "expected_state": "CRUZADA_BATTLE_HUB",
+      "must_contain": [
+        "action[5] if='combat/cruzada_auto_on.png'(1.000/0.88) ocr='3'(conf=0.96,parsed=3) target='combat/cruzada_btn_iniciar.png'(1.000) => eligible"
+      ]
+    },
+    {
+      "name": "reg_event_cards_caca",
+      "image": "tests/golden/reg_event_cards_caca.png",
+      "routine": "full_run",
+      "expected_state": "EVENT_CARDS_SCREEN",
+      "expected_eligible_action": 0
     }
   ],
   "battle_cases": [

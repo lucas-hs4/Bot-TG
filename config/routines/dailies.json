@@ -2281,33 +2281,6 @@
           "label": "Resgatando recompensas do passe"
         },
         {
-          "if_template": "@red_alert",
-          "threshold": 0.85,
-          "roi": [
-            200,
-            495,
-            70,
-            165
-          ],
-          "action": "tap_point",
-          "point": [
-            110,
-            410
-          ],
-          "once": true,
-          "wait_ms": [
-            900,
-            1300
-          ],
-          "dim_roi": [
-            500,
-            120,
-            280,
-            90
-          ],
-          "dim_max_luma": 70.0
-        },
-        {
           "action": "tap",
           "target_template": "common/btn_home.png",
           "roi": [
@@ -2530,31 +2503,6 @@
           ]
         },
         {
-          "if_template": "@red_alert",
-          "target_template": "shop/tab_passe_tarefa_sidebar.png",
-          "threshold": 0.85,
-          "target_threshold": 0.72,
-          "roi": [
-            15,
-            530,
-            255,
-            72
-          ],
-          "action": "tap",
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true,
-          "clear_flags": [
-            "shop_event_tab_open"
-          ],
-          "expected_next_states": [
-            "SHOP_TASK_PASS"
-          ]
-        },
-        {
           "action": "swipe",
           "from": [
             120,
@@ -2573,31 +2521,6 @@
           "wait_stable": true,
           "clear_flags": [
             "shop_event_tab_open"
-          ]
-        },
-        {
-          "if_template": "@red_alert",
-          "target_template": "shop/tab_passe_tarefa_sidebar.png",
-          "threshold": 0.85,
-          "target_threshold": 0.72,
-          "roi": [
-            15,
-            380,
-            255,
-            160
-          ],
-          "action": "tap",
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true,
-          "clear_flags": [
-            "shop_event_tab_open"
-          ],
-          "expected_next_states": [
-            "SHOP_TASK_PASS"
           ]
         },
         {
@@ -2643,6 +2566,31 @@
           "wait_stable": true,
           "clear_flags": [
             "shop_event_tab_open"
+          ]
+        },
+        {
+          "if_template": "@red_alert",
+          "target_template": "shop/tab_passe_tarefa_sidebar.png",
+          "threshold": 0.85,
+          "target_threshold": 0.72,
+          "roi": [
+            15,
+            435,
+            255,
+            65
+          ],
+          "action": "tap",
+          "once": true,
+          "wait_ms": [
+            700,
+            1000
+          ],
+          "wait_stable": true,
+          "clear_flags": [
+            "shop_event_tab_open"
+          ],
+          "expected_next_states": [
+            "SHOP_TASK_PASS"
           ]
         },
         {
@@ -2916,16 +2864,151 @@
           ]
         },
         {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            210,
+            173,
+            48,
+            63
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -115,
+            18
+          ],
+          "once": true,
+          "set_flag": "event_cards_done",
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Abrindo aba de evento com alerta"
+        },
+        {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            210,
+            239,
+            48,
+            63
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -115,
+            18
+          ],
+          "once": true,
+          "set_flag": "event_cards_done",
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Abrindo aba de evento com alerta"
+        },
+        {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            210,
+            302,
+            48,
+            63
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -115,
+            18
+          ],
+          "once": true,
+          "set_flag": "event_cards_done",
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Abrindo aba de evento com alerta"
+        },
+        {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            210,
+            365,
+            48,
+            63
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -115,
+            18
+          ],
+          "once": true,
+          "set_flag": "event_cards_done",
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Abrindo aba de evento com alerta"
+        },
+        {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            210,
+            428,
+            48,
+            63
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -115,
+            18
+          ],
+          "once": true,
+          "set_flag": "event_cards_done",
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Abrindo aba de evento com alerta"
+        },
+        {
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
+          "roi": [
+            210,
+            491,
+            48,
+            63
+          ],
+          "action": "tap",
+          "tap_offset": [
+            -115,
+            18
+          ],
+          "once": true,
+          "set_flag": "event_cards_done",
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Abrindo aba de evento com alerta"
+        },
+        {
           "action": "tap_point",
           "point": [
             120,
-            141
+            205
           ],
           "once": true,
+          "unless_flag": "event_cards_done",
+          "set_flag": "event_cards_done",
           "wait_ms": [
             1200,
             1700
-          ]
+          ],
+          "label": "Indo para 2a aba de Eventos"
         },
         {
           "action": "tap",
@@ -3368,7 +3451,7 @@
         },
         {
           "if_template": "common/red_alert_core.png",
-          "unless_flag": "event_swiped",
+          "unless_flag": "event_cards_done",
           "threshold": 0.8,
           "roi": [
             210,
@@ -4482,6 +4565,40 @@
         }
       ],
       "display_name": "Exploração / Desconstrução"
+    },
+    {
+      "id": "EVENTO_ROTATIVO_FALLBACK_SCREEN",
+      "display_name": "Evento Rotativo (Fora de Escopo)",
+      "detect_template": "events/evento_tempo_limitado_title.png",
+      "threshold": 0.85,
+      "roi": [
+        58,
+        42,
+        225,
+        65
+      ],
+      "expected_next": [
+        "LOBBY"
+      ],
+      "actions": [
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            220,
+            40,
+            130,
+            65
+          ],
+          "set_flag": "iguaria_done",
+          "wait_ms": [
+            900,
+            1300
+          ],
+          "wait_stable": true,
+          "label": "Saindo para o Lobby"
+        }
+      ]
     },
     {
       "id": "INCENTIVE_EVENT",
@@ -7199,7 +7316,8 @@
         "GUILD_SCREEN",
         "ANTEIKU_SCREEN",
         "MISSIONS_SCREEN",
-        "CONQUISTAS_HUB"
+        "CONQUISTAS_HUB",
+        "EVENTO_ROTATIVO_FALLBACK_SCREEN"
       ],
       "halt_on_dimmed_nav": true,
       "actions": [
@@ -7743,12 +7861,14 @@
             "EVENT_SCREEN",
             "CHAR_EVENT_SCREEN",
             "CHAR_DAILY_PLAN_SCREEN",
-            "RANKING_SCREEN"
+            "RANKING_SCREEN",
+            "EVENT_CARDS_SCREEN"
           ],
           "label": "Iniciando 2ª passada",
           "clear_flags": [
             "event_swiped",
-            "shop_event_tab_open"
+            "shop_event_tab_open",
+            "event_cards_done"
           ]
         },
         {
