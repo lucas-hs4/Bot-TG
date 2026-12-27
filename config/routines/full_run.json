@@ -8932,7 +8932,7 @@
         },
         {
           "if_template": "recruit/btn_recrutar_x10_bilhete.png",
-          "threshold": 0.88,
+          "threshold": 0.93,
           "roi": [
             1070,
             610,
