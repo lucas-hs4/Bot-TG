@@ -370,6 +370,58 @@
       "silent_telemetry": true
     },
     {
+      "id": "LOGIN_MONTHLY",
+      "detect_template": "common/login_monthly_title.png",
+      "threshold": 0.85,
+      "roi": [
+        520,
+        525,
+        520,
+        72
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            545
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
+    },
+    {
+      "id": "LOGIN_MONTHLY_PREMIUM",
+      "detect_template": "common/login_monthly_premium_title.png",
+      "threshold": 0.85,
+      "roi": [
+        480,
+        525,
+        580,
+        72
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            545
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
+    },
+    {
       "id": "RECRUIT_SKIP",
       "detect_template": "recruit/btn_pular.png",
       "threshold": 0.68,
@@ -4923,14 +4975,14 @@
           ]
         },
         {
-          "if_template": "@red_alert",
+          "if_template": "common/red_alert_core.png",
           "target_template": "shop/tab_passe_tarefa_sidebar.png",
-          "threshold": 0.85,
+          "threshold": 0.8,
           "target_threshold": 0.72,
           "roi": [
-            15,
+            210,
             435,
-            255,
+            55,
             65
           ],
           "action": "tap",
@@ -4945,6 +4997,12 @@
           ],
           "expected_next_states": [
             "SHOP_TASK_PASS"
+          ],
+          "target_roi": [
+            15,
+            435,
+            255,
+            65
           ]
         },
         {
@@ -9814,8 +9872,8 @@
           ],
           "once": true,
           "wait_ms": [
-            700,
-            1000
+            1400,
+            1800
           ],
           "wait_stable": true,
           "verify_effect": true,
@@ -9826,7 +9884,7 @@
             70
           ],
           "verify_min_diff": 1.5,
-          "verify_delay_ms": 850,
+          "verify_delay_ms": 1200,
           "expected_next_states": [
             "MAIL_SCREEN"
           ]

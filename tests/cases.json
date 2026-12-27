@@ -268,6 +268,33 @@
       "routine": "full_run",
       "expected_state": "EVENT_CARDS_SCREEN",
       "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_login_monthly",
+      "image": "tests/golden/reg_login_monthly.png",
+      "routine": "full_run",
+      "expected_state": "LOGIN_MONTHLY",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_login_monthly_premium",
+      "image": "tests/golden/reg_login_monthly_premium.png",
+      "routine": "full_run",
+      "expected_state": "LOGIN_MONTHLY_PREMIUM",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "recruit_natal_gratis_x1",
+      "routine": "full_run",
+      "image": "tests/golden/recruit_natal_gratis_x1.png",
+      "expected_state": "RECRUIT_SCREEN",
+      "expected_eligible_action": 2,
+      "must_contain": [
+        "if='recruit/badge_gratis_x1.png'"
+      ],
+      "must_not_contain": [
+        "action[4] target='common/btn_home.png' => ELIGIBLE (1st)"
+      ]
     }
   ],
   "battle_cases": [
