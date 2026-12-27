@@ -3348,7 +3348,7 @@
         },
         {
           "if_template": "combat/cruzada_auto_on.png",
-          "threshold": 0.88,
+          "threshold": 0.72,
           "roi": [
             795,
             608,
@@ -5003,7 +5003,20 @@
             435,
             255,
             65
-          ]
+          ],
+          "tap_offset": [
+            0,
+            14
+          ],
+          "verify_effect": true,
+          "verify_roi": [
+            300,
+            120,
+            400,
+            120
+          ],
+          "verify_min_diff": 2.0,
+          "verify_delay_ms": 900
         },
         {
           "action": "tap",
@@ -8857,7 +8870,7 @@
     {
       "id": "RECRUIT_RESULT_SCREEN",
       "detect_template": "recruit/btn_retornar.png",
-      "threshold": 0.85,
+      "threshold": 0.8,
       "roi": [
         425,
         525,
@@ -8911,10 +8924,11 @@
           ],
           "once": true,
           "wait_ms": [
-            600,
-            900
+            1400,
+            1800
           ],
-          "label": "Recrutamento grátis"
+          "label": "Recrutamento grátis",
+          "wait_stable": true
         },
         {
           "if_template": "recruit/btn_recrutar_x10_bilhete.png",
@@ -8940,10 +8954,11 @@
           ],
           "max_runs": 3,
           "wait_ms": [
-            800,
-            1200
+            1400,
+            1800
           ],
-          "label": "Recrutamento x10 (bilhete)"
+          "label": "Recrutamento x10 (bilhete)",
+          "wait_stable": true
         },
         {
           "if_template": "recruit/badge_gratis_x1.png",
@@ -9840,6 +9855,7 @@
         "MISSIONS_SCREEN",
         "CONQUISTAS_HUB",
         "EVENTO_ROTATIVO_FALLBACK_SCREEN",
+        "EVENT_CARDS_SCREEN",
         "COMBAT_HUB",
         "WORLD_BOSS_SCREEN",
         "EVENTO_TEMPO_LIMITADO_HUB"

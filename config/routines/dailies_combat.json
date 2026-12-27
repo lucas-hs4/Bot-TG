@@ -3096,7 +3096,7 @@
         },
         {
           "if_template": "combat/cruzada_auto_on.png",
-          "threshold": 0.88,
+          "threshold": 0.72,
           "roi": [
             795,
             608,

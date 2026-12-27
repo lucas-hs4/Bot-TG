@@ -259,7 +259,7 @@
       "routine": "full_run",
       "expected_state": "CRUZADA_BATTLE_HUB",
       "must_contain": [
-        "action[5] if='combat/cruzada_auto_on.png'(1.000/0.88) ocr='3'(conf=0.96,parsed=3) target='combat/cruzada_btn_iniciar.png'(1.000) => eligible"
+        "action[5] if='combat/cruzada_auto_on.png'(1.000/0.72) ocr='3'(conf=0.96,parsed=3) target='combat/cruzada_btn_iniciar.png'(1.000) => eligible"
       ]
     },
     {
@@ -295,6 +295,22 @@
       "must_not_contain": [
         "action[4] target='common/btn_home.png' => ELIGIBLE (1st)"
       ]
+    },
+    {
+      "name": "shop_passe_tarefa_emblema",
+      "routine": "full_run",
+      "image": "tests/golden/shop_passe_tarefa_emblema.png",
+      "expected_state": "SHOP_SCREEN",
+      "must_contain": [
+        "action[12] if='common/red_alert_core.png'(0.991/0.80) target='shop/tab_passe_tarefa_sidebar.png'(1.000) => eligible"
+      ]
+    },
+    {
+      "name": "reg_recruit_result_retornar",
+      "routine": "full_run",
+      "image": "tests/golden/recruit_result_retornar.png",
+      "expected_state": "RECRUIT_RESULT_SCREEN",
+      "expected_eligible_action": 0
     }
   ],
   "battle_cases": [
