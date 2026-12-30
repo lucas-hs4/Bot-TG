@@ -156,7 +156,7 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
     act_retorno = find_d(lambda a: a.get("roi") == [360, 345, 55, 55] and "if_flag" not in a)
     act_carrossel_1 = find_d(lambda a: a.get("roi") == [165, 338, 55, 55] and "if_flag" not in a)
     act_carrossel_2 = find_d(lambda a: a.get("roi") == [305, 336, 55, 50] and "if_flag" not in a)
-    act_world_boss = find_c(lambda a: a.get("if_template") == "common/red_alert_badge.png")
+    act_world_boss = find_c(lambda a: a.get("if_template") == "combat/lobby_chefe_mundial_label.png")
     act_carnaval = find_d(lambda a: a.get("roi") == [1035, 100, 55, 55])
 
     act_iguaria_1 = find_d(lambda a: a.get("if_template") == "lobby/banner_desafiavel.png")
@@ -312,6 +312,7 @@ def validate_routine(routine: dict) -> list[str]:
         ("EVENTO_INSTANCIA_CONFIG", "EVENTO_INSTANCIA_HUB"),
         ("EVENTO_INSTANCIA_RESULTADO", "EVENTO_INSTANCIA_HUB"),
         ("WORLD_BOSS_VICTORY", "WORLD_BOSS_SCREEN"),
+        ("WORLD_BOSS_REWARD_BANNER", "WORLD_BOSS_SCREEN"),
         ("BATTLE_RESULT_SCREEN", "BATTLE_ACTIVE"),
         ("COMISSAO_CONCLUIDA_SCREEN", "COMISSAO_HUB"),
         ("COMISSAO_PREVIEW_MODAL", "COMISSAO_HUB"),

@@ -176,7 +176,8 @@
       "expected_eligible_action": 0,
       "must_contain": [
         "dim_luma=",
-        "if='combat/btn_desafiar.png'(1.000/0.82) => eligible"
+        "if='combat/btn_desafiar.png'(1.000/0.82)",
+        "=> eligible"
       ]
     },
     {
@@ -311,6 +312,33 @@
       "image": "tests/golden/recruit_result_retornar.png",
       "expected_state": "RECRUIT_RESULT_SCREEN",
       "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_carnival_weekly_chest",
+      "routine": "full_run",
+      "image": "tests/golden/reg_carnival_weekly_chest.png",
+      "expected_state": "CARNIVAL_WEEKLY_CHEST_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_world_boss_reward_banner",
+      "routine": "full_run",
+      "image": "tests/golden/reg_world_boss_reward_banner.png",
+      "expected_state": "WORLD_BOSS_REWARD_BANNER",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_world_boss_already_done",
+      "routine": "full_run",
+      "image": "tests/golden/reg_world_boss_already_done.png",
+      "expected_state": "WORLD_BOSS_SCREEN",
+      "expected_eligible_action": 0,
+      "forbid_actions": [
+        5
+      ],
+      "must_contain": [
+        "SKIP: unless_hit"
+      ]
     }
   ],
   "battle_cases": [

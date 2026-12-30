@@ -1437,12 +1437,43 @@
       "display_name": "Combate"
     },
     {
+      "id": "WORLD_BOSS_REWARD_BANNER",
+      "display_name": "Chefe Mundial",
+      "detect_template": "combat/world_boss_reward_banner_title.png",
+      "threshold": 0.82,
+      "roi": [
+        385,
+        380,
+        340,
+        52
+      ],
+      "expected_next": [
+        "WORLD_BOSS_SCREEN",
+        "LOBBY"
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Fechando banner do Chefe Mundial"
+        }
+      ]
+    },
+    {
       "id": "WORLD_BOSS_SCREEN",
       "expected_next": [
         "FORMATION_SCREEN",
         "BATTLE_ACTIVE",
         "LOBBY",
-        "COMBAT_HUB"
+        "COMBAT_HUB",
+        "WORLD_BOSS_REWARD_BANNER"
       ],
       "detect_template": "combat/world_boss_title.png",
       "threshold": 0.82,
@@ -1602,6 +1633,14 @@
             "FORMATION_SCREEN",
             "BATTLE_ACTIVE",
             "LOADING_SCENE_SCREEN"
+          ],
+          "unless_template": "combat/world_boss_chest_claimed.png",
+          "unless_threshold": 0.82,
+          "unless_roi": [
+            935,
+            200,
+            78,
+            72
           ]
         },
         {
@@ -9115,6 +9154,37 @@
       "display_name": "Carnaval"
     },
     {
+      "id": "CARNIVAL_WEEKLY_CHEST_MODAL",
+      "display_name": "Avanço Regional",
+      "detect_template": "carnival/weekly_chest_tap_open.png",
+      "threshold": 0.8,
+      "roi": [
+        535,
+        455,
+        210,
+        52
+      ],
+      "expected_next": [
+        "CARNIVAL_REGIONAL_SCREEN",
+        "CARNIVAL_HUB"
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            360
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "label": "Abrindo baú semanal"
+        }
+      ]
+    },
+    {
       "id": "CARNIVAL_REGIONAL_SCREEN",
       "detect_template": "carnival/regional_title.png",
       "threshold": 0.85,
@@ -9127,7 +9197,8 @@
       "expected_next": [
         "CARNIVAL_SWEEP_RESULT_MODAL",
         "CARNIVAL_HUB",
-        "LOBBY"
+        "LOBBY",
+        "CARNIVAL_WEEKLY_CHEST_MODAL"
       ],
       "actions": [
         {
@@ -9182,7 +9253,14 @@
           "wait_ms": [
             1600,
             2200
-          ]
+          ],
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         }
       ],
       "display_name": "Carnaval"
@@ -9256,7 +9334,8 @@
       "expected_next": [
         "CARNIVAL_REGIONAL_SCREEN",
         "CARNIVAL_MISSIONS_SCREEN",
-        "LOBBY"
+        "LOBBY",
+        "CARNIVAL_WEEKLY_CHEST_MODAL"
       ],
       "actions": [
         {
@@ -9858,7 +9937,8 @@
         "EVENT_CARDS_SCREEN",
         "COMBAT_HUB",
         "WORLD_BOSS_SCREEN",
-        "EVENTO_TEMPO_LIMITADO_HUB"
+        "EVENTO_TEMPO_LIMITADO_HUB",
+        "WORLD_BOSS_REWARD_BANNER"
       ],
       "halt_on_dimmed_nav": true,
       "actions": [
@@ -10150,13 +10230,13 @@
           "wait_stable": true
         },
         {
-          "if_template": "common/red_alert_badge.png",
-          "threshold": 0.82,
+          "if_template": "combat/lobby_chefe_mundial_label.png",
+          "threshold": 0.8,
           "roi": [
-            918,
-            102,
-            52,
-            50
+            845,
+            165,
+            115,
+            36
           ],
           "action": "tap_point",
           "point": [

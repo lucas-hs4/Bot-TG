@@ -6651,6 +6651,37 @@
       "display_name": "Carnaval"
     },
     {
+      "id": "CARNIVAL_WEEKLY_CHEST_MODAL",
+      "display_name": "Avanço Regional",
+      "detect_template": "carnival/weekly_chest_tap_open.png",
+      "threshold": 0.8,
+      "roi": [
+        535,
+        455,
+        210,
+        52
+      ],
+      "expected_next": [
+        "CARNIVAL_REGIONAL_SCREEN",
+        "CARNIVAL_HUB"
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            360
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "label": "Abrindo baú semanal"
+        }
+      ]
+    },
+    {
       "id": "CARNIVAL_REGIONAL_SCREEN",
       "detect_template": "carnival/regional_title.png",
       "threshold": 0.85,
@@ -6663,7 +6694,8 @@
       "expected_next": [
         "CARNIVAL_SWEEP_RESULT_MODAL",
         "CARNIVAL_HUB",
-        "LOBBY"
+        "LOBBY",
+        "CARNIVAL_WEEKLY_CHEST_MODAL"
       ],
       "actions": [
         {
@@ -6718,7 +6750,14 @@
           "wait_ms": [
             1600,
             2200
-          ]
+          ],
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0
         }
       ],
       "display_name": "Carnaval"
@@ -6792,7 +6831,8 @@
       "expected_next": [
         "CARNIVAL_REGIONAL_SCREEN",
         "CARNIVAL_MISSIONS_SCREEN",
-        "LOBBY"
+        "LOBBY",
+        "CARNIVAL_WEEKLY_CHEST_MODAL"
       ],
       "actions": [
         {

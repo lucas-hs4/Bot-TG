@@ -1185,12 +1185,43 @@
       "display_name": "Combate"
     },
     {
+      "id": "WORLD_BOSS_REWARD_BANNER",
+      "display_name": "Chefe Mundial",
+      "detect_template": "combat/world_boss_reward_banner_title.png",
+      "threshold": 0.82,
+      "roi": [
+        385,
+        380,
+        340,
+        52
+      ],
+      "expected_next": [
+        "WORLD_BOSS_SCREEN",
+        "LOBBY"
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            640,
+            620
+          ],
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "label": "Fechando banner do Chefe Mundial"
+        }
+      ]
+    },
+    {
       "id": "WORLD_BOSS_SCREEN",
       "expected_next": [
         "FORMATION_SCREEN",
         "BATTLE_ACTIVE",
         "LOBBY",
-        "COMBAT_HUB"
+        "COMBAT_HUB",
+        "WORLD_BOSS_REWARD_BANNER"
       ],
       "detect_template": "combat/world_boss_title.png",
       "threshold": 0.82,
@@ -1350,6 +1381,14 @@
             "FORMATION_SCREEN",
             "BATTLE_ACTIVE",
             "LOADING_SCENE_SCREEN"
+          ],
+          "unless_template": "combat/world_boss_chest_claimed.png",
+          "unless_threshold": 0.82,
+          "unless_roi": [
+            935,
+            200,
+            78,
+            72
           ]
         },
         {
@@ -3254,7 +3293,8 @@
       "expected_next": [
         "COMBAT_HUB",
         "WORLD_BOSS_SCREEN",
-        "EVENTO_TEMPO_LIMITADO_HUB"
+        "EVENTO_TEMPO_LIMITADO_HUB",
+        "WORLD_BOSS_REWARD_BANNER"
       ],
       "detect_template": "lobby/lobby_anchor.png",
       "threshold": 0.8,
@@ -3267,13 +3307,13 @@
       "halt_on_dimmed_nav": true,
       "actions": [
         {
-          "if_template": "common/red_alert_badge.png",
-          "threshold": 0.82,
+          "if_template": "combat/lobby_chefe_mundial_label.png",
+          "threshold": 0.8,
           "roi": [
-            918,
-            102,
-            52,
-            50
+            845,
+            165,
+            115,
+            36
           ],
           "action": "tap_point",
           "point": [
