@@ -25,6 +25,7 @@ GLOBAL_ORDER = [
     "POPUP_COMBATE_TEMPO_REAL",
     "POPUP_IR_PARA_EVENTO",
     "POPUP_EVENTO_CERCO",
+    "POPUP_BANNER_RECRUTAR",
     "URGENTE_EMERGENCIA_CONCLUIDA",
     "LOGIN_BEGINNER",
     "LOGIN_7DAYS",
@@ -157,10 +158,7 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
     act_evento = find_d(lambda a: a.get("roi") == [166, 530, 50, 46] and "if_flag" not in a)
     act_tempo_lim = find_d(lambda a: a.get("roi") == [262, 530, 50, 46] and "if_flag" not in a)
     act_celebracao = find_d(lambda a: a.get("roi") == [356, 530, 54, 48] and "if_flag" not in a)
-    act_carrossel_arrow = find_d(lambda a: a.get("roi") == [470, 350, 50, 50] and "if_flag" not in a)
-    act_retorno = find_d(lambda a: a.get("roi") == [360, 345, 55, 55] and "if_flag" not in a)
     act_carrossel_1 = find_d(lambda a: a.get("roi") == [165, 338, 55, 55] and "if_flag" not in a)
-    act_carrossel_2 = find_d(lambda a: a.get("roi") == [305, 336, 55, 50] and "if_flag" not in a)
     act_world_boss = find_c(lambda a: a.get("if_template") == "combat/lobby_chefe_mundial_label.png")
     act_carnaval = find_d(lambda a: a.get("roi") == [1035, 100, 55, 55])
 
@@ -205,10 +203,7 @@ def build_lobby_state(d_states: dict[str, dict], c_states: dict[str, dict]) -> d
         act_evento,
         act_tempo_lim,
         act_celebracao,
-        act_carrossel_arrow,
-        act_retorno,
         act_carrossel_1,
-        act_carrossel_2,
         act_world_boss,
         act_carnaval,
         act_iguaria_1,

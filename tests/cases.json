@@ -387,6 +387,45 @@
       "forbid_actions": [
         0
       ]
+    },
+    {
+      "name": "reg_popup_banner_recrutar",
+      "routine": "full_run",
+      "image": "tests/golden/reg_popup_banner_recrutar.png",
+      "expected_state": "POPUP_BANNER_RECRUTAR",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_char_event_ano_novo",
+      "routine": "full_run",
+      "image": "tests/golden/reg_char_event_ano_novo.png",
+      "expected_state": "CHAR_EVENT_SCREEN",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_char_daily_plan_ano_novo",
+      "routine": "full_run",
+      "image": "tests/golden/reg_char_daily_plan_ano_novo.png",
+      "expected_state": "CHAR_DAILY_PLAN_SCREEN",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_ranking_concurso_pico_ano_novo",
+      "routine": "full_run",
+      "image": "tests/golden/reg_ranking_concurso_pico_ano_novo.png",
+      "expected_state": "RANKING_SCREEN",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_recruit_ano_novo",
+      "routine": "full_run",
+      "image": "tests/golden/reg_recruit_ano_novo.png",
+      "expected_state": "RECRUIT_SCREEN",
+      "expected_eligible_action": 2,
+      "forbid_actions": [
+        0,
+        1
+      ]
     }
   ],
   "battle_cases": [

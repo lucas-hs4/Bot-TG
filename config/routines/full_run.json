@@ -293,6 +293,32 @@
       "silent_telemetry": true
     },
     {
+      "id": "POPUP_BANNER_RECRUTAR",
+      "detect_template": "common/popup_banner_ir_recrutar.png",
+      "threshold": 0.85,
+      "roi": [
+        490,
+        540,
+        300,
+        66
+      ],
+      "actions": [
+        {
+          "action": "tap_point",
+          "point": [
+            994,
+            166
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true
+        }
+      ],
+      "silent_telemetry": true
+    },
+    {
       "id": "URGENTE_EMERGENCIA_CONCLUIDA",
       "detect_template": "combat/urgente_emergencia_concluida.png",
       "threshold": 0.82,
@@ -2673,7 +2699,7 @@
         },
         {
           "if_template": "combat/comissao_badge_boss.png",
-          "threshold": 0.85,
+          "threshold": 0.81,
           "roi": [
             460,
             160,
@@ -6733,8 +6759,8 @@
       ],
       "actions": [
         {
-          "if_template": "common/red_alert_badge.png",
-          "threshold": 0.82,
+          "if_template": "common/red_alert_core.png",
+          "threshold": 0.8,
           "roi": [
             850,
             440,
@@ -10306,48 +10332,6 @@
           "if_template": "@red_alert",
           "threshold": 0.8,
           "roi": [
-            470,
-            350,
-            50,
-            50
-          ],
-          "action": "tap_point",
-          "point": [
-            445,
-            420
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.85,
-          "roi": [
-            360,
-            345,
-            55,
-            55
-          ],
-          "action": "tap_point",
-          "point": [
-            355,
-            415
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.8,
-          "roi": [
             165,
             338,
             55,
@@ -10365,27 +10349,6 @@
           ],
           "wait_stable": true,
           "expect_work": false
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.78,
-          "roi": [
-            305,
-            336,
-            55,
-            50
-          ],
-          "action": "tap_point",
-          "point": [
-            322,
-            405
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true
         },
         {
           "if_template": "combat/lobby_chefe_mundial_label.png",
@@ -10864,50 +10827,6 @@
           "if_template": "@red_alert",
           "threshold": 0.8,
           "roi": [
-            470,
-            350,
-            50,
-            50
-          ],
-          "action": "tap_point",
-          "point": [
-            445,
-            420
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true,
-          "if_flag": "lobby_pass2"
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.85,
-          "roi": [
-            360,
-            345,
-            55,
-            55
-          ],
-          "action": "tap_point",
-          "point": [
-            355,
-            415
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true,
-          "if_flag": "lobby_pass2"
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.8,
-          "roi": [
             165,
             338,
             55,
@@ -10926,28 +10845,6 @@
           "wait_stable": true,
           "if_flag": "lobby_pass2",
           "expect_work": false
-        },
-        {
-          "if_template": "@red_alert",
-          "threshold": 0.78,
-          "roi": [
-            305,
-            336,
-            55,
-            50
-          ],
-          "action": "tap_point",
-          "point": [
-            322,
-            405
-          ],
-          "once": true,
-          "wait_ms": [
-            700,
-            1000
-          ],
-          "wait_stable": true,
-          "if_flag": "lobby_pass2"
         },
         {
           "if_template": "@red_alert",
