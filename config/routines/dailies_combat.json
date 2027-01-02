@@ -3201,8 +3201,84 @@
       ]
     },
     {
+      "id": "DESAFIO_PONTOS_SCREEN",
+      "display_name": "Desafio de Pontos",
+      "detect_template": "combat/desafio_pontos_title.png",
+      "threshold": 0.85,
+      "roi": [
+        60,
+        48,
+        220,
+        50
+      ],
+      "expected_next": [
+        "LOBBY",
+        "EVENTO_TEMPO_LIMITADO_HUB"
+      ],
+      "actions": [
+        {
+          "if_template": "combat/desafio_pontos_btn_varredura.png",
+          "threshold": 0.85,
+          "roi": [
+            860,
+            430,
+            102,
+            62
+          ],
+          "ocr_roi": [
+            1113,
+            246,
+            38,
+            22
+          ],
+          "ocr_whitelist": "0123456789/",
+          "ocr_min_number": 1,
+          "ocr_min_conf": 0.65,
+          "action": "tap",
+          "max_runs": 4,
+          "wait_ms": [
+            1000,
+            1400
+          ],
+          "wait_stable": true,
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0,
+          "label": "Varredura"
+        },
+        {
+          "action": "tap",
+          "target_template": "common/btn_home.png",
+          "roi": [
+            220,
+            40,
+            130,
+            65
+          ],
+          "set_flag": "evento_instancia_done",
+          "dim_roi": [
+            25,
+            55,
+            40,
+            35
+          ],
+          "dim_max_luma": 38.0,
+          "wait_ms": [
+            1400,
+            1900
+          ],
+          "wait_stable": true
+        }
+      ]
+    },
+    {
       "id": "EVENTO_TEMPO_LIMITADO_HUB",
       "expected_next": [
+        "DESAFIO_PONTOS_SCREEN",
         "CRUZADA_BATTLE_HUB",
         "EVENTO_INSTANCIA_HUB",
         "LOBBY"
@@ -3267,6 +3343,28 @@
           ],
           "wait_stable": true,
           "label": "Entrando na Batalha de Cruzada"
+        },
+        {
+          "if_template": "combat/hub_card_desafio_pontos.png",
+          "threshold": 0.84,
+          "roi": [
+            745,
+            420,
+            390,
+            56
+          ],
+          "unless_flag": "evento_instancia_done",
+          "action": "tap_point",
+          "point": [
+            940,
+            390
+          ],
+          "wait_ms": [
+            1400,
+            2000
+          ],
+          "wait_stable": true,
+          "label": "Entrando em Desafio de Pontos"
         },
         {
           "action": "tap",

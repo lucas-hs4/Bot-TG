@@ -110,16 +110,21 @@ def build_exploracao_state(d_states: dict[str, dict], c_states: dict[str, dict])
     act_instancia["point"] = [840, 380]
     act_instancia["wait_ms"] = [1400, 2000]
     act_instancia["wait_stable"] = True
+    # Entrada para Desafio de Pontos (se presente no hub rotativo)
+    act_desafio_pontos = copy.deepcopy(
+        next(a for a in etl["actions"] if a.get("if_template") == "combat/hub_card_desafio_pontos.png")
+    )
     # Fallback btn_home com set_flag evento_instancia_done
     act_home = copy.deepcopy(etl["actions"][-1])
     act_home["set_flag"] = "evento_instancia_done"
 
-    exp["actions"] = [act_varredura, act_desconstrucao, act_instancia, act_home]
+    exp["actions"] = [act_varredura, act_desconstrucao, act_instancia, act_desafio_pontos, act_home]
     exp["expected_next"] = [
         "EXPLORACAO_VARREDURA_MODAL",
         "DESCONSTRUCAO_SCREEN",
         "MISSOES_FASE_SCREEN",
         "EVENTO_INSTANCIA_HUB",
+        "DESAFIO_PONTOS_SCREEN",
         "LOBBY",
     ]
     return exp

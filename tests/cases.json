@@ -339,6 +339,54 @@
       "must_contain": [
         "SKIP: unless_hit"
       ]
+    },
+    {
+      "name": "reg_guild_divisao_batalha",
+      "routine": "full_run",
+      "image": "tests/golden/reg_guild_divisao_batalha.png",
+      "expected_state": "GUILD_DIVISAO_BATALHA_MODAL",
+      "expected_eligible_action": 0
+    },
+    {
+      "name": "reg_desconstrucao_esgotada_ocr",
+      "routine": "full_run",
+      "image": "tests/golden/reg_desconstrucao_esgotada_ocr.png",
+      "expected_state": "DESCONSTRUCAO_SCREEN",
+      "expected_eligible_action": 1,
+      "forbid_actions": [
+        2
+      ],
+      "must_contain": [
+        "ocr='0/2'",
+        "parsed=0"
+      ]
+    },
+    {
+      "name": "reg_desafio_pontos_hub",
+      "routine": "full_run",
+      "image": "tests/golden/reg_desafio_pontos_hub.png",
+      "expected_state": "EXPLORACAO_SCREEN",
+      "expected_eligible_action": 3
+    },
+    {
+      "name": "reg_desafio_pontos_varredura",
+      "routine": "full_run",
+      "image": "tests/golden/reg_desafio_pontos_varredura.png",
+      "expected_state": "DESAFIO_PONTOS_SCREEN",
+      "expected_eligible_action": 0,
+      "must_contain": [
+        "parsed=2"
+      ]
+    },
+    {
+      "name": "reg_desafio_pontos_sem_varredura",
+      "routine": "full_run",
+      "image": "tests/golden/reg_desafio_pontos_sem_varredura.png",
+      "expected_state": "DESAFIO_PONTOS_SCREEN",
+      "expected_eligible_action": 1,
+      "forbid_actions": [
+        0
+      ]
     }
   ],
   "battle_cases": [

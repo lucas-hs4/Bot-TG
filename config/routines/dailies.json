@@ -4434,14 +4434,15 @@
           "label": "Resgatando baú da sorte"
         },
         {
-          "if_template": "events/desconstrucao_0_de_2.png",
-          "threshold": 0.94,
-          "roi": [
-            730,
-            480,
-            90,
-            45
+          "ocr_roi": [
+            751,
+            496,
+            30,
+            22
           ],
+          "ocr_whitelist": "0123456789/",
+          "ocr_max_number": 0,
+          "ocr_min_conf": 0.6,
           "action": "tap_point",
           "point": [
             44,
@@ -4458,7 +4459,7 @@
             35
           ],
           "dim_max_luma": 38.0,
-          "label": "Desconstrução"
+          "label": "Desconstrução esgotada"
         },
         {
           "if_template": "events/btn_desconstrucao_red.png",
@@ -4470,7 +4471,7 @@
             90
           ],
           "action": "tap",
-          "max_runs": 2,
+          "max_runs": 5,
           "wait_ms": [
             2600,
             3200
@@ -4489,7 +4490,7 @@
           "action": "tap_point",
           "point": [
             640,
-            620
+            665
           ],
           "max_runs": 3,
           "per_visit": true,
@@ -5505,6 +5506,40 @@
       "display_name": "Organização"
     },
     {
+      "id": "GUILD_DIVISAO_BATALHA_MODAL",
+      "display_name": "Organização",
+      "detect_template": "guild/divisao_batalha_title.png",
+      "threshold": 0.85,
+      "roi": [
+        230,
+        108,
+        270,
+        42
+      ],
+      "expected_next": [
+        "GUILD_SCREEN"
+      ],
+      "actions": [
+        {
+          "action": "tap",
+          "target_template": "common/btn_modal_red_x.png",
+          "target_threshold": 0.85,
+          "roi": [
+            995,
+            102,
+            60,
+            56
+          ],
+          "wait_ms": [
+            800,
+            1200
+          ],
+          "wait_stable": true,
+          "label": "Fechando Divisão de batalha"
+        }
+      ]
+    },
+    {
       "id": "GUILD_SCREEN",
       "detect_template": "guild/guild_title.png",
       "threshold": 0.82,
@@ -5518,7 +5553,8 @@
         "GUILD_SUPPLIES_SCREEN",
         "GUILD_FORTALEZA_MODAL",
         "GUILD_FORTALEZA_REWARD_MODAL",
-        "LOBBY"
+        "LOBBY",
+        "GUILD_DIVISAO_BATALHA_MODAL"
       ],
       "halt_on_dimmed_nav": true,
       "actions": [
@@ -7431,7 +7467,8 @@
         "MISSIONS_SCREEN",
         "CONQUISTAS_HUB",
         "EVENTO_ROTATIVO_FALLBACK_SCREEN",
-        "EVENT_CARDS_SCREEN"
+        "EVENT_CARDS_SCREEN",
+        "GUILD_DIVISAO_BATALHA_MODAL"
       ],
       "halt_on_dimmed_nav": true,
       "actions": [
